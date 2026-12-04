@@ -20,18 +20,55 @@ const GameView = (() => {
 
   const isValid = view => Object.hasOwn(labels, view);
 
-  function applyDeveloperLayout() {
+  function applyDeveloperLayout(onLayoutChange) {
     const play = document.querySelector('#play');
     const board = play.querySelector('.boardwrap');
     const notice = play.querySelector('#viewLayoutNotice');
     board.before(play.querySelector('#deed'));
-    const url = new URL(location.href);
-    const requested = url.searchParams.get('view');
+    const requested = new URLSearchParams(location.search).get('view');
+    const top = play.querySelector('.top');
+    const management = play.querySelector('#managementPanel');
+    const left = document.createElement('div');
+    const right = document.createElement('div');
+    left.className = 'landscape-left';
+    right.className = 'landscape-right';
+
+    function place(selector, column) {
+      const node = play.querySelector(selector);
+      const slot = document.createComment(selector);
+      node.before(slot);
+      return {node, slot, column};
+    }
+
+    const modules = [
+      place('#developerGameBadge', top),
+      ...['.rival','.player-property','#turn','#rivalActivity','.turn-buttons','.access'].map(selector=>place(selector,left)),
+      ...['.actions','#deed','#actionPanel'].map(selector=>place(selector,right))
+    ];
 
     function applyView(view) {
+      const landscape = view === 'landscape';
+      const wasLandscape = play.dataset.view === 'landscape';
+      const focused = document.activeElement;
       play.dataset.view = view;
-      notice.hidden = view === 'portrait';
-      notice.textContent = view === 'portrait' ? '' : labels[view]+' · 공통 임시 레이아웃';
+      if (landscape && !wasLandscape) {
+        board.before(left);
+        board.after(right);
+        for (const {node,column} of modules) column.append(node);
+      } else if (wasLandscape && !landscape) {
+        for (const {node,slot} of modules) slot.after(node);
+        left.remove();
+        right.remove();
+      }
+
+      notice.hidden = view !== 'desktop';
+      notice.textContent = view === 'desktop' ? labels[view]+' · 공통 임시 레이아웃' : '';
+      if (landscape !== wasLandscape) {
+        // A panel borrowed by turn review stays in the dialog until the review closes.
+        if (management.parentElement===play) (landscape ? left : play.querySelector('.access')).before(management);
+        onLayoutChange();
+        if (focused !== document.activeElement && focused?.isConnected) focused.focus({preventScroll:true});
+      }
     }
 
     applyView(isValid(requested) ? requested : 'portrait');

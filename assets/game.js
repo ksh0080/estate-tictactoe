@@ -15,7 +15,7 @@ if (TestEconomy) {
   document.querySelector('#back').href='../developer/';
   document.querySelector('#outcome a[href="../"]').href='../developer/';
   document.querySelector('#outcome a[href="./"]').href='../developer/view/';
-  GameView.applyDeveloperLayout();
+  GameView.applyDeveloperLayout(syncDocumentInteraction);
   window.addEventListener('pageshow',()=>{
     if (!DeveloperMode.unlocked()) location.replace('./');
   });
@@ -696,6 +696,17 @@ managementConfirm.addEventListener('close',()=>{pendingMaintenance=null;});
 managementConfirm.addEventListener('cancel', event=>event.preventDefault());
 managementConfirm.querySelectorAll('[data-confirm-close]').forEach(button=>button.onclick=()=>managementConfirm.close());
 const systems={ledger:'DEVELOPMENT LEDGER',invest:'INVESTOR REVIEW',status:'현황표 · MS-4',trade:'거래 · GP-8'};
+function syncDocumentInteraction() {
+  const play=document.querySelector('#play');
+  const isDocument=play.classList.contains('document-open');
+  for (const element of play.children) {
+    if (element.classList.contains('landscape-left')) {
+      for (const module of element.children) module.inert=isDocument && !module.classList.contains('access');
+    } else {
+      element.inert=isDocument && !element.classList.contains('access');
+    }
+  }
+}
 function closeDrawer() {
   const wasManagement = UIState.system === 'status';
   UIState.system = null;
@@ -704,7 +715,7 @@ function closeDrawer() {
   document.querySelector('#drawer').hidden = true;
   document.querySelector('#drawerBackdrop').hidden = true;
   document.querySelector('#play').classList.remove('document-open');
-  for (const element of document.querySelector('#play').children) element.inert = false;
+  syncDocumentInteraction();
   document.querySelectorAll('[data-system]').forEach(b => b.setAttribute('aria-expanded','false'));
 }
 function refreshOpenSystem(){if(UIState.system==='ledger')renderLedger();else if(UIState.system==='invest')renderInvestor();else if(UIState.system==='status')renderStatus();else if(UIState.system==='trade')renderTrade()}
@@ -733,9 +744,7 @@ function openSystem(k,event){
   const isDocument = k === 'ledger' || k === 'invest';
   drawer.setAttribute('role','region');
   document.querySelector('#play').classList.toggle('document-open',isDocument);
-  for (const element of document.querySelector('#play').children) {
-    element.inert = isDocument && !element.classList.contains('access');
-  }
+  syncDocumentInteraction();
   drawerBackdrop.hidden = !isDocument;
   document.querySelectorAll('[data-system]').forEach(b=>b.setAttribute('aria-expanded',String(b.dataset.system===k)));
   if(k==='ledger'){renderLedger()}else if(k==='invest'){renderInvestor()}else renderTrade();
@@ -843,7 +852,9 @@ function restoreReviewPanels() {
   systemDrawer.hidden = true;
   document.querySelector('#drawerBackdrop').after(systemDrawer);
   managementPanel.hidden = true;
-  document.querySelector('#play .access').before(managementPanel);
+  const play=document.querySelector('#play');
+  const access=play.querySelector('.access');
+  (play.dataset.view==='landscape' ? play.querySelector('.landscape-left') : access).before(managementPanel);
 }
 function showReview(section) {
   const review = UIState.review;

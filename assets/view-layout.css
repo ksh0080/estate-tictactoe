@@ -28,3 +28,85 @@
   .view-options{grid-template-columns:1fr}
   .view-card{grid-template-columns:1fr 1fr;align-items:center;padding:8px 12px}
 }
+
+.board-stage{display:contents}
+
+/* ML-1 and LS-2 share the original modules and are scoped to developer landscape. */
+body:has(#play[data-view="landscape"]){
+  --landscape-left:clamp(148px,25vw,220px);
+  --landscape-right:clamp(160px,31vw,300px);
+  --landscape-start:max(10px,env(safe-area-inset-left));
+  --landscape-end:max(10px,env(safe-area-inset-right));
+  --landscape-top:max(8px,env(safe-area-inset-top));
+  --landscape-bottom:max(8px,env(safe-area-inset-bottom));
+  overflow-x:clip;
+}
+#play[data-view="landscape"]{
+  display:grid;
+  grid-template-columns:var(--landscape-left) minmax(0,1fr) var(--landscape-right);
+  grid-template-rows:auto minmax(0,1fr) auto;
+  gap:8px;
+  width:100%;
+  max-width:none;
+  height:100dvh;
+  min-height:270px;
+  padding:var(--landscape-top) var(--landscape-end) var(--landscape-bottom) var(--landscape-start);
+}
+#play[data-view="landscape"] .top{grid-row:1;grid-column:1/-1}
+#play[data-view="landscape"] .top .developer-badge{order:1}
+#play[data-view="landscape"] .top #back{order:2}
+#play[data-view="landscape"] .landscape-left,
+#play[data-view="landscape"] .landscape-right{display:flex;flex-direction:column;gap:8px;min-width:0;min-height:0;overflow:auto}
+#play[data-view="landscape"] .landscape-left{grid-row:2;grid-column:1}
+#play[data-view="landscape"] .landscape-right{grid-row:2;grid-column:3}
+#play[data-view="landscape"] :is(.landscape-left,.landscape-right)>*{flex:none}
+#play[data-view="landscape"] .access{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:auto}
+@media(min-width:800px){
+  #play[data-view="landscape"] .access{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+#play[data-view="landscape"].document-open .access,
+#play[data-view="landscape"] #managementPanel:not([hidden]) + .access{
+  position:relative;inset:auto;transform:none;width:100%;padding:0
+}
+#play[data-view="landscape"] .boardwrap{
+  grid-row:2;grid-column:2;display:grid;grid-template-rows:auto minmax(100px,1fr);
+  width:100%;height:100%;max-width:none;overflow:auto
+}
+#play[data-view="landscape"] .board-stage{display:grid;place-items:start center;container-type:size;min-height:0}
+#play[data-view="landscape"] #board{width:min(100%,320px,calc(100cqh * 320 / 326));height:auto}
+#play[data-view="landscape"] #gameVersion{grid-row:3;grid-column:1/-1}
+
+body:has(#play[data-view="landscape"]) > #drawer,
+#play[data-view="landscape"] #managementPanel{
+  position:fixed;
+  top:calc(var(--landscape-top) + 44px);
+  right:var(--landscape-end);
+  bottom:var(--landscape-bottom);
+  left:auto;
+  transform:none;
+  max-height:none;
+  margin:0;
+  overflow:auto;
+  overscroll-behavior:contain;
+}
+body:has(#play[data-view="landscape"]) > #drawer{width:min(430px,calc(100% - 2 * var(--landscape-end)))}
+#play[data-view="landscape"] #managementPanel{width:var(--landscape-right);z-index:5}
+#play[data-view="landscape"] #managementPanel .scroll{max-height:min(280px,40dvh)}
+#play[data-view="landscape"] #managementPanel .modes{grid-template-columns:repeat(3,minmax(0,1fr))}
+body:has(#play[data-view="landscape"]) > #drawer[data-system-panel="invest"] .content{
+  height:clamp(90px,calc(100dvh - 110px),330px);overflow:auto
+}
+body:has(#play[data-view="landscape"]) > #propertyConfirm,
+body:has(#play[data-view="landscape"]) > #notice,
+body:has(#play[data-view="landscape"]) > #outcome{
+  max-height:calc(100dvh - var(--landscape-top) - var(--landscape-bottom));overflow:auto
+}
+@media(prefers-reduced-motion:no-preference){
+  body:has(#play[data-view="landscape"]) > #drawer:not([hidden]),
+  #play[data-view="landscape"] #managementPanel:not([hidden]){animation:landscape-panel-in 160ms ease-out both}
+  @keyframes landscape-panel-in{from{translate:100% 0}to{translate:0 0}}
+}
+@media(max-width:540px){
+  body:has(#play[data-view="landscape"]){--landscape-left:30vw;--landscape-right:34vw}
+  #play[data-view="landscape"] .top .developer-badge{font-size:9px}
+}
