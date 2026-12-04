@@ -1,7 +1,7 @@
 'use strict';
 
 // v0.6 MVP tuning. Values are provisional unless stated in the rules.
-const Config = {
+const DefaultConfig = {
   version:'0.6', size:3, tile:100, coinRatio:.625, coinDepth:.0625,
   economy:{
     initialCash:1000, landPrices:[250,200,250,200,300,200,250,200,250], buildCost:300, rent:50,
@@ -22,6 +22,18 @@ const Config = {
   },
   ending:{countStopped:false,maxRounds:40,stalledTurns:4}
 };
+function freezeConfig(value) {
+  if (value && typeof value==='object') {
+    for (const child of Object.values(value)) freezeConfig(child);
+    Object.freeze(value);
+  }
+  return value;
+}
+freezeConfig(DefaultConfig);
+// Only the public game entry loads the developer snapshot loader before the engine.
+const TestEconomy = typeof DeveloperMode !== 'undefined' && document.body.hasAttribute('data-developer-game')
+  ? DeveloperMode.snapshot(DefaultConfig.economy) : null;
+const Config = TestEconomy ? freezeConfig({...DefaultConfig,economy:TestEconomy}) : DefaultConfig;
 const WIN_LINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
 const GRADES = ['A','B','C','D'];
 function distanceImpact(a,b) {

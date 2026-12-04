@@ -8,6 +8,28 @@ function createUIState() {
   };
 }
 let UIState = createUIState();
+if (TestEconomy) {
+  document.querySelector('#developerGameBadge').hidden=false;
+  document.querySelector('#back').href='../developer/';
+  document.querySelector('#outcome a[href="../"]').href='../developer/';
+  const restart=document.querySelector('#outcome a[href="./"]');
+  restart.href=location.href;
+  restart.addEventListener('click',event=>{
+    event.preventDefault();
+    try {
+      const {economy,warning}=DeveloperMode.load(DefaultConfig.economy);
+      if (warning) throw new Error(warning);
+      location.assign(DeveloperMode.launch('./',economy,DefaultConfig.economy));
+    } catch (error) { showNotice('새 테스트 게임을 시작할 수 없습니다',error.message); }
+  });
+  window.addEventListener('pageshow',()=>{
+    if (!DeveloperMode.unlocked()) location.replace('./');
+  });
+} else if (document.body.hasAttribute('data-developer-game') && new URLSearchParams(location.search).has('developer')) {
+  const normal=new URL(location.href);
+  normal.searchParams.delete('developer');
+  history.replaceState(null,'',normal);
+}
 let Game = createGame();
 function canPlayerAct() {
   return Game.actor === 1 && canAct(Game) && !UIState.review;
