@@ -53,8 +53,16 @@ with sync_playwright() as playwright:
             expect(page.locator('#quickActions fieldset')).to_contain_text(f'{amount} G')
             click('[data-quick-confirm]')
 
-        page.goto(urljoin(BASE, 'developer/'))
-        expect(page.locator('#launchDeveloper')).to_be_visible()
+        for path in ('developer/', 'developer/guide/', 'developer/settings/'):
+            page.goto(urljoin(BASE, path))
+            expect(page).to_have_url(urljoin(BASE, 'settings/'))
+            expect(page.locator('#launchDeveloper')).to_be_visible()
+        page.goto(urljoin(BASE, 'guide/'))
+        guide_intro = page.locator('[data-guide-intro]').inner_text()
+        rules_url = page.locator('[data-guide-rules]').get_attribute('href')
+        click('a:has-text("시작 화면")')
+        expect(page).to_have_url(BASE)
+        page.goto(urljoin(BASE, 'settings/'))
         click('#launchDeveloper')
         page.fill('#developerCode', 'wrong')
         click('#developerAccessForm [type=submit]')
@@ -70,6 +78,17 @@ with sync_playwright() as playwright:
         assert page.locator('#hero').evaluate('(img) => img.naturalWidth > 0')
         page.reload()
         expect(page.locator('#home')).to_be_visible()
+        rows = page.locator('#home nav').evaluate('''nav=>{
+          const items=Array.from(nav.children,e=>e.getBoundingClientRect());
+          return {
+            rowCount:new Set(items.map(r=>r.top)).size,
+            full:items[0].width===items[5].width,
+            pairs:items[1].top===items[2].top && items[3].top===items[4].top &&
+              items.slice(1,5).every(r=>r.width===items[1].width),
+            spans:items[0].left===items[1].left && items[0].right===items[2].right
+          };
+        }''')
+        assert rows == {'rowCount':4,'full':True,'pairs':True,'spans':True}, rows
         click('#openBalance')
         fit()
         expect(input_for('initialCash')).to_have_value('1000')
@@ -107,6 +126,37 @@ with sync_playwright() as playwright:
         click('#home [data-export]')
         assert json.loads(page.input_value('#exportText'))['changes'] == payload['changes']
         click('#developerExport form button')
+        click('#home a[href="./guide/"]')
+        expect(page).to_have_url(urljoin(BASE, 'developer/guide/'))
+        expect(page.locator('[data-guide-intro]')).to_have_text(guide_intro)
+        expect(page.locator('[data-guide-rules]')).to_have_attribute('href', rules_url)
+        page.reload()
+        expect(page.locator('[data-guide-rules]')).to_be_visible()
+        fit()
+        # The rule resource keeps its original destination and browser Back keeps the session.
+        page.route(rules_url, lambda route: route.fulfill(body='게임 규칙 자료'))
+        click('[data-guide-rules]')
+        expect(page).to_have_url(rules_url)
+        page.go_back()
+        expect(page.locator('[data-guide-rules]')).to_be_visible()
+        click('a:has-text("시작 화면")')
+        expect(page).to_have_url(urljoin(BASE, 'developer/'))
+        click('#home a[href="./settings/"]')
+        expect(page).to_have_url(urljoin(BASE, 'developer/settings/'))
+        expect(page.locator('#launchDeveloper')).to_have_count(0)
+        expect(page.locator('#developerDisplayTitle')).to_be_visible()
+        page.reload()
+        expect(page.locator('#developerDisplayTitle')).to_be_visible()
+        fit()
+        page.go_back()
+        expect(page.locator('#home')).to_be_visible()
+        page.go_forward()
+        expect(page.locator('#developerDisplayTitle')).to_be_visible()
+        click('a:has-text("시작 화면")')
+        expect(page).to_have_url(urljoin(BASE, 'developer/'))
+        click('#openBalance')
+        expect(input_for('initialCash')).to_have_value('1500')
+        click('#backToDeveloper')
         click('#startTest')
         expect(page.locator('#developerGameBadge')).to_be_visible()
         expect(page.locator('#report')).to_be_visible()
@@ -187,6 +237,8 @@ with sync_playwright() as playwright:
         click('#backToDeveloper')
         click('#exitDeveloper')
         expect(page.locator('#home')).to_be_visible()
+        page.goto(urljoin(BASE, 'developer/settings/'))
+        expect(page).to_have_url(urljoin(BASE, 'settings/'))
         page.goto(game_url)
         expect(page.locator('#developerGameBadge')).to_be_hidden()
         assert page.evaluate('Config===DefaultConfig && developer(Game,1).cash===1300')
