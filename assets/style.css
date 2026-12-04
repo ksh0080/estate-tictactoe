@@ -274,3 +274,6 @@
 .developer-field input[aria-invalid=true]{border-color:#a0402d}
 
 [autofocus][tabindex="-1"]:focus,#managementTitle:focus{outline:none}
+
+.developer-home-menu{grid-template-columns:repeat(2,minmax(0,1fr))}
+.developer-home-menu #startTest,.developer-home-menu #exitDeveloper{grid-column:1/-1}
