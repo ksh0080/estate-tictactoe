@@ -221,3 +221,10 @@
 #rivalActivity{text-align:center}
 #rivalActivity:empty{display:none}
 .tile[aria-disabled=true]{cursor:default}
+
+#quickActions{display:flex;justify-content:flex-end;gap:4px;min-height:48px;align-items:center}
+#quickActions button{font-size:11px;min-height:44px;padding:4px 7px}
+#conversionType{display:block;margin-top:12px}
+#conversionChoice{font:inherit;padding:5px}
+#deed button{font-size:11px;min-height:40px;padding:4px 7px;margin:5px 5px 0 0}
+#reviewCash{font-size:11px;margin:0 0 6px}
