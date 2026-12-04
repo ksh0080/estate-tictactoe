@@ -228,3 +228,6 @@
 #conversionChoice{font:inherit;padding:5px}
 #deed button{font-size:11px;min-height:40px;padding:4px 7px;margin:5px 5px 0 0}
 #reviewCash{font-size:11px;margin:0 0 6px}
+.action-choices{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}
+.action-choices button,#actionBody>[data-cancel-target],#actionBody>[data-open-management]{min-height:40px;font-size:12px;padding:6px 8px}
+.action-choices button[aria-pressed=true]{background:#657d63;color:white}
