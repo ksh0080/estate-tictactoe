@@ -3,7 +3,7 @@
 document.addEventListener('dragstart',e=>e.preventDefault());
 function createUIState() {
   return {
-    review: null, selected: null, system: null, action: null, actionTarget: null, ac: 0, iv: 0, influence: false,
+    review: null, selected: null, system: null, action: null, actionTarget: null, quickAction: null, ac: 0, iv: 0, influence: false,
     management: {mode: 'single', targets: []}
   };
 }
@@ -72,7 +72,7 @@ function renderDeed(){let i=UIState.selected,p=Game.board[i],el=document.querySe
   if (canPlayerAct() && UIState.system!=='status') {
     el.insertAdjacentHTML('beforeend','<button id="clearProperty">선택 해제</button>');
     document.querySelector('#clearProperty').onclick=()=>{
-      UIState.selected=null;UIState.influence=false;UIState.action=null;UIState.actionTarget=null;
+      UIState.selected=null;UIState.influence=false;UIState.action=null;UIState.actionTarget=null;UIState.quickAction=null;
       renderPlay();
       document.querySelector(`[data-tile="${i}"]`).focus({preventScroll:true});
     };
@@ -137,23 +137,97 @@ function availableConversion(index) {
 function propertyActionError(index,action) {
   return check(Game,index,action,action==='convert'?availableConversion(index):undefined,1);
 }
-function propertyActionButton(index,{action},quick=false) {
+function propertyActionButton(index,{action}) {
   const type=action==='convert'?availableConversion(index):undefined;
   const error=propertyActionError(index,action);
   const cost=error?'':actionCost(index,action,Game,type);
   const label=ACTION_NAMES[action];
   const suffix=action==='convert'?'용도별 비용 확인':cost?cost+' G':'';
-  const button=`<button class="${quick?'':'propertyAction'}" data-property-action="${action}" data-property-index="${index}" ${error?'disabled':''}>${label}${!quick && !error && suffix?' · '+suffix:''}</button>`;
+  const button=`<button class="propertyAction" data-property-action="${action}" data-property-index="${index}" ${error?'disabled':''}>${label}${!error && suffix?' · '+suffix:''}</button>`;
   return error ? `<span class="action-with-reason"><span class="action-reason">${error}</span>${button}</span>` : button;
 }
-function renderQuickActions() {
-  const property=Game.board[UIState.selected];
-  const quick=document.querySelector('#quickActions');
-  const options=property && (property.owner===Game.actor && property.type!==undefined
-    ? quickManagementOptions(property):makePurchaseOptions(property));
-  quick.innerHTML=canPlayerAct() && options?.length
-    ? options.map(option=>propertyActionButton(UIState.selected,option,true)).join(''):'';
+function currentQuickAction() {
+  const pending=UIState.quickAction;
+  return pending && canPlayerAct() && !UIState.system &&
+    pending.turn===Game.currentTurn && pending.index===UIState.selected ? pending : null;
 }
+
+function quickActionOptions() {
+  const property=Game.board[UIState.selected];
+  if (!property || !canPlayerAct() || UIState.system) return [];
+  return property.owner===Game.actor && property.type!==undefined
+    ? quickManagementOptions(property) : makePurchaseOptions(property);
+}
+
+function renderQuickActions() {
+  const quick=document.querySelector('#quickActions');
+  const pending=currentQuickAction();
+  if (!pending) {
+    UIState.quickAction=null;
+    quick.innerHTML=quickActionOptions().map(({action})=>
+      `<button type="button" data-quick-action="${action}"><span class="control-face">${ACTION_NAMES[action]}</span></button>`
+    ).join('');
+    return;
+  }
+  const {index,action,type}=pending;
+  const property=Game.board[index];
+  const reason=check(Game,index,action,type,1);
+  const amount=action==='purchase' && !property.sale ? null : actionCost(index,action,Game,type);
+  const price=Number.isFinite(amount)?amount:null;
+  const after=price===null ? '—' : developer(Game).cash-price;
+  quick.innerHTML=`<fieldset><legend>${index+1}번 부동산 · ${ACTION_NAMES[action]}</legend>
+    ${action==='convert'?`<label>전환 용도 <select data-quick-type>
+      ${[3,2,1].map(option=>`<option value="${option}" ${type===option?'selected':''}>${names[option]}용</option>`).join('')}
+    </select></label>`:''}
+    <p>${action==='purchase'?'거래대금':'비용'} ${price===null?'—':price+' G'} · 예상 자본 ${after==='—'?'—':after+' G'}</p>
+    ${reason?`<p class="action-reason" role="status">${reason}</p>`:''}
+    <div class="quick-controls">
+      <button type="button" data-quick-confirm ${reason?'disabled':''}><span class="control-face">확정</span></button>
+      <button type="button" data-quick-cancel><span class="control-face">취소</span></button>
+    </div>
+  </fieldset>`;
+}
+
+const quickActions=document.querySelector('#quickActions');
+quickActions.addEventListener('change',event=>{
+  const pending=currentQuickAction();
+  if (!pending || pending.action!=='convert' || !event.target.matches('[data-quick-type]')) return;
+  pending.type=Number(event.target.value);
+  renderQuickActions();
+  quickActions.querySelector('[data-quick-type]').focus({preventScroll:true});
+});
+quickActions.addEventListener('click',event=>{
+  const button=event.target.closest('button');
+  if (!button || button.disabled) return;
+  if (button.dataset.quickAction) {
+    const action=button.dataset.quickAction;
+    if (!quickActionOptions().some(option=>option.action===action)) return;
+    const index=UIState.selected;
+    UIState.quickAction={turn:Game.currentTurn,index,action,
+      type:action==='convert'?availableConversion(index):undefined};
+    renderQuickActions();
+    (quickActions.querySelector('[data-quick-type], [data-quick-confirm]:enabled') ??
+      quickActions.querySelector('[data-quick-cancel]')).focus({preventScroll:true});
+    return;
+  }
+  const pending=currentQuickAction();
+  if (!pending) return;
+  const {index,action,type}=pending;
+  if (button.hasAttribute('data-quick-confirm')) {
+    if (check(Game,index,action,type,1)) return renderQuickActions();
+    // Clear the pending action before calling the shared executor.
+    UIState.quickAction=null;
+    UIState.actionTarget=null;
+    const result=action==='maintain'?maintainBatch(Game,[index]):act(Game,index,action,type);
+    if (!result.ok) showNotice('행동 불가',result.error);
+    renderPlay();
+  } else if (button.hasAttribute('data-quick-cancel')) {
+    UIState.quickAction=null;
+    renderQuickActions();
+  }
+  (quickActions.querySelector(`[data-quick-action="${action}"]`) ??
+    document.querySelector(`[data-tile="${index}"]`))?.focus({preventScroll:true});
+});
 const propertyConfirm=document.querySelector('#propertyConfirm');
 const confirmProperty=document.querySelector('#confirmProperty');
 let proposedAction=null;
@@ -165,6 +239,8 @@ function openPropertyAction(index,action) {
     UIState.actionTarget=null;
     renderActionPanel();
   }
+  UIState.quickAction=null;
+  renderQuickActions();
   if (action==='maintain') return openMaintenanceConfirmation([index]);
   const type=action==='convert'?availableConversion(index):undefined;
   proposedAction={index,action,turn:Game.currentTurn};
@@ -428,6 +504,7 @@ function managementTargets() {
 }
 function selectProperty(index) {
   if (!canPlayerAct() || ['ledger','invest'].includes(UIState.system)) return;
+  UIState.quickAction=null;
   UIState.selected = index;
   UIState.influence = false;
   const management = UIState.management;
@@ -584,6 +661,7 @@ function openSystem(k){
   UIState.actionTarget = null;
   renderActionPanel();
   UIState.system=k;
+  renderQuickActions();
   if (k === 'status') {
     managementPanel.hidden = false;
     document.querySelector('[data-system="status"]').setAttribute('aria-expanded','true');
@@ -613,6 +691,7 @@ function dismissDrawer() {
   const system = UIState.system;
   if (!system) return;
   closeDrawer();
+  renderQuickActions();
   document.querySelector(`[data-system="${system}"]`)?.focus({preventScroll:true});
 }
 const systemDrawer = document.querySelector('#drawer');
@@ -630,6 +709,7 @@ for (const action of ['plan', 'manage']) {
     UIState.action = UIState.action === action ? null : action;
     UIState.actionTarget = null;
     renderActionPanel();
+    renderQuickActions();
   };
 }
 document.querySelector('#closeAction').onclick = () => {
@@ -679,6 +759,8 @@ function showReportTab(tab) {
 }
 function openReport() {
   if (Game.result || Game.actor !== 1 || report.open || UIState.review || Game.currentTurn.status === '종료') return;
+  UIState.quickAction=null;
+  renderQuickActions();
   const record = Game.currentTurn.report;
   document.querySelector('#reportSummary').textContent =
     `제 ${record.turn}턴 · ${ACTOR_NAMES[record.actor]} · 지급 후 보유 자본 ${record.cashAfterPayment} G`;
@@ -740,11 +822,13 @@ function cancelTurnReview() {
 document.querySelector('#endTurn').onclick = () => {
   if (!canPlayerAct()) return;
   closeDrawer();
+  UIState.quickAction=null;
   UIState.review = {turn:Game.currentTurn,evaluation:calculateEvaluation(Game),index:0,sawManagement:false,confirming:false};
   const cash=cashSummary(Game);
   const trade=cash.entries.filter(entry=>['sale_proceeds','property_purchase'].includes(entry.category));
   document.querySelector('#reviewCash').textContent=`현재 현금 ${cash.closing} G · 턴 증감 ${fmt(cash.closing-cash.opening)} · 거래 ${trade.length}건`;
   document.querySelector('#endTurn').disabled = true;
+  renderQuickActions();
   showReview('invest');
   turnReview.showModal();
 };

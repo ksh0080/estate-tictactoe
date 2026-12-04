@@ -15,13 +15,15 @@ with sync_playwright() as playwright:
             target.tap() if mobile else target.click()
 
         def check_reason(action, expected):
-            for selector in ('#actionBody', '#quickActions'):
-                button = page.locator(f'{selector} [data-property-action="{action}"]')
-                expect(button).to_be_disabled()
-                row = button.locator('..')
-                reason = row.locator('.action-reason')
-                expect(reason).to_have_text(expected)
-                assert reason.bounding_box()['x'] < button.bounding_box()['x']
+            button = page.locator(f'#actionBody [data-property-action="{action}"]')
+            expect(button).to_be_disabled()
+            reason = button.locator('..').locator('.action-reason')
+            expect(reason).to_have_text(expected)
+            assert reason.bounding_box()['x'] < button.bounding_box()['x']
+            click(f'[data-quick-action="{action}"]')
+            expect(page.locator('#quickActions .action-reason')).to_have_text(expected)
+            expect(page.locator('[data-quick-confirm]')).to_be_disabled()
+            click('[data-quick-cancel]')
 
         page.goto(url)
         expect(page.locator('#reportBody')).to_contain_text('초기 시드머니')
@@ -37,7 +39,8 @@ with sync_playwright() as playwright:
         main = page.locator('#plan').bounding_box()
         report = page.locator('#reopenReport').bounding_box()
         finish = page.locator('#endTurn').bounding_box()
-        assert report['width'] < main['width'] and 44 <= report['height'] < main['height']
+        assert report['width'] < main['width'] and report['height'] >= 44
+        assert page.locator('#reopenReport .control-face').bounding_box()['height'] < main['height']
         assert report['width'] == finish['width'] and report['height'] == finish['height']
         page.evaluate('window.scrollTo(0,0)')
         click('[data-tile="0"]')
@@ -50,10 +53,10 @@ with sync_playwright() as playwright:
         check_reason('buy', '자본 부족 (50 G)')
         assert page.evaluate('Game.journal.length===1')
         page.evaluate('developer(Game).cash=250;renderPlay()')
-        expect(page.locator('#quickActions [data-property-action="buy"]')).to_be_enabled()
+        expect(page.locator('[data-quick-action="buy"]')).to_be_enabled()
         expect(page.locator('#quickActions .action-reason')).to_have_count(0)
-        click('#quickActions [data-property-action="buy"]')
-        click('#confirmProperty')
+        click('[data-quick-action="buy"]')
+        click('[data-quick-confirm]')
         check_reason('build', '이번 턴 구입 완료')
 
         # Test-only fixture, with the normal turn processing and report generation.
