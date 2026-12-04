@@ -43,9 +43,14 @@ function beginTurn(g) {
   g.currentTurn = record;
   g.turnRecords.push(record);
 
-  const operatingEntries = incomeItems(g).map(({property, amount}) =>
-    post(g,g.actor,'operating_income',amount,property)
-  );
+  const operatingBuildings = operatingEconomy(g.board).flatMap(({raw,amount},index)=>{
+    const property=g.board[index];
+    return property.owner===g.actor && property.type!==undefined
+      ? [{index,type:property.type,grade:property.status,raw,amount}] : [];
+  });
+  const operatingEntries = operatingBuildings.filter(building=>building.amount>0).map(({index,amount})=>
+    post(g,g.actor,'operating_income',amount,index));
+  const landCount=g.board.filter(property=>property.owner===g.actor && property.type===undefined).length;
   const reservationId = d.pendingEvaluationId;
   const initial = !d.initialPaid;
   const cashBeforeInvestment = d.cash;
@@ -59,7 +64,7 @@ function beginTurn(g) {
   d.pendingEvaluationId = null;
   record.report = {
     actor:record.actor, turn:record.turn,
-    operatingEntries, activity,
+    operatingEntries, operatingBuildings, landCount, openingCash:record.openingCash, activity,
     grades:g.board.flatMap((property,index)=>property.owner===g.actor && property.type!==undefined
       ? [{index,grade:property.status}] : []),
     operatingTotal:operatingEntries.reduce((total, entry) => total + entry.delta, 0),
@@ -100,17 +105,25 @@ function actionCost(index, action, g, type) {
 function listingPrice(property) {
   return Math.max(1,Math.floor(propertyBasis(property)*Config.economy.trade.buildingPrice[property.status]));
 }
-function check(g,index,action,type) {
+function capitalShortfall(cost,cash) {
+  return cost>cash ? `자본 부족 (${cost-cash} G)` : '';
+}
+function check(g,index,action,type,actingDeveloper=g.actor) {
   const property = g.board[index];
   if (!Number.isInteger(index) || !property || !Object.hasOwn(ACTION_NAMES,action)) return '잘못된 행동';
-  if (!canAct(g)) return '현재 상태에서는 행동할 수 없습니다';
+  if (g.result) return '게임 종료';
+  if (g.actor!==actingDeveloper) return '라이벌 턴';
+  if (!canAct(g)) return '턴 시작 보고서 확인 필요';
   const own = property.owner === g.actor;
   const building = property.type !== undefined;
-  if (PURCHASE_ACTIONS.includes(action) && g.currentTurn.planUsed) return '이번 턴 구입 행동을 사용했습니다';
+  if (PURCHASE_ACTIONS.includes(action) && g.currentTurn.planUsed) return '이번 턴 구입 완료';
   switch(action) {
     case 'buy': if (property.owner) return '미소유 토지만 매입할 수 있습니다'; break;
-    case 'build': if (!own || building) return '자기 미개발 토지만 건설할 수 있습니다'; break;
-    case 'purchase': if (!property.owner || own || !building || !property.sale) return '상대가 등록한 건물만 매입할 수 있습니다'; break;
+    case 'build':
+      if (property.owner && !own) return '소유 부동산 아님';
+      if (!own || building) return '자기 미개발 토지 필요';
+      break;
+    case 'purchase': if (!property.owner || own || !building || !property.sale) return '등록 매물만 매입 가능'; break;
     case 'sell': if (!own || building) return '자기 미개발 토지만 시스템에 매각할 수 있습니다'; break;
     case 'list':
       if (!own || !building || property.sale) return '등록되지 않은 자기 건물만 등록할 수 있습니다';
@@ -119,13 +132,15 @@ function check(g,index,action,type) {
     case 'maintain':
     case 'convert':
     case 'remodel':
-      if (!own || !building) return '자기 건물만 관리할 수 있습니다';
-      if (action === 'maintain' && property.maintainedThisTurn) return '이번 턴에 이미 유지보수했습니다';
+      if (!own) return '소유 부동산 아님';
+      if (!building) return '자기 건물만 관리 가능';
+      if (action === 'maintain' && property.maintainedThisTurn) return '이번 턴 관리 완료';
       if (action !== 'maintain') {
-        if (!developer(g).work) return '작업 재화가 없습니다';
+        if (!developer(g).work) return '작업 재화 부족';
         if (property.status === 'D') return '운영 중단 건물은 먼저 유지보수하세요';
         if (action === 'convert' && (property.type !== 0 || !Object.hasOwn(Config.economy.conversion,type))) return '일반 건물을 특수 건물로 전환할 수 있습니다';
-        if (action === 'remodel' && (property.type === 0 || (property.level ?? 0) >= Config.economy.remodeling.length)) return '강화 가능한 특수 건물이 필요합니다';
+        if (action === 'remodel' && property.type === 0) return '특수 건물 필요';
+        if (action === 'remodel' && (property.level ?? 0)>=Config.economy.remodeling.length) return '최대 단계 도달';
       }
       break;
   }
@@ -133,7 +148,7 @@ function check(g,index,action,type) {
       g.currentTurn.actions.some(move=>move.index===index && move.action===({sell:'buy',buy:'sell',list:'unlist',unlist:'list'})[action])) {
     return '같은 턴에는 이 행동을 되돌릴 수 없습니다';
   }
-  return developer(g).cash < actionCost(index,action,g,type) ? '자금 부족' : '';
+  return capitalShortfall(actionCost(index,action,g,type),developer(g).cash);
 }
 function act(g,index,action,type) {
   const error = check(g,index,action,type);
