@@ -67,7 +67,7 @@ with sync_playwright() as p:
     setup('buy')
     page.evaluate('developer(Game).cash=0;renderPlay()')
     click('#plan');click('[data-select-action="buy"]');click('[data-tile="0"]')
-    expect(page.locator('#actionBody [role=status]')).to_contain_text('자금 부족')
+    expect(page.locator('#actionBody [role=status]')).to_contain_text('자본 부족 (250 G)')
     expect(page.locator('#quickActions button')).to_be_disabled()
     assert page.evaluate('document.documentElement.scrollWidth===innerWidth')
     assert not errors,errors

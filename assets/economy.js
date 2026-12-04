@@ -55,6 +55,6 @@ function operatingEconomy(board) {
     const raw = [rules.rent,rules.office.base,
       rules.commercial.base+served*(rules.commercial.rate+rules.commercial.boost*level),
       rules.residential.base+residents[index]*(rules.residential.rate+rules.residential.boost*level)][property.type] ?? 0;
-    return {residents:residents[index],demand:served,amount:Math.floor(raw*rules.gradeRevenue[grade])};
+    return {raw,residents:residents[index],demand:served,amount:Math.floor(raw*rules.gradeRevenue[grade])};
   });
 }

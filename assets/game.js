@@ -135,15 +135,16 @@ function availableConversion(index) {
   return [1,2,3].find(type=>!check(Game,index,'convert',type)) ?? 3;
 }
 function propertyActionError(index,action) {
-  return check(Game,index,action,action==='convert'?availableConversion(index):undefined);
+  return check(Game,index,action,action==='convert'?availableConversion(index):undefined,1);
 }
 function propertyActionButton(index,{action},quick=false) {
   const type=action==='convert'?availableConversion(index):undefined;
   const error=propertyActionError(index,action);
   const cost=error?'':actionCost(index,action,Game,type);
   const label=ACTION_NAMES[action];
-  const suffix=error?error:action==='convert'?'용도별 비용 확인':cost?cost+' G':'';
-  return `<button class="${quick?'':'propertyAction'}" data-property-action="${action}" data-property-index="${index}" title="${suffix}" ${error?'disabled':''}>${label}${!quick && suffix?' · '+suffix:''}</button>`;
+  const suffix=action==='convert'?'용도별 비용 확인':cost?cost+' G':'';
+  const button=`<button class="${quick?'':'propertyAction'}" data-property-action="${action}" data-property-index="${index}" ${error?'disabled':''}>${label}${!quick && !error && suffix?' · '+suffix:''}</button>`;
+  return error ? `<span class="action-with-reason"><span class="action-reason">${error}</span>${button}</span>` : button;
 }
 function renderQuickActions() {
   const property=Game.board[UIState.selected];
@@ -339,6 +340,14 @@ function investmentPaymentRows(report, line) {
     line('지급 시점',details.paidAt !== null ? `제${details.paidAt}턴 시작 · 장부 #${details.entryId}` : '지급 없음') +
     line('지급 전 자본',details.cashBeforeInvestment+' G') + line('지급 후 자본',report.cashAfterPayment+' G');
 }
+function investmentRating(current) {
+  return `<div class="rating"><svg viewBox="0 0 150 150" role="img" aria-label="평가 등급 ${current?.grade ?? '해당 없음'}">
+      <circle cx="75" cy="75" r="66" fill="#E5E9D9" stroke="#789277" stroke-width="1.5"/>
+      <circle cx="75" cy="75" r="58" fill="none" stroke="#41634D"/>
+      <text x="75" y="52" text-anchor="middle" font-size="10" letter-spacing="2" fill="#41634D">RATING</text>
+      <text x="75" y="95" text-anchor="middle" font-size="24" font-weight="bold" fill="#344E3D">${current?.grade ?? '—'}</text>
+      </svg><div class="muted">종합 평가 점수</div><div class="score">${current?.score ?? '미산정'}</div><div class="muted">이전 평가 대비 ${current?.change ?? '미산정'}</div></div>`;
+}
 function investmentContent(index) {
   const owner = Game.actor;
   const history = Game.evaluations.filter(entry=>entry.actor === owner);
@@ -352,12 +361,7 @@ function investmentContent(index) {
   const note = html => `<div class="note">${html}</div>`;
   const placeholder = '<div class="track" style="height:13px" aria-hidden="true"></div>';
   if (index === 0) {
-    return `<div class="rating"><svg viewBox="0 0 150 150" role="img" aria-label="평가 등급 ${current?.grade ?? '해당 없음'}">
-      <circle cx="75" cy="75" r="66" fill="#E5E9D9" stroke="#789277" stroke-width="1.5"/>
-      <circle cx="75" cy="75" r="58" fill="none" stroke="#41634D"/>
-      <text x="75" y="52" text-anchor="middle" font-size="10" letter-spacing="2" fill="#41634D">RATING</text>
-      <text x="75" y="95" text-anchor="middle" font-size="24" font-weight="bold" fill="#344E3D">${current?.grade ?? '—'}</text>
-      </svg><div class="muted">종합 평가 점수</div><div class="score">${current?.score ?? '미산정'}</div><div class="muted">이전 평가 대비 ${current?.change ?? '미산정'}</div></div>
+    return `${investmentRating(current)}
       <div class="divider"></div>${line('예상 투자금',amount(current),'positive')}${line('예상 투자자 배분액','미산정')}
       ${note(`<b class="positive">INVESTOR'S COMMENT</b><p>${preview ? '턴 종료 검토용 예상 평가 · MVP 잠정 기준' : current ? '턴 종료 평가 기록 · MVP 잠정 기준' : '아직 완료된 투자 평가 없음'}</p>${line('관리 지급 적용률',current ? Math.round(current.management*100)+'%' : '해당 없음')+line('현재 현금',developerState.cash+' G')}${line('보유 부동산',Game.board.filter(property=>property.owner===owner).length+'개')}`) }`;
   }
@@ -467,6 +471,8 @@ function renderStatus(resetScroll=false) {
   const done = owned.length-eligible.length;
   const costs = targets.reduce((sum,index)=>sum+actionCost(index,'maintain',Game),0);
   const remaining = developer(Game).cash-costs;
+  const batchError = targets.length ? capitalShortfall(costs,developer(Game).cash) : '관리 대상 선택';
+  const previewButton = `<button class="primary ${batchError?'':'full'}" data-management="preview" ${batchError?'disabled':''}>${mode==='single'?'개별':mode==='multi'?'선택 건물':'전체'} 유지보수 확인</button>`;
   const grades = UIState.review ? new Map(projectedGrades(Game)) : null;
   const options = [['single','개별 선택'],['multi','복수 선택'],['all','전체 선택']];
   panel.innerHTML = `<div class="paper">
@@ -491,7 +497,7 @@ function renderStatus(resetScroll=false) {
     <div class="line"></div><div class="flex between"><span>선택 / 가능 건물</span><b id="targetCount">${targets.length} / ${eligible.length}개</b></div>
     <div class="flex between"><span>유지보수 비용</span><b class="big expense">${costs} G</b></div>
     <div class="flex between"><span>예상 잔여 현금</span><b class="big balance">${remaining} G</b></div>
-    <button class="primary full" data-management="preview" ${targets.length && remaining>=0 ? '' : 'disabled'}>${mode==='single'?'개별':mode==='multi'?'선택 건물':'전체'} 유지보수 확인</button>
+    ${batchError?`<span class="action-with-reason"><span class="action-reason">${batchError}</span>${previewButton}</span>`:previewButton}
     <p class="small">${remaining<0?'총비용 부족 · 일부 실행 없음':'일반 유지보수는 작업 재화를 소모하지 않습니다.'}</p>
     <div class="line"></div>
     ${owned.includes(selected) ? `<b>${selected+1}번 · ${buildingLabel(selected)}</b>
@@ -637,12 +643,34 @@ document.querySelector('#closeAction').onclick = () => {
 const report = document.querySelector('#report');
 function showReportTab(tab) {
   const record = Game.currentTurn.report;
-  const incomeTab = tab === 'income';
-  const entries = record.operatingEntries.map(entry => [`${entry.property+1}번 건물`, fmt(entry.delta)]);
+  const paid=record.investment?.delta ?? 0;
+  const prior=record.investmentDetails.previousEvaluation;
   const body=document.querySelector('#reportBody');
-  if (incomeTab) body.innerHTML=`<h3>운영 수익</h3>${rows([...entries,['전체 운영 수익',fmt(record.operatingTotal)]])}`;
-  else if (tab==='investment') body.innerHTML=`<h3>투자금 명세서</h3>${investmentPaymentRows(record,(label,value)=>rows([[label,value]]))}`;
-  else body.innerHTML=`<h3>이전 턴 이후 활동</h3>${rows(record.activity.map(entry=>
+  if (tab==='summary') {
+    const metrics=[
+      ['보유 자본',record.cashAfterPayment+' G'],['이번 턴 운영 수익',fmt(record.operatingTotal)],
+      ['이번 턴 투자금',fmt(paid)],['보유 부동산',`토지 ${record.landCount} · 건물 ${record.operatingBuildings.length}`]
+    ];
+    body.innerHTML=`<h3>경영 요약</h3><div class="metrics">${metrics.map(([label,value])=>
+      `<div>${label}<strong>${value}</strong></div>`).join('')}</div>
+      <h3>자본 변동</h3>${rows([
+        [record.investmentDetails.kind==='초기 투자'?'초기 시드머니':'지급 전 자본',record.openingCash+' G'],
+        ['운영 수익',fmt(record.operatingTotal)],[record.investmentDetails.kind,fmt(paid)],
+        ['지급 후 자본',record.cashAfterPayment+' G']])}`;
+  } else if (tab==='income') {
+    body.innerHTML=`<h3>운영 수익 명세</h3>${record.operatingBuildings.map(building=>{
+      const paidEntry=record.operatingEntries.find(entry=>entry.property===building.index);
+      const detail=building.grade==='D'?'운영 중단':`등급 보정 ${fmt(building.amount-building.raw)}`;
+      return rows([[`${building.index+1}번 · ${names[building.type]} · ${building.grade} · ${detail}`,fmt(paidEntry?.delta ?? 0)]]);
+    }).join('') || '<p>보유 건물 없음</p>'}${rows([['전체 운영 수익',fmt(record.operatingTotal)]])}`;
+  } else if (tab==='investment') {
+    body.innerHTML=`<h3>투자 종합 평가</h3>${prior?`${investmentRating(prior)}${rows([
+      ['보유 자산 평가',prior.factors.assetValue ?? '미산정'],['개발 잠재력 평가',prior.factors.growthPotential ?? '미산정'],
+      ['관리 상태 평가',prior.factors.management ?? '미산정'],
+      ['관리 지급 적용률',prior.management==null?'미산정':`${Math.round(prior.management*100)}% · ${prior.management<1?'제한 적용':'제한 없음'}`]])}`
+      :'<p>이전 턴 평가 없음</p>'}
+      ${investmentPaymentRows(record,(label,value)=>rows([[label,value]]))}`;
+  } else body.innerHTML=`<h3>이전 턴 이후 활동</h3>${rows(record.activity.map(entry=>
     [`#${entry.id} · ${ENTRY_NAMES[entry.category]} · ${entry.property+1}번`,fmt(entry.delta)])) || '<p>기록 없음</p>'}
     <h3>현재 관리 등급</h3>${rows(record.grades.map(({index,grade})=>[`${index+1}번 건물`,grade])) || '<p>보유 건물 없음</p>'}`;
   for (const button of report.querySelectorAll('[data-report]')) {
@@ -654,7 +682,7 @@ function openReport() {
   const record = Game.currentTurn.report;
   document.querySelector('#reportSummary').textContent =
     `제 ${record.turn}턴 · ${ACTOR_NAMES[record.actor]} · 지급 후 보유 자본 ${record.cashAfterPayment} G`;
-  showReportTab('income');
+  showReportTab('summary');
   report.showModal();
   document.querySelector('#confirmReport').focus({preventScroll:true});
 }

@@ -37,3 +37,7 @@ PR #2의 자료 이전은 `be91e84`, PR #3의 자유 행동형 턴은 `4fe2016`�
 | [v0.3](../versions/v0.3/index.html) | [4814386](https://github.com/ksh0080/estate-tictactoe/blob/481438636d0580821c72edc7f7fd549c0dd2559b/index.html) |
 | [v0.2](../versions/v0.2/index.html) | [c5af2b8](https://github.com/ksh0080/estate-tictactoe/blob/c5af2b86feaf0a294c914efa522dfcb39fef7fdc/index.html) |
 | [v0.1](../versions/v0.1/index.html) | [8823f49](https://github.com/ksh0080/estate-tictactoe/blob/8823f499e441e918119115a6859a79cd4b72c614/index.html) |
+
+## v0.6 · UX-12~15
+
+플레이어 아래의 증서 영역을 인라인으로 묶고 행동 불가 사유와 자본 부족액을 표시했다. 구입·관리보다 작은 턴 진행 버튼과, GP-4·GP-5 구성을 활용한 턴 시작 보고서를 적용했다. 지급 내역은 턴 시작 스냅샷에 연결하며 열람 시 경제 상태를 변경하지 않는다.
