@@ -1,18 +1,132 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>부동산 틱택토 · v0.3</title><style>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>부동산 틱택토 · v0.4</title><style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}body{margin:0;background:#dfe5d8;color:#39433b;font-family:system-ui,'Noto Sans KR',sans-serif}main{max-width:440px;margin:auto;min-height:100svh;padding:20px 22px;display:flex;flex-direction:column;justify-content:center;gap:18px}#home{background:#cfb48d;background-image:repeating-linear-gradient(0deg,transparent 0 12px,#94795926 12px 13px);box-shadow:0 0 30px #39433b22}svg{display:block;width:100%;height:auto}nav{display:grid;gap:10px;padding:0 18px}button{font:inherit;font-weight:650;color:#39433b;background:#fcfaf4;border:1px solid #b8ad96;border-radius:6px;min-height:48px;padding:10px;cursor:pointer;box-shadow:0 2px 0 #94795955}button.primary{background:#657d63;color:white;border-color:#50664e}button:focus-visible{outline:3px solid #e9c45f;outline-offset:3px}button:active{transform:translateY(1px)}footer{text-align:center;font-size:11px;letter-spacing:2px;color:#594a36}small{font-size:11px;font-weight:400;margin-left:8px}h1,h2,p{margin:0}h1{font-size:23px}p{line-height:1.65}.panel{background:#fcfaf4;border:1px solid #b8ad96;border-radius:8px;padding:18px;display:grid;gap:12px}.top{display:flex;justify-content:space-between;align-items:center;gap:10px}.top button{min-height:44px} [hidden]{display:none!important}dialog{max-width:340px;width:calc(100% - 40px);background:#fcfaf4;color:#39433b;border:1px solid #b8ad96;border-radius:10px;padding:24px}dialog::backdrop{background:#39433b88}dialog button{width:100%;margin-top:20px}dialog p{margin-top:12px}@media(min-width:600px){main{min-height:min(850px,100svh)}}
 
 #play{justify-content:flex-start;gap:8px;padding:12px 14px 16px;min-height:100svh;max-width:440px}#play h1{font-size:16px}#play .top button{font-size:12px;min-height:36px;padding:6px 10px}#play .dev{background:#fcfaf4;border:1px solid #b8ad96;border-radius:5px;overflow:hidden}.dev header{padding:4px 10px;font-size:11px;font-weight:750;letter-spacing:1px}.rival header{background:#e1bda5}.player header{background:#b6d0e1}.dev .stats{display:flex;align-items:center;justify-content:space-between;padding:7px 10px;gap:6px;font-size:12px}.stats strong{font-size:21px}.stats span{display:block;font-size:10px;color:#596357}.turn{text-align:center;font-size:12px;font-weight:700}.phases{display:flex;justify-content:space-between;font-size:10px;gap:3px}.phases span{flex:1;text-align:center;padding:4px 0;border-bottom:2px solid #b8ad96}.phases .current{border-color:#657d63;font-weight:800}.boardwrap{width:min(100%,320px);margin:0 auto;flex-shrink:0}.tile{cursor:pointer;outline:none}.tile:focus-visible .hit{stroke:#e9c45f;stroke-width:3}.deed{padding:9px 11px;background:#fcfaf4;border:1px solid #b8ad96;border-radius:5px;min-height:86px;font-size:12px}.deed h2{font-size:14px;margin-bottom:5px}.deed .line{display:flex;justify-content:space-between;gap:8px}.access{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:0}.access button{font-size:11px;min-height:38px;padding:5px 2px}.access button[aria-expanded=true]{background:#657d63;color:white}.demo{font-size:10px;color:#596357;text-align:center}.end{min-height:40px;font-size:13px}.drawer{position:fixed;z-index:5;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,440px);max-height:68svh;overflow:auto;background:#b9a98b;border:1px solid #929e88;border-radius:9px 9px 0 0;padding:9px;box-shadow:0 -4px 18px #39433b33}.drawerhead{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:800;gap:8px;margin-bottom:8px}.drawerhead button{min-height:32px;font-size:11px;padding:4px 10px}.ledger{display:grid;grid-template-columns:minmax(0,1fr) 49px;align-items:start}.sheet{background:#f8f7ea;border:1px solid #929e88;min-height:470px;padding:12px;color:#304e3c;font-size:12px}.sheet h2{font-size:19px;border-bottom:2px solid #657d63;padding:7px 0;margin-bottom:10px}.sheet footer{font-size:9px;letter-spacing:1px;margin-top:20px;color:#666b60}.tabs{display:grid;gap:3px}.tabs button{min-height:57px;border-radius:0 5px 5px 0;background:#a6b99e;color:#304e3c;font-size:11px;padding:3px;box-shadow:none}.tabs button[aria-selected=true]{background:#f8f7ea;font-weight:800;border-left:0}.tabs b{display:block;font-size:15px}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:8px}.metrics div{border:1px solid #d4d8c9;padding:8px}.metrics strong{display:block;font-size:21px;color:#38634c}.record{display:flex;justify-content:space-between;border-bottom:1px solid #d4d8c9;padding:9px 0;gap:5px}.neg{color:#ae7355!important}.pos{color:#38634c}.bars{display:flex;align-items:end;gap:8px;height:105px;margin:12px 0}.bars div{flex:1;text-align:center;font-size:10px}.bars i{display:block;background:#a6b99e;min-height:2px}.bars div:last-child i{background:#38634c}.sheet table{width:100%;border-collapse:collapse;font-size:11px}.sheet td,.sheet th{padding:9px 2px;border-bottom:1px solid #d4d8c9;text-align:right}.sheet td:first-child,.sheet th:first-child{text-align:left}.assetbar{display:flex;height:16px;margin:12px 0}.assetbar i{display:block}.placeholder{background:#fcfaf4;padding:14px;font-size:13px}.drawer .demo{text-align:left;margin-top:8px}.drawer:focus{outline:none}
-.propertyAction{width:100%;min-height:36px;font-size:12px;margin-top:6px}.propertyAction:disabled{opacity:.5;cursor:not-allowed}.deed p{font-size:11px}</style></head><body><main id="home"><svg id="hero" viewBox="0 0 320 290" role="img" aria-label="목재 테이블 위 부동산 보드와 건물 코인, 증서"></svg><nav aria-label="시작 메뉴"><button class="primary" id="start">시작</button><button data-info="continue">이어하기 <small>미구현</small></button><button data-info="guide">게임 안내 <small>미구현</small></button><button data-info="settings">설정 <small>미구현</small></button></nav><footer>VERSION 0.3 · DEV-03</footer></main><main id="play" hidden><div class="top"><h1>부동산 틱택토</h1><button id="back">메인 메뉴</button></div><div class="dev rival"><header>RIVAL</header><div class="stats" id="rivalStats"></div></div><div class="turn" id="turn"></div><div class="phases" id="phases"></div><div class="boardwrap"><svg id="board" viewBox="0 0 320 326" role="group" aria-label="3×3 부동산 게임판"></svg></div><div class="dev player"><header>PLAYER</header><div class="stats" id="playerStats"></div></div><section class="deed" id="deed" aria-live="polite"></section><nav class="access" aria-label="시스템 접근"><button data-system="ledger" aria-expanded="false">회계 장부</button><button data-system="invest" aria-expanded="false">투자</button><button data-system="status" aria-expanded="false">현황표</button><button data-system="trade" aria-expanded="false">거래</button></nav><button class="primary end" id="endPhase">테스트: 다음 턴 · 수익 지급</button><div class="demo">v0.3 · 임시 경제 수치 · 테스트용 구상 단계</div></main><section class="drawer" id="drawer" hidden tabindex="-1" aria-label="시스템 패널"><div class="drawerhead"><span id="drawerTitle"></span><button id="drawerClose">닫기</button></div><div id="drawerBody"></div><p class="demo">v0.2 장부 예시 데이터 · 현재 게임과 연동되지 않음</p></section><dialog id="notice" aria-labelledby="noticeTitle"><h2 id="noticeTitle"></h2><p id="noticeText"></p><button id="close">닫기</button></dialog><script>
+.propertyAction{width:100%;min-height:36px;font-size:12px;margin-top:6px}.propertyAction:disabled{opacity:.5;cursor:not-allowed}.deed p{font-size:11px}
+/* DEV-04: v0.3 판과 공통 UI를 유지하고 경제·턴 정보를 추가 */
+#play .turn{display:grid;gap:3px;justify-items:center}
+.phaseHint{font-size:10px;font-weight:400;color:#596357}
+.dev.active{border-color:#657d63;box-shadow:inset 0 0 0 1px #657d63}
+.phaseNote{padding:7px 10px;background:#fcfaf4;border:1px solid #b8ad96;border-radius:5px;font-size:11px;line-height:1.5}
+.cashNotes{font-size:11px;line-height:1.6;color:#56614f}
+.deed .line{flex-wrap:wrap}
+.testbar{display:flex;align-items:center;gap:8px;justify-content:center;font-size:10px;color:#596357;flex-wrap:wrap}
+.testbar button{min-height:30px;font-size:10px;padding:5px 8px;box-shadow:none}
+.invtitle{text-align:center;font-size:10px;letter-spacing:1.1px;color:#344e3d}
+.investsheet{background:#f8f7e9;color:#344e3d;border-color:#a3916d}
+.investsheet h2{color:#344e3d}
+.invGrip{display:block;width:60px;height:6px;border-radius:8px;margin:0 auto 8px;background:#a7aea0;border:1px solid #727c6f}
+.sheet .hint{margin:12px 0;color:#777b70;font-size:11px;line-height:1.55}
+.sheet .record span{max-width:62%}
+.sheet .record strong{max-width:44%;text-align:right;overflow-wrap:anywhere}
+.sheet h3{margin:13px 0 5px;font-size:12px;color:#344e3d}
+.sheet .tiny{font-size:10px;color:#777b70}
+.statusList{background:#f8f5eb;border:1px solid #9d9f8c;padding:12px;color:#39433b;font-size:12px}
+.statusList h3{margin:8px 0;font-size:14px}
+.statusItem{border-bottom:1px solid #c5c9b9;padding:9px 1px;display:flex;justify-content:space-between;gap:12px}
+.statusItem:last-child{border-bottom:0}
+.tagNote{font-size:10px;color:#777b70}
+.noCalc{padding:12px;border:1px dashed #a5ad9b;margin:10px 0;background:#fcfaf4;color:#56614f;font-size:11px;line-height:1.6}
+@media(max-width:350px){.dev .stats{font-size:10px}.dev .stats strong{font-size:18px}.deed{font-size:11px}}
+</style></head><body><main id="home"><svg id="hero" viewBox="0 0 320 290" role="img" aria-label="목재 테이블 위 부동산 보드와 건물 코인, 증서"></svg><nav aria-label="시작 메뉴"><button class="primary" id="start">시작</button><button data-info="continue">이어하기 <small>미구현</small></button><button data-info="guide">게임 안내 <small>미구현</small></button><button data-info="settings">설정 <small>미구현</small></button></nav><footer>VERSION 0.4 · DEV-04</footer></main><main id="play" hidden><div class="top"><h1>부동산 틱택토</h1><button id="back">메인 메뉴</button></div><div class="dev rival"><header>RIVAL</header><div class="stats" id="rivalStats"></div></div><div class="turn" id="turn"></div><div class="phases" id="phases"></div><div class="boardwrap"><svg id="board" viewBox="0 0 320 326" role="group" aria-label="3×3 부동산 게임판"></svg></div><div class="dev player"><header>PLAYER</header><div class="stats" id="playerStats"></div></div><section class="deed" id="deed" aria-live="polite"></section><nav class="access" aria-label="시스템 접근"><button data-system="ledger" aria-expanded="false">회계 장부</button><button data-system="invest" aria-expanded="false">투자</button><button data-system="status" aria-expanded="false">현황표</button><button data-system="trade" aria-expanded="false">거래</button></nav><button class="primary end" id="endPhase">다음 단계</button><div class="testbar"><button id="testInvest" type="button">테스트 투자금: OFF</button><span>투자금 산식 미확정 · 고정액 테스트만 제공</span></div><div class="demo">v0.4 · DEV-04 · 라이벌은 수동 테스트 · 투자·평가 산식 미확정</div></main><section class="drawer" id="drawer" hidden tabindex="-1" aria-label="시스템 패널"><div class="drawerhead"><span id="drawerTitle"></span><button id="drawerClose">닫기</button></div><div id="drawerBody"></div><p class="demo" id="systemFoot">현재 게임 데이터 · 미산정 항목은 공식 산식 미확정</p></section><dialog id="notice" aria-labelledby="noticeTitle"><h2 id="noticeTitle"></h2><p id="noticeText"></p><button id="close">닫기</button></dialog><script>
 'use strict';
 document.addEventListener('dragstart',e=>e.preventDefault());
-const Config={version:'0.3',size:3,tile:100,coinRatio:.625,coinDepth:.0625,economy:{initialCash:1000,landPrices:[250,200,250,200,300,200,250,200,250],buildCost:300,rent:50}};
-const UIState={screen:'home',selected:null,system:null,ac:0};
-function createGame(size=9){return {turn:1,phase:'구상',used:false,player:{cash:Config.economy.initialCash,work:1},rival:{cash:Config.economy.initialCash},board:Array.from({length:size},()=>({owner:0}))}}
+const Config={version:'0.4',size:3,tile:100,coinRatio:.625,coinDepth:.0625,economy:{
+  // DEV-03 계승 테스트값: 공식 밸런스 및 정식 화폐 단위가 아님
+  initialCash:1000,landPrices:[250,200,250,200,300,200,250,200,250],buildCost:300,rent:50,
+  // 투자금 미확정: 기본 0, UI 토글은 다음 '평가'부터 50 G 예약하는 개발 전용 장치
+  investment:{mode:'off',testFixedAmount:50}
+}};
+const UIState={screen:'home',selected:null,system:null,ac:0,iv:0,influence:false};
+const PHASES=['수익','투자금','관리','구상','종료'];
+const ACTOR_NAMES={1:'플레이어',2:'라이벌'};
+const ENTRY_NAMES={operating_income:'운영수익',investor_payment:'투자금 지급',land_purchase:'토지 매입',building_construction:'일반 건물 건설',sale_proceeds:'매각대금',maintenance_cost:'유지보수 비용',distribution:'수익 배분'};
+function createGame(size=9){return {
+  turn:1, actor:1, phaseIndex:0, phase:'수익', nextEntryId:1,
+  board:Array.from({length:size},()=>({owner:0})),
+  developers:{1:{cash:Config.economy.initialCash,work:1,pendingInvestment:0,pendingEvaluationId:null},2:{cash:Config.economy.initialCash,work:1,pendingInvestment:0,pendingEvaluationId:null}},
+  phaseFlags:{incomePaid:false,investmentPaid:false,evaluationDone:false,planUsed:false},
+  currentTurn:null,turnRecords:[],journal:[],evaluations:[],audit:[]
+}}
 const Game=createGame();
-function income(g){return g.board.filter(p=>p.owner===1&&p.type===0&&p.status!=='D').length*Config.economy.rent}
-function check(g,i,action){const p=g.board[i];if(!Number.isInteger(i)||!p)return '잘못된 부동산';if(!['buy','build'].includes(action))return '잘못된 행동';if(g.phase!=='구상')return '구상 단계에서만 가능합니다';if(action==='buy'&&p.owner!==0)return '이미 소유된 토지입니다';if(action==='build'&&(p.owner!==1||p.type!==undefined))return '자기 미개발 토지에서만 건설 가능합니다';if(g.used)return '이번 턴 구상 행동을 사용했습니다';const cost=action==='buy'?Config.economy.landPrices[i]:Config.economy.buildCost;if(g.player.cash<cost)return '자금 부족';return ''}
-function act(g,i,action){const error=check(g,i,action);if(error)return {ok:false,error};const cost=action==='buy'?Config.economy.landPrices[i]:Config.economy.buildCost;g.player.cash-=cost;g.board[i]=action==='buy'?{owner:1}:{owner:1,type:0,status:'A'};g.used=true;return {ok:true,cost}}
-function nextTestTurn(g){const paid=income(g);g.turn++;g.player.cash+=paid;g.used=false;return paid}
+function developer(g,who=g.actor){return g.developers[who]}
+function incomeItems(g,who=g.actor){return g.board.flatMap((p,i)=>p.owner===who&&p.type===0&&p.status!=='D'?[{property:i,amount:Config.economy.rent}]:[])}
+function income(g,who=g.actor){return incomeItems(g,who).reduce((sum,p)=>sum+p.amount,0)}
+function post(g,who,category,delta,property=null){
+  if(!Number.isSafeInteger(delta)||!ENTRY_NAMES[category])throw Error('허용되지 않은 회계 항목');
+  let d=developer(g,who);if(delta<0&&d.cash+delta<0)throw Error('자금 부족');
+  d.cash+=delta;
+  let entry={id:g.nextEntryId++,actor:who,turn:g.turn,phase:g.phase,category,delta,property,balance:d.cash};
+  g.journal.push(entry);
+  if(g.currentTurn&&g.currentTurn.actor===who&&g.currentTurn.turn===g.turn)g.currentTurn.entryIds.push(entry.id);
+  return entry
+}
+function beginTurn(g){
+  g.phaseIndex=0;g.phase='수익';g.phaseFlags={incomePaid:false,investmentPaid:false,evaluationDone:false,planUsed:false};
+  developer(g).work=1;for(const p of g.board)if(p.owner===g.actor)p.maintainedThisTurn=false;
+  g.currentTurn={actor:g.actor,turn:g.turn,openingCash:developer(g).cash,entryIds:[],closingCash:null,evaluationId:null,expectedIncomeAtEnd:0};
+  g.turnRecords.push(g.currentTurn);
+  // 수익 획득은 수익 단계 진입 시 단 1회. 기록은 건물별로 분리
+  receiveIncome(g)
+}
+function receiveIncome(g){if(g.phase!=='수익'||g.phaseFlags.incomePaid)return 0;
+  g.phaseFlags.incomePaid=true;let total=0;
+  for(const item of incomeItems(g)){post(g,g.actor,'operating_income',item.amount,item.property);total+=item.amount}
+  return total
+}
+function receiveInvestment(g){if(g.phase!=='투자금'||g.phaseFlags.investmentPaid)return 0;
+  g.phaseFlags.investmentPaid=true;let d=developer(g),amount=d.pendingInvestment;
+  if(amount>0)post(g,g.actor,'investor_payment',amount);
+  d.pendingInvestment=0;d.pendingEvaluationId=null;return amount
+}
+function check(g,i,action){
+  if(!Number.isInteger(i)||!g.board[i])return '잘못된 부동산';
+  if(!['buy','build'].includes(action))return '잘못된 행동';
+  if(g.phase!=='구상')return '구상 단계에서만 가능합니다';
+  let p=g.board[i];if(action==='buy'&&p.owner!==0)return '이미 소유된 토지입니다';
+  if(action==='build'&&(p.owner!==g.actor||p.type!==undefined))return '현재 개발자의 미개발 토지에서만 건설 가능합니다';
+  if(g.phaseFlags.planUsed)return '이번 턴 구상 행동을 사용했습니다';
+  let cost=action==='buy'?Config.economy.landPrices[i]:Config.economy.buildCost;
+  if(developer(g).cash<cost)return '자금 부족';return ''
+}
+function act(g,i,action){const error=check(g,i,action);if(error)return {ok:false,error};
+  let cost=action==='buy'?Config.economy.landPrices[i]:Config.economy.buildCost;
+  post(g,g.actor,action==='buy'?'land_purchase':'building_construction',-cost,i);
+  g.board[i]=action==='buy'?{owner:g.actor,landBasis:cost,maintainedThisTurn:false}:{...g.board[i],owner:g.actor,type:0,status:'A',constructionBasis:cost,maintainedThisTurn:false};
+  g.phaseFlags.planUsed=true;return {ok:true,cost}
+}
+function createEvaluation(g){if(g.phase!=='종료')return null;
+  if(g.phaseFlags.evaluationDone)return g.evaluations.find(e=>e.id===g.currentTurn.evaluationId)||null;
+  g.phaseFlags.evaluationDone=true;let who=g.actor,turn=g.turn,expectedInvestment=Config.economy.investment.mode==='test-fixed'?Config.economy.investment.testFixedAmount:0;
+  let e={id:g.evaluations.length+1,actor:who,turn,grade:null,score:null,change:null,
+    factors:{assetValue:null,operatingProfitability:null,management:null,financialStability:null,growthPotential:null},
+    expectedInvestment,investmentMode:Config.economy.investment.mode,distribution:null,expectedIncome:income(g,who),
+    cashAtReview:developer(g).cash,assetValuation:null};
+  g.evaluations.push(e);g.currentTurn.evaluationId=e.id;g.currentTurn.expectedIncomeAtEnd=e.expectedIncome;
+  developer(g,who).pendingInvestment=expectedInvestment;developer(g,who).pendingEvaluationId=e.id;
+  return e
+}
+function advancePhase(g){
+  if(g.phaseIndex===4){
+    if(!g.phaseFlags.evaluationDone)createEvaluation(g);
+    g.currentTurn.closingCash=developer(g).cash;
+    if(g.actor===2)g.turn++;
+    g.actor=g.actor===1?2:1;
+    beginTurn(g);
+    return {newTurn:true,actor:g.actor,turn:g.turn,phase:g.phase}
+  }
+  g.phaseIndex++;g.phase=PHASES[g.phaseIndex];
+  if(g.phase==='투자금')receiveInvestment(g);
+  if(g.phase==='종료')return {autoReview:createEvaluation(g),phase:g.phase};
+  return {phase:g.phase}
+}
+function entriesFor(g,turn=g.currentTurn,who=g.actor){if(!turn)return [];
+  const ids=new Set(turn.entryIds);return g.journal.filter(e=>e.actor===who&&ids.has(e.id))}
+function latestEvaluation(g,who=g.actor){return g.evaluations.filter(e=>e.actor===who).at(-1)||null}
+function cashSummary(g,who=g.actor){let t=g.currentTurn&&g.currentTurn.actor===who?g.currentTurn:g.turnRecords.filter(t=>t.actor===who).at(-1);
+  if(!t)return {opening:developer(g,who).cash,closing:developer(g,who).cash,entries:[]};
+  let entries=entriesFor(g,t,who);return {opening:t.openingCash,closing:t.openingCash+entries.reduce((s,e)=>s+e.delta,0),entries,turn:t.turn}}
+beginTurn(Game);
 const paths=['M-30 -18 H30 V-12 H27 V18 H5 V5 H-5 V18 H-27 V-12 H-30Z M-21 -6 H-8 V5 H-21Z M8 -6 H21 V5 H8Z','M-19 -30 H19 V30 H-19Z M-12 -23 H-3 V-16 H-12Z M3 -23 H12 V-16 H3Z M-12 -10 H-3 V-3 H-12Z M3 -10 H12 V-3 H3Z M-12 3 H-3 V10 H-12Z M3 3 H12 V10 H3Z M-12 16 H-3 V23 H-12Z M3 16 H12 V23 H3Z','M-24 -25 H24 L30 -8 H-30Z M-17 -22 H-10 L-13 -11 H-21Z M-3 -22 H4 L5 -11 H-4Z M12 -22 H18 L23 -11 H14Z M-25 0 H25 V25 H-25Z M-18 6 H3 V18 H-18Z M10 6 H19 V25 H10Z','M-30 -5 L0 -30 L30 -5 H24 V30 H-24 V-5Z M-17 0 H-4 V13 H-17Z M7 8 H18 V30 H7Z'];
 function rect(x,y,w,h,r,fill,stroke='none',sw=1){return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`}
 function circle(x,y,r,fill,stroke='none',sw=1){return `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`}
@@ -23,15 +137,101 @@ function show(screen){closeDrawer();UIState.screen=screen;document.querySelector
 const info={continue:['이어하기','저장 및 불러오기 기능은 아직 구현되지 않았습니다.'],guide:['게임 안내','상세 규칙서(GU-3)와 튜토리얼(GU-4)은 후속 버전에서 구현합니다.'],settings:['설정','음량, 애니메이션 등 설정 기능은 아직 구현되지 않았습니다.']};renderHero();document.querySelector('#start').onclick=()=>show('play');document.querySelector('#back').onclick=()=>show('home');const dialog=document.querySelector('#notice');document.querySelectorAll('[data-info]').forEach(b=>b.onclick=()=>{const [title,body]=info[b.dataset.info];document.querySelector('#noticeTitle').textContent=title;document.querySelector('#noticeText').textContent=body;dialog.showModal()});document.querySelector('#close').onclick=()=>dialog.close();
 
 const names=['일반','업무','상업','주거'];const owners=['미소유','플레이어','라이벌'];const statusColors={A:'#91B18A',B:'#E5CA82',C:'#DCA16E',D:'#B9766D'};
-function renderPlay(){let count=o=>Game.board.filter(p=>p.owner===o&&p.type!==undefined).length;document.querySelector('#rivalStats').innerHTML=`<div><span>보유 자본</span><strong>${Game.rival.cash} G</strong></div><div><span>건물</span>${count(2)}개</div>`;document.querySelector('#playerStats').innerHTML=`<div><span>보유 자본</span><strong>${Game.player.cash} G</strong></div><div><span>예상 수익</span>${income(Game)} G</div><div><span>건물</span>${count(1)}개</div><div><span>작업 재화</span>${Game.player.work}</div>`;document.querySelector('#turn').textContent=`제 ${Game.turn}턴 · 플레이어 · 구상 ${Game.used?0:1}/1회`;document.querySelector('#phases').innerHTML=['수익','투자금','관리','구상','종료'].map(p=>`<span class="${p===Game.phase?'current':''}">${p}</span>`).join('');renderBoard();renderDeed()}
-function renderBoard(){let out=rect(0,5,320,320,6,'#947959')+rect(0,0,320,320,6,'#CFB48D');Game.board.forEach((p,i)=>{let x=6+i%3*104,y=6+Math.floor(i/3)*104;out+=`<g class="tile" role="button" tabindex="0" data-tile="${i}" aria-label="${i+1}번 ${owners[p.owner]} ${names[p.type]||'토지'}" aria-pressed="${UIState.selected===i}" transform="translate(${x} ${y})">${rect(0,0,100,100,4,'#9D805B')}${rect(1,2,98,98,4,'#BFA17A')}`;if(!p.owner&&!check(Game,i,'buy'))out+=`<text x="50" y="58" text-anchor="middle" font-size="26" fill="#594A36">+</text>`;if(p.owner){let f=p.owner===1?'#B6D0E1':'#E1BDA5',e=p.owner===1?'#658CA7':'#B17D60';out+=rect(0,3.5,100,100,4,e)+rect(0,0,100,100,4,f)+rect(6,6,88,88,3,'none',e,.8)+rect(9,9,82,82,2,'none',p.owner===1?'#EDF5F9':'#FAEEE5',.8);if(p.type!==undefined){out+=coin(50,50,31.25,p.type,p.level,p.status==='D');if(p.status!=='A')out+=circle(87,13,9,statusColors[p.status])+`<text x="87" y="16.5" text-anchor="middle" font-size="10" font-weight="700" fill="#39433B">${p.status}</text>`;if(p.sale)out+=rect(4,81,30,15,2,'#FFF6E4','#9E8061',.8)+`<text x="19" y="91.5" text-anchor="middle" font-size="9" fill="#98634C">매물</text>`}}if(UIState.influence&&i===4){out+=rect(3,3,94,94,4,'none','#237A78',2.75)+rect(60,80,36,16,2,'#237A78')+`<text x="78" y="91.5" text-anchor="middle" font-size="10" font-weight="700" fill="white">75%</text>`}if(UIState.selected===i)out+=rect(-1,-1,102,102,5,'none','#E9C45F',3);out+=`<rect class="hit" width="100" height="100" rx="4" fill="transparent" stroke="none"/></g>`});document.querySelector('#board').innerHTML=out;document.querySelectorAll('[data-tile]').forEach(g=>{const select=()=>{UIState.selected=Number(g.dataset.tile);UIState.influence=false;renderBoard();renderDeed();document.querySelector(`[data-tile="${UIState.selected}"]`).focus({preventScroll:true})};g.onclick=select;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select()}}})}
-function renderDeed(){let i=UIState.selected,p=Game.board[i],el=document.querySelector('#deed');if(!p){el.innerHTML='<h2>부동산 정보</h2><p>게임판에서 부동산을 선택하세요.</p>';return}let action=p.owner===0?'buy':p.owner===1&&p.type===undefined?'build':null;let cost=action==='buy'?Config.economy.landPrices[i]:Config.economy.buildCost;let error=action?check(Game,i,action):'';el.innerHTML=`<h2>부동산 증서 · ${i+1}번</h2><div class="line"><span>${owners[p.owner]} · ${names[p.type]||'미개발 토지'}</span><span>${p.status?'관리 '+p.status:'—'}</span></div><div class="line"><span>기본 임대수익</span><span>${p.type===0?Config.economy.rent:0} G/턴</span></div>${action?`<button class="primary propertyAction" ${error?'disabled':''}>${action==='buy'?'토지 매입':'일반 건물 건설'} · ${cost} G</button><p>${error||'구상 행동 1회 사용'}</p>`:''}`;if(action)el.querySelector('button').onclick=()=>{let r=act(Game,i,action);if(r.ok)renderPlay();else showNotice('행동 불가',r.error)}}
-function showNotice(title,body){document.querySelector('#noticeTitle').textContent=title;document.querySelector('#noticeText').textContent=body;dialog.showModal()}
-const ledgerNames=['경영 요약','운영수익 명세서','현금흐름표','자산 현황표','수익성 분석서','거래 기록부'];const shortNames=['요약','수익','현금','자산','분석','기록'];const LedgerDemo={noi:[0,12,20,32,40,56],metrics:[['보유 현금','145'],['추정 순자산','885'],['턴당 NOI','+56'],['현금 증감','−5']],income:[['일반',15,3,12],['주거',24,4,20],['상업',30,6,24],['전체',69,13,56]],cash:[['기초','150'],['운영수입','+69'],['운영비','−13'],['투자금','+50'],['토지 매입','−60'],['리모델링','−40'],['수익 배분','−11'],['기말','145']],assets:[['현금',145,'#739BAC'],['미개발 토지',60,'#BDA984'],['건물 및 부속 토지',680,'#729374']],rates:[['일반','8.57%'],['주거','8.33%'],['상업','8.00%']],records:[['6턴 · 투자금 수령','+50'],['6턴 · 토지 매입','−60'],['6턴 · 리모델링','−40'],['5턴 · 용도 전환','−30'],['4턴 · 건물 건설','−80']]};
+function renderPlay(){
+  let count=o=>Game.board.filter(p=>p.owner===o&&p.type!==undefined).length;
+  let active=Game.actor,player=developer(Game,1),rival=developer(Game,2);
+  document.querySelector('#rivalStats').innerHTML=`<div><span>보유 자본</span><strong>${rival.cash} G</strong></div><div><span>예상 수익</span>${income(Game,2)} G</div><div><span>건물</span>${count(2)}개</div>`;
+  document.querySelector('#playerStats').innerHTML=`<div><span>보유 자본</span><strong>${player.cash} G</strong></div><div><span>예상 수익</span>${income(Game,1)} G</div><div><span>건물</span>${count(1)}개</div><div><span>작업 재화</span>${player.work}</div>`;
+  document.querySelector('.rival').classList.toggle('active',active===2);document.querySelector('.player').classList.toggle('active',active===1);
+  document.querySelector('#turn').innerHTML=`<div>제 ${Game.turn}턴 · ${ACTOR_NAMES[active]} · ${Game.phase}</div><div class="phaseHint">${active===2?'라이벌: 수동 테스트 · AI 미구현 · ':''}구상 행동 ${Game.phaseFlags.planUsed?0:1}/1 · 작업 재화 ${developer(Game).work}/1</div>`;
+  document.querySelector('#phases').innerHTML=PHASES.map((p,i)=>`<span class="${i===Game.phaseIndex?'current':''}">${p}</span>`).join('');
+  const end=document.querySelector('#endPhase');end.textContent=Game.phase==='종료'?'다음 개발자 턴':'단계 종료 · 다음 '+PHASES[Game.phaseIndex+1];
+  document.querySelector('#testInvest').textContent='테스트 투자금: '+(Config.economy.investment.mode==='test-fixed'?'ON (50 G)':'OFF (0 G)');
+  renderBoard();renderDeed();if(UIState.system)refreshOpenSystem()
+}
+function renderBoard(){let out=rect(0,5,320,320,6,'#947959')+rect(0,0,320,320,6,'#CFB48D');Game.board.forEach((p,i)=>{
+  let x=6+i%3*104,y=6+Math.floor(i/3)*104;
+  out+=`<g class="tile" role="button" tabindex="0" data-tile="${i}" aria-label="${i+1}번 ${owners[p.owner]} ${names[p.type]||'토지'}" aria-pressed="${UIState.selected===i}" transform="translate(${x} ${y})">${rect(0,0,100,100,4,'#9D805B')}${rect(1,2,98,98,4,'#BFA17A')}`;
+  if(!p.owner&&!check(Game,i,'buy'))out+=`<text x="50" y="58" text-anchor="middle" font-size="26" fill="#594A36">+</text>`;
+  if(p.owner){let f=p.owner===1?'#B6D0E1':'#E1BDA5',e=p.owner===1?'#658CA7':'#B17D60';
+    out+=rect(0,3.5,100,100,4,e)+rect(0,0,100,100,4,f)+rect(6,6,88,88,3,'none',e,.8)+rect(9,9,82,82,2,'none',p.owner===1?'#EDF5F9':'#FAEEE5',.8);
+    if(p.type!==undefined){out+=coin(50,50,31.25,p.type,p.level,p.status==='D');if(p.status!=='A')out+=circle(87,13,9,statusColors[p.status])+`<text x="87" y="16.5" text-anchor="middle" font-size="10" font-weight="700" fill="#39433B">${p.status}</text>`;
+    if(p.sale)out+=rect(4,81,30,15,2,'#FFF6E4','#9E8061',.8)+`<text x="19" y="91.5" text-anchor="middle" font-size="9" fill="#98634C">매물</text>`}}
+  if(UIState.influence&&i===4){out+=rect(3,3,94,94,4,'none','#237A78',2.75)+rect(60,80,36,16,2,'#237A78')+`<text x="78" y="91.5" text-anchor="middle" font-size="10" font-weight="700" fill="white">75%</text>`}
+  if(UIState.selected===i)out+=rect(-1,-1,102,102,5,'none','#E9C45F',3);
+  out+=`<rect class="hit" width="100" height="100" rx="4" fill="transparent" stroke="none"/></g>`
+ });document.querySelector('#board').innerHTML=out;
+ document.querySelectorAll('[data-tile]').forEach(g=>{const select=()=>{UIState.selected=Number(g.dataset.tile);UIState.influence=false;renderBoard();renderDeed();document.querySelector(`[data-tile="${UIState.selected}"]`).focus({preventScroll:true})};g.onclick=select;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select()}}})
+}
+function renderDeed(){let i=UIState.selected,p=Game.board[i],el=document.querySelector('#deed');
+  if(!p){el.innerHTML='<h2>부동산 정보</h2><p>게임판에서 부동산을 선택하세요. · 관리·평가는 후속 기능이 포함됩니다.</p>';return}
+  let action=p.owner===0?'buy':p.owner===Game.actor&&p.type===undefined?'build':null;
+  let cost=action==='buy'?Config.economy.landPrices[i]:Config.economy.buildCost,error=action?check(Game,i,action):'';
+  let currentRent=p.type===0&&p.status!=='D'?Config.economy.rent:0;
+  el.innerHTML=`<h2>부동산 증서 · ${i+1}번</h2><div class="line"><span>${owners[p.owner]} · ${names[p.type]||'미개발 토지'}</span><span>${p.status?'관리 '+p.status:'—'}</span></div><div class="line"><span>임대수익 ${currentRent} G/턴</span><span>토지 가격 ${Config.economy.landPrices[i]} G (임시)</span></div>${action?`<button class="primary propertyAction" ${error?'disabled':''}>${action==='buy'?'토지 매입':'일반 건물 건설'} · ${cost} G</button><p>${error||'구상 행동 1회 사용'}</p>`:`<p class="cashNotes">${p.owner!==Game.actor&&p.owner?'타인 소유 부동산 · 행동 불가':p.type!==undefined?'건물 관리·용도 전환은 v0.5에서 구현합니다.':''}</p>`}`;
+  if(action)el.querySelector('button').onclick=()=>{let r=act(Game,i,action);if(r.ok)renderPlay();else showNotice('행동 불가',r.error)}
+}
+function showNotice(title,body){document.querySelector('#noticeTitle').textContent=title;document.querySelector('#noticeText').textContent=body;if(!dialog.open)dialog.showModal()}
+const ledgerNames=['경영 요약','운영수익 명세서','현금흐름표','자산 현황표','수익성 분석서','거래 기록부'];const shortNames=['요약','수익','현금','자산','분석','기록'];const investmentNames=['종합 평가','세부 평가','투자금 명세서','수익 배분 명세서','평가 기록'];
+const investmentTabs=['평가','심사','투자','배분','기록'];
+const factorNames=[['assetValue','자산 가치'],['operatingProfitability','운영 수익성'],['management','관리 능력'],['financialStability','재무 안정성'],['growthPotential','성장 가능성']];
+function fmt(n){return `${n<0?'−':n>0?'+':''}${Math.abs(n)} G`}
 function rows(a){return a.map(([k,v])=>`<div class="record"><span>${k}</span><strong class="${String(v).startsWith('−')?'neg':'pos'}">${v}</strong></div>`).join('')}
-function ledgerContent(i){let d=LedgerDemo;if(i===0)return `<div class="metrics">${d.metrics.map(([k,v])=>`<div>${k}<strong class="${v.startsWith('−')?'neg':''}">${v}</strong></div>`).join('')}</div><h3>턴별 NOI</h3><div class="bars">${d.noi.map((v,j)=>`<div>${v}<i style="height:${v*1.25}px"></i>${j+1}턴</div>`).join('')}</div>`;if(i===1)return `<table><thead><tr><th>건물</th><th>EGI</th><th>OPEX</th><th>NOI</th></tr></thead><tbody>${d.income.map(r=>`<tr>${r.map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')}</tbody></table>`;if(i===2)return rows(d.cash);if(i===3)return `<h3>총자산 885</h3><div class="assetbar">${d.assets.map(([k,v,c])=>`<i style="width:${v/885*100}%;background:${c}"></i>`).join('')}</div>${rows(d.assets)}${rows([['부채','0'],['추정 순자산','885']])}`;if(i===4)return `<h3>자본환원율 · 턴 기준</h3>${rows(d.rates)}<h3>리모델링 회수율</h3>${rows([['투입','40'],['누적 추가 NOI','30'],['회수율','75%']])}<div class="assetbar" style="background:#DADDD0"><i style="width:75%;background:#789277"></i></div>`;return rows(d.records)}
-function renderLedger(){let i=UIState.ac;document.querySelector('#drawerBody').innerHTML=`<div class="ledger"><article class="sheet" role="tabpanel"><small>AC-${i} · 제6턴</small><h2>${ledgerNames[i]}</h2>${ledgerContent(i)}<footer>DEVELOPER'S RECORD · AC-${i}</footer></article><div class="tabs" role="tablist" aria-label="회계 문서">${shortNames.map((n,j)=>`<button role="tab" aria-selected="${i===j}" data-ac="${j}"><b>${j}</b>${n}</button>`).join('')}</div></div>`;document.querySelectorAll('[data-ac]').forEach(b=>b.onclick=()=>{UIState.ac=Number(b.dataset.ac);renderLedger();document.querySelector(`[data-ac="${UIState.ac}"]`).focus({preventScroll:true})})}
-const systems={ledger:'DEVELOPMENT LEDGER (예시)',invest:'투자 · GP-5',status:'현황표 · MS-4',trade:'거래 · GP-8'};function closeDrawer(){UIState.system=null;document.querySelector('#drawer').hidden=true;document.querySelectorAll('[data-system]').forEach(b=>b.setAttribute('aria-expanded','false'))}function openSystem(k){if(UIState.system===k){closeDrawer();return}UIState.system=k;document.querySelector('#drawerTitle').textContent=systems[k];document.querySelector('#drawer').hidden=false;document.querySelectorAll('[data-system]').forEach(b=>b.setAttribute('aria-expanded',String(b.dataset.system===k)));if(k==='ledger'){UIState.ac=0;renderLedger()}else document.querySelector('#drawerBody').innerHTML='<div class="placeholder">연결 영역 · 세부 디자인 및 실제 기능 미구현</div>';document.querySelector('#drawer').scrollTop=0;document.querySelector('#drawer').focus({preventScroll:true})}document.querySelectorAll('[data-system]').forEach(b=>b.onclick=()=>openSystem(b.dataset.system));document.querySelector('#drawerClose').onclick=()=>{let k=UIState.system;closeDrawer();document.querySelector(`[data-system="${k}"]`)?.focus({preventScroll:true})};document.addEventListener('keydown',e=>{if(e.key==='Escape'&&UIState.system)closeDrawer()});document.querySelector('#endPhase').onclick=()=>{let paid=nextTestTurn(Game);renderPlay();showNotice('테스트 턴 전환',`제 ${Game.turn}턴 · 임대수익 ${paid} G 지급. 실제 전체 턴 시스템은 v0.4에서 구현합니다.`)};
-
+function docNotice(s){return `<div class="noCalc">${s}</div>`}
+function ledgerContent(i){let g=Game,who=g.actor,d=developer(g),cash=cashSummary(g,who),entries=cash.entries;
+  if(i===0){let props=g.board.filter(p=>p.owner===who&&p.type!==undefined),received=entries.filter(e=>e.category==='operating_income').reduce((s,e)=>s+e.delta,0),movement=cash.closing-cash.opening;
+    let m=[['보유 현금',d.cash+' G'],['예상 운영수익',income(g,who)+' G'],['이번 턴 수익',received+' G'],['이번 턴 현금 증감',fmt(movement)]];
+    return `<div class="metrics">${m.map(([k,v])=>`<div>${k}<strong class="${v.startsWith('−')?'neg':''}">${v}</strong></div>`).join('')}</div>${rows([['보유 건물',props.length+'개'],['평가 순자산','미산정'],['NOI','미산정']])}`
+  }
+  if(i===1){let buildings=g.board.map((p,j)=>({...p,index:j})).filter(p=>p.owner===who&&p.type!==undefined);
+    let body=buildings.length?buildings.map(p=>`<tr><td>${p.index+1}번 ${names[p.type]||'특수 건물'}</td><td>${p.type===0&&p.status!=='D'?Config.economy.rent:0}</td><td>미산정</td><td>미산정</td></tr>`).join(''):'<tr><td colspan="4">운영 중인 건물 없음</td></tr>';
+    return `<table><thead><tr><th>건물</th><th>임대수입</th><th>OPEX</th><th>NOI</th></tr></thead><tbody>${body}</tbody></table>${rows([['다음 턴 예상 임대수익',income(g,who)+' G']])}${docNotice('운영비용 및 NOI 산식은 미확정입니다. 위 임대수입은 일반 건물 테스트 설정만 반영합니다.')}`
+  }
+  if(i===2){return rows([['기초 현금',cash.opening+' G'],...entries.map(e=>[`${ENTRY_NAMES[e.category]}${e.property!==null?' · '+(e.property+1)+'번':''}`,fmt(e.delta)]),['기말/현재 현금',cash.closing+' G'],['순현금흐름',fmt(cash.closing-cash.opening)]])+`<p class="hint">${ACTOR_NAMES[who]}의 제${cash.turn}턴 활동만 표시합니다. 수익·투자금·비용이 구분되어 기록됩니다.</p>`}
+  if(i===3){let owned=g.board.map((p,j)=>({...p,index:j})).filter(p=>p.owner===who),landCost=owned.reduce((s,p)=>s+(p.landBasis||0),0),buildCost=owned.reduce((s,p)=>s+(p.constructionBasis||0),0);
+    return rows([['보유 현금',d.cash+' G'],['토지 취득원가 합계',landCost+' G'],['건물 건설원가 합계',buildCost+' G'],['건물 수',owned.filter(p=>p.type!==undefined).length+'개'],['시장가치·총자산','미산정'],['추정 순자산','미산정']])+docNotice('취득·공사원가는 실제 기록입니다. 현재 시장가치 또는 자산 평가액으로 간주하지 않습니다.')}
+  if(i===4)return rows([['예상 기본 임대수익',income(g,who)+' G'],['운영비', '미산정'],['NOI','미산정'],['자본환원율', '미산정'],['리모델링 회수율','미산정']])+docNotice('자산 가치, 운영비, 수익성 분석 산식을 확정하지 않았습니다.');
+  let all=g.journal.filter(e=>e.actor===who).slice().reverse();return all.length?all.map(e=>`<div class="record"><span>${e.turn}턴 · ${ENTRY_NAMES[e.category]}${e.property!==null?' · '+(e.property+1)+'번':''}<small> · ${e.phase}</small></span><strong class="${e.delta<0?'neg':'pos'}">${fmt(e.delta)}</strong></div>`).join(''):docNotice('아직 거래 및 현금 이동 기록이 없습니다.');
+}
+function renderLedger(){let i=UIState.ac,turn=Game.turn;
+  document.querySelector('#drawerBody').innerHTML=`<div class="ledger"><article class="sheet" role="tabpanel"><small>AC-${i} · 제${turn}턴 · ${ACTOR_NAMES[Game.actor]}</small><h2>${ledgerNames[i]}</h2>${ledgerContent(i)}<footer>DEVELOPER'S RECORD · AC-${i}</footer></article><div class="tabs" role="tablist" aria-label="회계 문서">${shortNames.map((n,j)=>`<button role="tab" aria-selected="${i===j}" data-ac="${j}"><b>${j}</b>${n}</button>`).join('')}</div></div>`;
+  document.querySelectorAll('[data-ac]').forEach(b=>b.onclick=()=>{UIState.ac=Number(b.dataset.ac);renderLedger();document.querySelector(`[data-ac="${UIState.ac}"]`).focus({preventScroll:true})})
+}
+function investmentContent(i){let g=Game,who=g.actor,e=latestEvaluation(g,who),pending=developer(g,who).pendingInvestment;
+  if(i===0)return rows([['평가 등급','미산정'],['종합 점수','미산정'],['현금',developer(g,who).cash+' G'],['예상 운영수익',income(g,who)+' G'],['다음 턴 예약 투자금',pending+' G (테스트)'],['예상 수익 배분','미산정']])+docNotice(e?'종료 단계에서 평가 데이터가 1회 기록되었습니다. 점수·등급·산식은 미구현입니다.':'아직 완료된 투자 평가가 없습니다. 종료 단계에서 데이터 스냅샷이 생성됩니다.');
+  if(i===1)return factorNames.map(([k,label])=>`<div class="record"><span>${label}</span><strong>${e?.factors[k]??'미산정'}</strong></div>`).join('')+docNotice('IE-1~5 평가 항목의 가중치·평가 점수는 미확정입니다. 오각형 차트는 유효한 점수 없이 임의로 표시하지 않습니다.');
+  if(i===2)return rows([['현재 대기 투자금',pending+' G'],['평가 설정',e?.investmentMode==='test-fixed'?'고정 50 G (테스트)':'기본 0 G (산식 없음)'],['다음 턴 예상 지급',e?e.expectedInvestment+' G (테스트)':'미평가'],['이번 턴 실제 지급',g.currentTurn?.entryIds.map(id=>g.journal.find(x=>x.id===id)).filter(x=>x?.category==='investor_payment').reduce((s,x)=>s+x.delta,0)+' G']])+docNotice('지급은 투자금 단계에서 1회 처리됩니다. 평가 시 확정된 테스트 예약액만 사용합니다.');
+  if(i===3)return rows([['예상 배분 대상',e?e.expectedIncome+' G':'미평가'],['개발자 몫','미산정'],['투자자 몫','미산정'],['투자 관련 순유입','미산정']])+docNotice('분배 비율·계약 유형·상환 규칙을 임의로 계산하지 않습니다.');
+  let history=g.evaluations.filter(x=>x.actor===who).slice().reverse();return history.length?history.map(h=>`<div class="record"><span>${h.turn}턴 · 종합 평가</span><strong>등급 미산정 · ${h.expectedInvestment} G (테스트)</strong></div>`).join(''):docNotice('종료된 평가 기록이 없습니다.');
+}
+function renderInvestor(){let i=UIState.iv;
+  document.querySelector('#drawerBody').innerHTML=`<div class="ledger"><article class="sheet investsheet" role="tabpanel"><span class="invGrip" aria-hidden="true"></span><div class="invtitle">INVESTOR REVIEW · IV-${i} · TURN ${String(Game.turn).padStart(2,'0')}</div><h2>${investmentNames[i]}</h2>${investmentContent(i)}<footer>INVESTMENT RECORD · IV-${i}</footer></article><div class="tabs" role="tablist" aria-label="투자 평가 문서">${investmentTabs.map((n,j)=>`<button role="tab" aria-selected="${i===j}" data-iv="${j}"><b>${j}</b>${n}</button>`).join('')}</div></div>`;
+  document.querySelectorAll('[data-iv]').forEach(b=>b.onclick=()=>{UIState.iv=Number(b.dataset.iv);renderInvestor();document.querySelector(`[data-iv="${UIState.iv}"]`).focus({preventScroll:true})})
+}
+function renderStatus(){let who=Game.actor,assets=Game.board.map((p,i)=>({...p,index:i})).filter(p=>p.owner===who&&p.type!==undefined),counts=Object.fromEntries(['A','B','C','D'].map(s=>[s,assets.filter(p=>p.status===s).length]));
+ document.querySelector('#drawerBody').innerHTML=`<div class="statusList"><h3>관리 현황표 · ${ACTOR_NAMES[who]} · 제${Game.turn}턴</h3><div class="record"><span>보유 건물 MT-1</span><strong>${assets.length}개</strong></div><div class="record"><span>관리 상태 MT-2</span><strong>${Object.entries(counts).map(([s,n])=>`${s} ${n}`).join(' · ')}</strong></div><div class="record"><span>이번 턴 관리 이행 MT-4</span><strong>${assets.filter(p=>p.maintainedThisTurn).length}/${assets.length}</strong></div>${assets.length?assets.map(p=>`<div class="statusItem"><span>${p.index+1}번 · ${names[p.type]}<br><span class="tagNote">관리 상태 ${p.status||'A'} · 이행 ${p.maintainedThisTurn?'완료':'미이행/미구현'}</span></span><strong>비용 미산정</strong></div>`).join(''):'<div class="statusItem">보유 건물 없음</div>'}${docNotice('MS-1 + MS-4 + MM-4 잠정 구조입니다. 유지보수·상태 변화·복수 선택·실행 기능은 v0.5 예정입니다. A~D 상태와 이행 여부는 별도 상태입니다.')}</div>`
+}
+const systems={ledger:'DEVELOPMENT LEDGER',invest:'INVESTOR REVIEW',status:'현황표 · MS-4',trade:'거래 · GP-8'};
+function closeDrawer(){UIState.system=null;document.querySelector('#drawer').hidden=true;document.querySelectorAll('[data-system]').forEach(b=>b.setAttribute('aria-expanded','false'))}
+function refreshOpenSystem(){if(UIState.system==='ledger')renderLedger();else if(UIState.system==='invest')renderInvestor();else if(UIState.system==='status')renderStatus()}
+function openSystem(k){if(UIState.system===k){closeDrawer();return}
+  UIState.system=k;document.querySelector('#drawerTitle').textContent=systems[k];document.querySelector('#drawer').hidden=false;
+  document.querySelectorAll('[data-system]').forEach(b=>b.setAttribute('aria-expanded',String(b.dataset.system===k)));
+  if(k==='ledger'){UIState.ac=0;renderLedger()}else if(k==='invest'){UIState.iv=0;renderInvestor()}else if(k==='status'){renderStatus()}else document.querySelector('#drawerBody').innerHTML='<div class="placeholder">부동산 거래 · GP-8: v0.6 구현 예정</div>';
+  document.querySelector('#systemFoot').textContent=k==='trade'?'연결 구조 · 실제 거래 미구현':'실제 게임 데이터 · 미산정 항목은 공식 산식 미확정';
+  document.querySelector('#drawer').scrollTop=0;document.querySelector('#drawer').focus({preventScroll:true})
+}
+document.querySelectorAll('[data-system]').forEach(b=>b.onclick=()=>openSystem(b.dataset.system));
+document.querySelector('#drawerClose').onclick=()=>{let k=UIState.system;closeDrawer();document.querySelector(`[data-system="${k}"]`)?.focus({preventScroll:true})};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&UIState.system)closeDrawer()});
+document.querySelector('#endPhase').onclick=()=>{
+  let oldActor=Game.actor,oldTurn=Game.turn,oldPhase=Game.phase,result=advancePhase(Game);renderPlay();
+  if(result.autoReview){UIState.iv=0;closeDrawer();openSystem('invest');return}
+  if(result.newTurn&&oldActor===2){showNotice('다음 라운드',`제 ${Game.turn}턴 플레이어 차례입니다. 수익은 수익 단계 진입 시 한 번 지급되었습니다.`)}
+};
+document.querySelector('#testInvest').onclick=()=>{
+  Config.economy.investment.mode=Config.economy.investment.mode==='off'?'test-fixed':'off';
+  renderPlay();showNotice('테스트 전용 설정',`다음 턴 종료 평가부터 투자금 ${Config.economy.investment.mode==='test-fixed'?'50 G':'0 G'}를 예약합니다. 이미 기록된 평가 및 예약금은 변경되지 않습니다. 정식 산식이 아닙니다.`)
+};
 renderPlay();
 </script></body></html>
