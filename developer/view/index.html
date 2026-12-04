@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>화면 유형 선택 · 개발자 모드</title>
+  <link rel="stylesheet" href="../../assets/style.css">
+  <link rel="stylesheet" href="../../assets/view-layout.css">
+  <script src="../../assets/developer-config.js" defer></script>
+  <script src="../../assets/economy.js" defer></script>
+  <script src="../../assets/developer-page.js" defer></script>
+  <script src="../../assets/game-view.js" defer></script>
+  <script src="../../assets/developer-view.js" defer></script>
+</head>
+<body>
+  <main class="view-picker" hidden>
+    <p class="developer-badge">DEVELOPER MODE</p>
+    <h1 id="viewTitle">화면 유형 선택</h1>
+    <form id="viewForm" autocomplete="off" aria-labelledby="viewTitle">
+      <div class="view-options">
+        <label class="view-option">
+          <input type="radio" name="view" value="portrait" required>
+          <span class="view-card"><span aria-hidden="true" class="view-check">✓</span>
+            <span class="view-preview" aria-hidden="true"><span class="view-diagram portrait"><i></i><i></i><i></i><i></i></span></span>
+            <strong>모바일 세로형</strong>
+          </span>
+        </label>
+        <label class="view-option">
+          <input type="radio" name="view" value="landscape">
+          <span class="view-card"><span aria-hidden="true" class="view-check">✓</span>
+            <span class="view-preview" aria-hidden="true"><span class="view-diagram landscape"><i></i><i></i><i></i></span></span>
+            <strong>모바일 가로형</strong>
+          </span>
+        </label>
+        <label class="view-option">
+          <input type="radio" name="view" value="desktop">
+          <span class="view-card"><span aria-hidden="true" class="view-check">✓</span>
+            <span class="view-preview" aria-hidden="true"><span class="view-diagram desktop"><i></i><i></i><i></i></span></span>
+            <strong>PC형</strong>
+          </span>
+        </label>
+      </div>
+      <p class="view-note">가로형과 PC형은 현재 공통 임시 레이아웃으로 실행합니다.</p>
+      <p id="viewMessage" class="developer-message" role="status"></p>
+      <div class="view-controls">
+        <a class="button" href="../">취소</a>
+        <button class="primary" type="submit">게임 시작</button>
+      </div>
+    </form>
+  </main>
+</body>
+</html>
