@@ -72,17 +72,17 @@ function initializeDeveloperMenu() {
     }
     return mode.validate(draft,defaults);
   }
-  function showBalance(open) {
+  function showBalance(open,event) {
     home.hidden=open;
     balance.hidden=!open;
     if (!open) homeMessage.textContent=dirty?'저장하지 않은 설정이 있습니다. 게임에는 마지막 저장값을 사용합니다.':loaded.warning;
-    document.querySelector(open?'#backToDeveloper':'#openBalance').focus({preventScroll:true});
+    if (event.detail===0) document.querySelector(open?'#backToDeveloper':'#openBalance').focus({preventScroll:true});
     window.scrollTo(0,0);
   }
 
   document.querySelector('#developerVersion').textContent='VERSION '+DefaultConfig.version;
-  document.querySelector('#openBalance').onclick=()=>showBalance(true);
-  document.querySelector('#backToDeveloper').onclick=()=>showBalance(false);
+  document.querySelector('#openBalance').onclick=event=>showBalance(true,event);
+  document.querySelector('#backToDeveloper').onclick=event=>showBalance(false,event);
   document.querySelector('#exitDeveloper').onclick=()=>{
     if (dirty && !confirm('저장하지 않은 변경사항을 버리고 일반 모드로 복귀할까요?')) return;
     DeveloperMode.leave();
