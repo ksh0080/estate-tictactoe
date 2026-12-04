@@ -5,14 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>부동산 틱택토</title>
   <link rel="stylesheet" href="../assets/style.css">
+  <link rel="stylesheet" href="../assets/view-layout.css">
   <script src="../assets/developer-config.js" defer></script>
   <script src="../assets/economy.js" defer></script>
   <script src="../assets/game-rules.js" defer></script>
   <script src="../assets/balanced-ai.js" defer></script>
+  <script src="../assets/game-view.js" defer></script>
   <script src="../assets/game.js" defer></script>
 </head>
 <body data-developer-game>
-<main id="play"><div class="top"><h1>부동산 틱택토</h1><a id="back" class="button" href="../">메인 메뉴</a></div><p id="developerGameBadge" class="developer-badge" hidden>DEVELOPER MODE · 테스트 게임</p><div class="dev rival"><header>RIVAL</header><div class="stats" id="rivalStats"></div></div><div class="turn" id="turn"></div><div id="rivalActivity" class="turnHint" role="status"></div><div class="turn-buttons">
+<main id="play"><div class="top"><h1>부동산 틱택토</h1><a id="back" class="button" href="../">메인 메뉴</a></div><p id="developerGameBadge" class="developer-badge" hidden>DEVELOPER MODE · 테스트 게임</p><p id="viewLayoutNotice" role="status" hidden></p><div class="dev rival"><header>RIVAL</header><div class="stats" id="rivalStats"></div></div><div class="turn" id="turn"></div><div id="rivalActivity" class="turnHint" role="status"></div><div class="turn-buttons">
   <button id="reopenReport"><span class="control-face">턴 시작 보고서</span></button><button id="endTurn" class="primary"><span class="control-face">턴 종료</span></button>
 </div><nav class="actions" aria-label="턴 행동">
   <button id="plan" aria-controls="actionPanel" aria-expanded="false">구입</button>

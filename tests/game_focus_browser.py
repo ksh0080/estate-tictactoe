@@ -34,6 +34,7 @@ with sync_playwright() as playwright:
                 expect(page.locator('#backToDeveloper')).not_to_be_focused()
                 click('#backToDeveloper')
                 click('#startTest')
+                click('#viewForm button[type=submit]')
                 expect(page.locator('#developerGameBadge')).to_be_visible()
             else:
                 page.goto(urljoin(BASE, 'game/'))

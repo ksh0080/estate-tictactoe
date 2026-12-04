@@ -1,0 +1,30 @@
+/* VIEW-07 common portrait layout, also used by the provisional landscape and desktop views. */
+#play[data-view] #deed{min-height:160px}
+#play[data-view] .boardwrap{max-width:320px}
+#viewLayoutNotice{text-align:center;font-size:11px;color:#596357}
+
+.view-picker{max-width:660px;justify-content:flex-start;padding-top:24px}
+.view-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.view-option{position:relative;min-width:0;cursor:pointer}
+.view-option input{position:absolute;opacity:0;width:1px;height:1px}
+.view-card{position:relative;display:grid;gap:8px;justify-items:center;height:100%;padding:16px 8px 12px;border:2px solid #b8ad96;border-radius:6px;background:#fcfaf4;text-align:center;font-size:14px}
+.view-check{visibility:hidden;position:absolute;top:5px;right:8px;color:#304e3c;font-weight:bold}
+.view-option input:checked + .view-card{border-color:#41634d}
+.view-option input:checked + .view-card .view-check{visibility:visible}
+.view-option input:focus-visible + .view-card{outline:3px solid #244c86;outline-offset:2px}
+.view-preview{width:100%;height:82px;display:grid;place-items:center}
+.view-diagram{display:grid;gap:4px;padding:5px;border:1px solid #b8ad96;border-radius:4px;background:#f8f5eb}
+.view-diagram i{min-width:0;min-height:0;background:#b7c8ad;border-radius:2px}
+.view-diagram.portrait{width:43px;height:76px;grid-template-rows:1fr 1fr 3fr 1fr}
+.view-diagram.landscape,.view-diagram.desktop{width:min(100%,106px);height:53px;grid-template-columns:1fr 2fr 1fr}
+.view-diagram.desktop{width:min(100%,122px);height:65px;grid-template-columns:1fr 3fr 1fr}
+.view-diagram.portrait i:nth-child(3),.view-diagram:not(.portrait) i:nth-child(2){
+  background:repeating-linear-gradient(90deg,transparent 0 calc(33.33% - 1px),#f8f5eb calc(33.33% - 1px) 33.33%),
+    repeating-linear-gradient(0deg,#bf9a69 0 calc(33.33% - 1px),#f8f5eb calc(33.33% - 1px) 33.33%);
+}
+.view-note{margin:12px 0;font-size:13px}
+.view-controls{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(max-width:460px){
+  .view-options{grid-template-columns:1fr}
+  .view-card{grid-template-columns:1fr 1fr;align-items:center;padding:8px 12px}
+}

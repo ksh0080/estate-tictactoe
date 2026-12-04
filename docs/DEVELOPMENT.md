@@ -63,3 +63,12 @@ v0.4.1 DEV-04.1-D~G는 GP-4, GP-5, MS-4를 통합한다. 각 문서의 스크롤
 ESTATE_BASE_URL=http://127.0.0.1:3001/estate-tictactoe/ python tests/developer_mode_browser.py
 node tests/mvp.cjs
 ```
+
+
+### VIEW-07 화면 유형 검증
+
+`/developer/view/`에서 화면 유형을 고른다. [공통 모듈과 레이아웃](VIEW-07.md).
+
+```sh
+ESTATE_BASE_URL=http://127.0.0.1:3001/estate-tictactoe/ python tests/view07_browser.py
+```

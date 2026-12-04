@@ -89,10 +89,6 @@ function initializeDeveloperMenu() {
     dirty=false;
     location.assign('../');
   };
-  document.querySelector('#startTest').onclick=()=>{
-    try { location.assign(mode.launch('../game/',saved,defaults)); }
-    catch (error) { homeMessage.textContent=error.message; }
-  };
   window.addEventListener('beforeunload',event=>{
     if (dirty) event.preventDefault();
   });

@@ -12,4 +12,6 @@
 - [게임 안내](guide/index.html) · [설정](settings/index.html) · [튜토리얼](tutorial/index.html)
 - [개발 문서](docs/README.md)
 
+개발자 모드의 화면 유형 선택과 공통 레이아웃은 [VIEW-07](docs/VIEW-07.md)에 기록했다.
+
 정적 서버 실행 방법과 GitHub Pages 경로는 [개발 환경 문서](docs/DEVELOPMENT.md)를 참고하세요.
