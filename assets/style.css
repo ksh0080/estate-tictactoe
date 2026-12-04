@@ -222,27 +222,34 @@
 #rivalActivity:empty{display:none}
 .tile[aria-disabled=true]{cursor:default}
 
-#quickActions{display:flex;justify-content:flex-end;gap:4px;min-height:48px;align-items:center}
-#quickActions button{font-size:11px;min-height:44px;padding:4px 7px}
 #conversionType{display:block;margin-top:12px}
 #conversionChoice{font:inherit;padding:5px}
-#deed button{font-size:11px;min-height:40px;padding:4px 7px;margin:5px 5px 0 0}
+#deed button{font-size:12px;min-height:40px;padding:4px 7px;margin:5px 5px 0 0}
 #reviewCash{font-size:11px;margin:0 0 6px}
 .action-choices{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}
 .action-choices button,#actionBody>[data-cancel-target],#actionBody>[data-open-management]{min-height:40px;font-size:12px;padding:6px 8px}
 .action-choices button[aria-pressed=true]{background:#657d63;color:white}
 .player-property{display:grid;gap:8px;min-width:0}
 .turn-buttons{width:min(100%,280px);align-self:center}
-.turn-buttons button{min-height:44px;font-size:12px}
-.actions button{min-height:48px}
+.actions button{min-height:45px}
 .action-with-reason{display:flex;align-items:center;gap:4px;min-width:0}
 .action-with-reason .action-reason{font-size:10px;color:#754636;overflow-wrap:anywhere}
 .action-with-reason button{flex:none;width:auto;margin-top:0}
 #actionBody .action-with-reason{margin-top:6px;justify-content:space-between}
-#quickActions .action-with-reason{flex:0 1 auto}
-#quickActions .action-with-reason button{max-width:72px;white-space:normal}
 #report{background:#B9A98B;border-color:#9E9074;color:#304E3C}
 #report .sheet{background:#F8F7EA;overflow-wrap:anywhere}
 #report .rating{text-align:center;background:#E9EBDD;padding:8px;border-radius:4px}
 #report .rating svg{max-width:104px;margin:auto}
 #report .score{font-size:20px;font-weight:700}
+
+.turn-buttons button,#quickActions button{min-height:44px;background:none;border:0;box-shadow:none;padding:0;color:#39433b;font-size:12px}
+.control-face{display:grid;place-items:center;background:#fcfaf4;border:1px solid #b8ad96;border-radius:6px;padding:0 8px;min-height:28px}
+.turn-buttons .control-face{min-height:32px}
+.turn-buttons .primary .control-face{background:#657d63;border-color:#50664e;color:#fff}
+#quickActions{display:flex;justify-content:flex-start;align-items:center;flex-wrap:wrap;gap:4px;min-height:44px}
+#quickActions fieldset{margin:0 0 4px;padding:4px 8px 0;min-inline-size:0;width:100%;border:1px solid #b8ad96;border-radius:5px;background:#fcfaf4;text-align:left;font-size:12px}
+#quickActions legend{font-weight:700;padding:0 4px}
+#quickActions button{min-width:44px}
+#quickActions select{font:inherit;min-height:44px;max-width:100%}
+.quick-controls{display:flex;gap:8px}
+#quickActions [data-quick-confirm] .control-face{background:#657d63;border-color:#50664e;color:#fff}

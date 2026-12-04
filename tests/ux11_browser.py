@@ -4,7 +4,7 @@ from playwright.sync_api import sync_playwright, expect
 base=os.environ.get('ESTATE_GAME_URL','http://127.0.0.1:3001/estate-tictactoe/game/')
 with sync_playwright() as p:
   browser=p.chromium.launch(executable_path=os.environ.get('ESTATE_CHROMIUM','/usr/bin/chromium'))
-  for width in (320,390,1280):
+  for width in (320,360,390,430,1280):
     touch=width<500
     page=browser.new_page(viewport={'width':width,'height':844},is_mobile=touch,has_touch=touch)
     errors=[]
@@ -13,6 +13,9 @@ with sync_playwright() as p:
       loc=page.locator(s)
       loc.tap() if touch else loc.click()
     def snapshot(): return page.evaluate('JSON.stringify(Game)')
+    def outcome():
+      return page.evaluate('''JSON.stringify(Game,(key,value)=>
+        key==='actions' ? value.map(move=>move.action==='convert' ? move : {...move,type:undefined}) : value)''')
     def setup(action):
       assert page.goto(base).ok
       click('#confirmReport')
@@ -33,7 +36,17 @@ with sync_playwright() as p:
         expect(page.locator('#actionBody [role=status]')).to_contain_text('대상을 선택하세요')
         assert snapshot()==start
       click('[data-tile="0"]')
-      if route=='quick': click(f'#quickActions [data-property-action="{action}"]')
+      if route=='quick':
+        click(f'[data-quick-action="{action}"]')
+        expect(page.locator('#quickActions legend')).to_contain_text('1번')
+        expect(page.locator('#propertyConfirm[open], #managementConfirm[open]')).to_have_count(0)
+        if action=='convert': page.select_option('[data-quick-type]','3')
+        cost=page.evaluate('action=>actionCost(0,action,Game,3)',action)
+        expect(page.locator('#quickActions fieldset')).to_contain_text(f'{cost} G')
+        expect(page.locator('#quickActions fieldset')).to_contain_text(f'예상 자본 {1300-cost} G')
+        assert snapshot()==start
+        click('[data-quick-confirm]')
+        return None,outcome()
       if route=='target-first': click(f'#actionBody [data-property-action="{action}"]')
       dialog='#managementConfirm' if action=='maintain' else '#propertyConfirm'
       expect(page.locator(dialog)).to_be_visible()
@@ -42,9 +55,11 @@ with sync_playwright() as p:
       detail=page.locator(dialog).inner_text()
       click('#executeMaintenance' if action=='maintain' else '#confirmProperty')
       assert snapshot()!=start
-      return detail,snapshot()
+      return detail,outcome()
     for action,menu in [('buy','plan'),('build','plan'),('purchase','plan'),('maintain','manage'),('convert','manage'),('remodel','manage')]:
-      assert run(action,menu,'menu')==run(action,menu,'quick')==run(action,menu,'target-first'),action
+      normal=run(action,menu,'menu')
+      assert normal==run(action,menu,'target-first'),action
+      assert normal[1]==run(action,menu,'quick')[1],action
     setup('build')
     click('#plan');click('[data-select-action="build"]');click('[data-tile="1"]')
     expect(page.locator('#actionBody [role=status]')).to_contain_text('자기 미개발 토지')
@@ -68,7 +83,37 @@ with sync_playwright() as p:
     page.evaluate('developer(Game).cash=0;renderPlay()')
     click('#plan');click('[data-select-action="buy"]');click('[data-tile="0"]')
     expect(page.locator('#actionBody [role=status]')).to_contain_text('자본 부족 (250 G)')
-    expect(page.locator('#quickActions button')).to_be_disabled()
+    click('[data-quick-action="buy"]')
+    expect(page.locator('#quickActions fieldset')).to_contain_text('자본 부족 (250 G)')
+    expect(page.locator('[data-quick-confirm]')).to_be_disabled()
+    expect(page.locator('#quickActions fieldset')).to_contain_text('비용 250 G')
+    setup('buy')
+    initial=snapshot()
+    click('[data-tile="0"]')
+    click('[data-quick-action="buy"]')
+    click('[data-quick-cancel]')
+    assert snapshot()==initial
+    for exit_control in ('[data-tile="1"]','[data-system="ledger"]','#endTurn'):
+      setup('buy')
+      initial=snapshot()
+      click('[data-tile="0"]')
+      click('[data-quick-action="buy"]')
+      click(exit_control)
+      expect(page.locator('#quickActions fieldset')).to_have_count(0)
+      assert snapshot()==initial
+    setup('buy')
+    click('[data-tile="0"]')
+    click('[data-quick-action="buy"]')
+    page.evaluate('developer(Game).cash=249')
+    initial=snapshot()
+    click('[data-quick-confirm]')
+    assert snapshot()==initial
+    expect(page.locator('#quickActions [role=status]')).to_have_text('자본 부족 (1 G)')
+    page.evaluate('developer(Game).cash=250;renderPlay()')
+    expect(page.locator('[data-quick-confirm]')).to_be_enabled()
+    page.evaluate('''()=>{const button=document.querySelector('[data-quick-confirm]');
+      button.click();button.click()}''')
+    assert page.evaluate("developer(Game).cash===0 && Game.currentTurn.actions.length===1")
     assert page.evaluate('document.documentElement.scrollWidth===innerWidth')
     assert not errors,errors
     print(width,'six actions, three routes; cancel, blocked targets and three maintenance modes pass',flush=True)
