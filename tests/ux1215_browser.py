@@ -57,7 +57,10 @@ with sync_playwright() as playwright:
         expect(page.locator('#quickActions .action-reason')).to_have_count(0)
         click('[data-quick-action="buy"]')
         click('[data-quick-confirm]')
-        check_reason('build', '이번 턴 구입 완료')
+        expect(page.locator('#plan')).to_be_disabled()
+        expect(page.locator('#actionPanel')).to_be_hidden()
+        expect(page.locator('[data-quick-action="build"]')).to_be_disabled()
+        expect(page.locator('#quickActions .action-reason')).to_have_text('이번 턴 구입 완료')
 
         # Test-only fixture, with the normal turn processing and report generation.
         page.evaluate('''()=>{

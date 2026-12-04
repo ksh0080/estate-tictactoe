@@ -36,6 +36,9 @@ let Game = createGame();
 function canPlayerAct() {
   return Game.actor === 1 && canAct(Game) && !UIState.review;
 }
+function canPlayerPlan() {
+  return canPlayerAct() && !Game.currentTurn.planUsed;
+}
 const paths=['M-30 -18 H30 V-12 H27 V18 H5 V5 H-5 V18 H-27 V-12 H-30Z M-21 -6 H-8 V5 H-21Z M8 -6 H21 V5 H8Z','M-19 -30 H19 V30 H-19Z M-12 -23 H-3 V-16 H-12Z M3 -23 H12 V-16 H3Z M-12 -10 H-3 V-3 H-12Z M3 -10 H12 V-3 H3Z M-12 3 H-3 V10 H-12Z M3 3 H12 V10 H3Z M-12 16 H-3 V23 H-12Z M3 16 H12 V23 H3Z','M-24 -25 H24 L30 -8 H-30Z M-17 -22 H-10 L-13 -11 H-21Z M-3 -22 H4 L5 -11 H-4Z M12 -22 H18 L23 -11 H14Z M-25 0 H25 V25 H-25Z M-18 6 H3 V18 H-18Z M10 6 H19 V25 H10Z','M-30 -5 L0 -30 L30 -5 H24 V30 H-24 V-5Z M-17 0 H-4 V13 H-17Z M7 8 H18 V30 H7Z'];
 function rect(x,y,w,h,r,fill,stroke='none',sw=1){return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`}
 function circle(x,y,r,fill,stroke='none',sw=1){return `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`}
@@ -56,8 +59,17 @@ function renderPlay(){
   document.querySelector('#reopenReport').onclick = openReport;
   document.querySelector('#reopenReport').disabled = active !== 1 || Boolean(Game.result);
   for (const button of document.querySelectorAll('[data-system]')) button.disabled = active !== 1 || Boolean(Game.result);
-  for (const action of ['plan', 'manage', 'endTurn']) {
+  document.querySelector('#plan').disabled = !canPlayerPlan();
+  for (const action of ['manage', 'endTurn']) {
     document.querySelector('#' + action).disabled = !allowed;
+  }
+  if (activeTurn.planUsed) {
+    if (UIState.action==='plan') UIState.action=null;
+    if (PURCHASE_ACTIONS.includes(UIState.actionTarget)) UIState.actionTarget=null;
+    if (PURCHASE_ACTIONS.includes(proposedAction?.action)) {
+      proposedAction=null;
+      propertyConfirm.close();
+    }
   }
   renderBoard();renderDeed();renderActionPanel();renderQuickActions();
   if (UIState.system) refreshOpenSystem();
@@ -112,7 +124,7 @@ function renderDeed(){let i=UIState.selected,p=Game.board[i],el=document.querySe
 
 }
 const menuActions = {
-  plan:['buy','build','purchase'],
+  plan:PURCHASE_ACTIONS,
   manage:['maintain','convert','remodel','sell','list','unlist']
 };
 
@@ -129,14 +141,15 @@ function renderActionPanel() {
   const options=property && (mode==='plan'?makePurchaseOptions(property):makeManagementOptions(property));
   const pending=UIState.actionTarget;
   const error=pending && property ? propertyActionError(index,pending) : '';
-  const targetOptions=menuActions[mode].map(action=>
+  const targetOptions=property ? '' : menuActions[mode].map(action=>
     `<button type="button" data-select-action="${action}" aria-pressed="${pending===action}">${ACTION_NAMES[action]}</button>`).join('');
   const selectedOptions=options?.length
     ? `<div aria-label="${index+1}번 부동산 행동">${options.map(option=>propertyActionButton(index,option)).join('')}</div>`
     : '';
   document.querySelector('#actionBody').innerHTML=`
-    <div class="action-choices" role="group" aria-label="대상 선택 전 행동">${targetOptions}</div>
-    <p role="status">${pending?`${ACTION_NAMES[pending]}: 게임판에서 대상을 선택하세요.${error?' '+error:''}`:'행동을 먼저 고르거나 게임판에서 부동산을 선택하세요.'}</p>
+    ${targetOptions? `<div class="action-choices" role="group" aria-label="대상 선택 전 행동">${targetOptions}</div>` : ''}
+    ${pending ? `<p role="status">${ACTION_NAMES[pending]}: 게임판에서 대상을 선택하세요.${error?' '+error:''}</p>`
+      : !property ? '<p role="status">행동을 먼저 고르거나 게임판에서 부동산을 선택하세요.</p>' : ''}
     ${pending ? '<button type="button" data-cancel-target>대상 선택 취소</button>' : selectedOptions}
     ${mode==='manage'?'<button type="button" data-open-management>관리 현황표</button>':''}`;
 }
@@ -173,7 +186,8 @@ function propertyActionButton(index,{action}) {
 function currentQuickAction() {
   const pending=UIState.quickAction;
   return pending && canPlayerAct() && !UIState.system &&
-    pending.turn===Game.currentTurn && pending.index===UIState.selected ? pending : null;
+    pending.turn===Game.currentTurn && pending.index===UIState.selected &&
+    (!PURCHASE_ACTIONS.includes(pending.action) || canPlayerPlan()) ? pending : null;
 }
 
 function quickActionOptions() {
@@ -188,9 +202,11 @@ function renderQuickActions() {
   const pending=currentQuickAction();
   if (!pending) {
     UIState.quickAction=null;
-    quick.innerHTML=quickActionOptions().map(({action})=>
-      `<button type="button" data-quick-action="${action}"><span class="control-face">${ACTION_NAMES[action]}</span></button>`
-    ).join('');
+    quick.innerHTML=quickActionOptions().map(({action})=>{
+      const blocked=PURCHASE_ACTIONS.includes(action) && !canPlayerPlan();
+      const button=`<button type="button" data-quick-action="${action}" ${blocked?'disabled aria-describedby="quickActionReason"':''}><span class="control-face">${ACTION_NAMES[action]}</span></button>`;
+      return blocked ? `<span class="action-with-reason"><span id="quickActionReason" class="action-reason" role="status">${propertyActionError(UIState.selected,action)}</span>${button}</span>` : button;
+    }).join('');
     return;
   }
   const {index,action,type}=pending;
@@ -249,7 +265,7 @@ quickActions.addEventListener('click',event=>{
     UIState.quickAction=null;
     renderQuickActions();
   }
-  (quickActions.querySelector(`[data-quick-action="${action}"]`) ??
+  (quickActions.querySelector(`[data-quick-action="${action}"]:enabled`) ??
     document.querySelector(`[data-tile="${index}"]`))?.focus({preventScroll:true});
 });
 const propertyConfirm=document.querySelector('#propertyConfirm');
@@ -314,7 +330,8 @@ document.querySelector('#actionBody').addEventListener('click',event=>{
     const action=UIState.actionTarget;
     UIState.actionTarget=null;
     renderActionPanel();
-    document.querySelector(`[data-select-action="${action}"]`)?.focus({preventScroll:true});
+    (document.querySelector(`[data-select-action="${action}"]`) ??
+      document.querySelector('#closeAction')).focus({preventScroll:true});
   }
 });
 document.querySelector('#play').addEventListener('click',event=>{
@@ -539,9 +556,8 @@ function selectProperty(index) {
   }
   if (UIState.system !== 'status' && !UIState.actionTarget) {
     const property = Game.board[index];
-    UIState.action = !property.owner ? 'plan' : property.owner === Game.actor
-      ? (property.type === undefined ? 'plan' : 'manage')
-      : (property.sale ? 'plan' : null);
+    UIState.action = makePurchaseOptions(property).length ? (canPlayerPlan() ? 'plan' : null)
+      : property.owner === Game.actor && property.type !== undefined ? 'manage' : null;
   }
   renderBoard();
   renderDeed();
@@ -728,7 +744,7 @@ const drawerBackdrop = document.querySelector('#drawerBackdrop');
 drawerBackdrop.addEventListener('wheel', event=>event.preventDefault(), {passive:false});
 for (const action of ['plan', 'manage']) {
   document.querySelector('#' + action).onclick = () => {
-    if (!canPlayerAct()) return;
+    if (action==='plan' ? !canPlayerPlan() : !canPlayerAct()) return;
     closeDrawer();
     UIState.action = UIState.action === action ? null : action;
     UIState.actionTarget = null;
