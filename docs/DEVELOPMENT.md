@@ -50,3 +50,12 @@ v0.4.1 DEV-04.1-D~G는 GP-4, GP-5, MS-4를 통합한다. 각 문서의 스크롤
 ## v0.6 규칙 및 검증
 
 `assets/economy.js`는 MVP 조정값, `assets/game-rules.js`는 공통 실행과 종료 판정, `assets/balanced-ai.js`는 AI 판단, `assets/game.js`는 게임 UI 및 전환을 담당한다. Node.js에서 `node tests/mvp.cjs`로 규칙 테스트와 결정적 AI 대 AI 시뮬레이션을 실행한다. [검증 범위](DEV-06.md)
+
+## 개발자 모드 테스트
+
+`/settings/`에서 **개발자 모드 실행**을 선택한다. 테스트 코드와 경로, 스냅샷 동작은 [DEV-DM-01](DEV-DM-01.md)에 있다. `/dev/`는 개발 검토용이며 일반 기본값으로 실행한다.
+
+```sh
+ESTATE_BASE_URL=http://127.0.0.1:3001/estate-tictactoe/ python tests/developer_mode_browser.py
+node tests/mvp.cjs
+```

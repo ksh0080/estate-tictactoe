@@ -253,3 +253,22 @@
 #quickActions select{font:inherit;min-height:44px;max-width:100%}
 .quick-controls{display:flex;gap:8px}
 #quickActions [data-quick-confirm] .control-face{background:#657d63;border-color:#50664e;color:#fff}
+
+.developer-badge{justify-self:center;text-align:center;font-size:11px;font-weight:750;letter-spacing:.08em;color:#304e3c}
+.developer-message{font-size:13px;overflow-wrap:anywhere}
+.developer-message:empty,#developerAccessMessage:empty,#exportMessage:empty{display:none}
+#developerAccess input,#developerExport textarea,#balance input{font:inherit;width:100%;min-width:0;border:1px solid #929e88;border-radius:5px;background:#fcfaf4;color:#39433b;padding:8px;-webkit-user-select:text;user-select:text}
+#developerAccess input,#balance input{min-height:44px}
+#developerAccess label,#developerExport label{display:block;margin:10px 0 4px}
+#developerExport textarea{resize:vertical}
+#balance{justify-content:flex-start}
+#balance details{margin-bottom:8px;background:#f8f7ea;border:1px solid #b8ad96;border-radius:6px}
+#balance summary{min-height:44px;padding:11px;font-weight:750;font-size:14px;cursor:pointer}
+.developer-field{padding:9px;border-top:1px solid #d4d8c9}
+.developer-field.changed{background:#e9eddf;border-inline-start:3px solid #657d63}
+.developer-field label{display:block;font-weight:700;font-size:13px}
+.developer-field small{display:block;margin:3px 0 6px;color:#596357}
+.developer-controls{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px}
+#balance .developer-controls input[type=number]{width:min(100%,104px)}
+.developer-controls button{min-width:44px;min-height:44px;padding:5px 8px}
+.developer-field input[aria-invalid=true]{border-color:#a0402d}
