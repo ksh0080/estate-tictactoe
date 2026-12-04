@@ -21,14 +21,14 @@
   <div class="drawerhead"><h2 id="actionTitle"></h2><button id="closeAction">닫기</button></div>
   <div id="actionBody"></div>
 </section><div class="demo" id="gameVersion"></div></main><div id="drawerBackdrop" hidden></div><section class="drawer" id="drawer" hidden tabindex="-1" aria-label="시스템 패널"><div class="drawerhead"><span id="drawerLegacyTitle"></span><button id="drawerLegacyClose" aria-label="패널 닫기">×</button></div><div id="drawerBody"></div><p class="demo" id="systemFoot">현재 게임 데이터 · 미산정 항목은 공식 산식 미확정</p></section><dialog id="managementConfirm" aria-labelledby="confirmationTitle">
-  <div class="flex between"><b id="confirmationTitle">GP-7 · 유지보수 확인</b><button data-confirm-close aria-label="확인 닫기">×</button></div>
+  <div class="flex between"><b id="confirmationTitle" tabindex="-1" autofocus>GP-7 · 유지보수 확인</b><button data-confirm-close aria-label="확인 닫기">×</button></div>
   <div class="line"></div><div class="confirmation-targets"></div><div class="line"></div>
   <div class="flex between"><span>총 비용</span><b id="maintenanceTotal"></b></div>
   <div class="flex between"><span>실행 후 현금</span><b id="maintenanceRemaining"></b></div>
   <p class="small">일괄 유지보수는 전체 비용을 지불할 수 있을 때만 실행합니다.</p>
   <div class="flex"><button class="grow" data-confirm-close>취소</button><button class="grow primary" id="executeMaintenance">실행</button></div>
 </dialog><dialog id="turnReview" aria-labelledby="turnReviewTitle">
-  <h2 id="turnReviewTitle">이번 턴을 종료하시겠습니까?</h2>
+  <h2 id="turnReviewTitle" tabindex="-1" autofocus>이번 턴을 종료하시겠습니까?</h2>
   <p id="reviewCash"></p>
   <div class="review-tabs" role="group" aria-label="종료 전 확인">
     <button data-review="invest" aria-pressed="true">투자 평가</button><button data-review="status" aria-pressed="false">관리 현황</button>
@@ -36,7 +36,7 @@
   <div id="reviewContent"></div>
   <div class="review-controls"><button id="cancelEnd">계속 진행</button><button id="confirmEnd" class="primary">종료 확정</button></div>
 </dialog><dialog id="report" aria-labelledby="reportTitle">
-  <h2 id="reportTitle">턴 시작 보고서</h2>
+  <h2 id="reportTitle" tabindex="-1" autofocus>턴 시작 보고서</h2>
   <p id="reportSummary"></p>
   <div class="ledger">
     <div class="sheet" id="reportBody" aria-live="polite"></div>
@@ -49,14 +49,14 @@
   </div>
   <button id="confirmReport" class="primary">확인</button>
 </dialog><dialog id="propertyConfirm" aria-labelledby="propertyConfirmTitle">
-  <h2 id="propertyConfirmTitle"></h2><p id="propertyConfirmText"></p>
+  <h2 id="propertyConfirmTitle" tabindex="-1" autofocus></h2><p id="propertyConfirmText"></p>
   <label id="conversionType" hidden>전환할 건물
     <select id="conversionChoice"><option value="1">업무용</option><option value="2">상업용</option><option value="3">주거용</option></select>
   </label>
   <button id="confirmProperty" class="primary">확정</button><button id="cancelProperty">취소</button>
 </dialog><dialog id="outcome" aria-labelledby="outcomeTitle">
-  <h2 id="outcomeTitle"></h2><p id="outcomeReason"></p>
+  <h2 id="outcomeTitle" tabindex="-1" autofocus></h2><p id="outcomeReason"></p>
   <div class="start-choices"><a class="button primary" href="./">새 게임</a><a class="button" href="../">메인 메뉴</a></div>
-</dialog><dialog id="notice" aria-labelledby="noticeTitle"><h2 id="noticeTitle"></h2><p id="noticeText"></p><button id="close">닫기</button></dialog>
+</dialog><dialog id="notice" aria-labelledby="noticeTitle"><h2 id="noticeTitle" tabindex="-1" autofocus></h2><p id="noticeText"></p><button id="close">닫기</button></dialog>
 </body>
 </html>
