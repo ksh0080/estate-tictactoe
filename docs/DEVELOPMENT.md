@@ -72,3 +72,11 @@ node tests/mvp.cjs
 ```sh
 ESTATE_BASE_URL=http://127.0.0.1:3001/estate-tictactoe/ python tests/view07_browser.py
 ```
+
+### VIEW-08 모바일 가로형 검증
+
+[가로형 구현 및 스크롤 규격](VIEW-08.md)
+
+```sh
+ESTATE_BASE_URL=http://127.0.0.1:3001/estate-tictactoe/ python tests/view08_browser.py
+```

@@ -88,15 +88,18 @@ with sync_playwright() as playwright:
         assert query['view'] == [selected] and len(saves(page)) == len(initial_saves)+1
         expect(page.locator('#play')).to_have_attribute('data-view',selected)
         assert page.evaluate('developer(Game,1).cash===1800')
-        if selected == 'portrait':
+        if selected != 'desktop':
             expect(page.locator('#viewLayoutNotice')).to_be_hidden()
         else:
             expect(page.locator('#viewLayoutNotice')).to_contain_text('공통 임시 레이아웃')
-        assert page.evaluate('''() => {
-          const ids=['.top','.rival','#turn','.turn-buttons','.actions','#deed','#quickActions','#board','.player','.access','#gameVersion'];
-          return ids.map(selector=>document.querySelector(selector).getBoundingClientRect().top)
-            .every((top,i,all)=>i===0 || top>=all[i-1]);
-        }''')
+        if selected == 'landscape':
+            assert page.locator('.landscape-left .player, .landscape-right #deed').count() == 2
+        else:
+            assert page.evaluate('''() => {
+              const ids=['.top','.rival','#turn','.turn-buttons','.actions','#deed','#quickActions','#board','.player','.access','#gameVersion'];
+              return ids.map(selector=>document.querySelector(selector).getBoundingClientRect().top)
+                .every((top,i,all)=>i===0 || top>=all[i-1]);
+            }''')
         assert page.locator('#deed').bounding_box()['height'] >= 160
         assert page.locator('#board').bounding_box()['width'] <= 320
         click('#confirmReport')
