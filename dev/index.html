@@ -34,6 +34,57 @@
 #report{max-width:430px;padding:14px;max-height:90dvh;overflow:auto}
 #report h2{font-size:18px}#report .sheet{min-height:0}
 #report .tabs button{margin:0}#report .tabs [aria-pressed=true]{background:#f8f7ea;font-weight:800}#reportSummary{font-size:12px;margin:8px 0}
+#drawer[data-system-panel="ledger"] .book{width:100%;background:#B9A98B;border:1px solid #9E9074;border-radius:7px;padding:9px;box-shadow:0 3px 0 #968568;color:#304E3C}
+#drawer[data-system-panel="ledger"] .head{display:flex;align-items:center;gap:8px;padding:4px 3px 12px;touch-action:none;user-select:none}
+#drawer[data-system-panel="ledger"] .head strong{font-size:14px;letter-spacing:1.2px;flex:1}
+#drawer[data-system-panel="ledger"] .close{background:transparent;border:1px solid #8D8068;border-radius:4px;width:28px;height:28px;font-size:18px}
+#drawer[data-system-panel="ledger"] .body{display:flex;align-items:flex-start}
+#drawer[data-system-panel="ledger"] .paper{flex:1;min-width:0;background:#F8F7EA;border:1px solid #929E88;height:490px;min-height:470px;max-height:520px;padding:15px 13px 10px;display:flex;flex-direction:column}
+#drawer[data-system-panel="ledger"] .scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#A6B99E transparent}
+#drawer[data-system-panel="ledger"] .index{width:49px;flex:none;display:flex;flex-direction:column;gap:4px}
+#drawer[data-system-panel="ledger"] .index button{height:57px;width:49px;border:1px solid #929E88;border-left:0;border-radius:0 4px 4px 0;background:#A6B99E;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px}
+#drawer[data-system-panel="ledger"] .index b{font-size:17px}
+#drawer[data-system-panel="ledger"] .index .sel{background:#F8F7EA;font-weight:bold;position:relative;left:-1px;width:50px}
+#drawer[data-system-panel="ledger"] .meta{font-size:10px;letter-spacing:1px;color:#777B70;margin-bottom:8px}
+#drawer[data-system-panel="ledger"] h2{font-size:21px;margin:0 0 15px;padding-bottom:10px;border-bottom:2px solid #657D63;line-height:1.25}
+#drawer[data-system-panel="ledger"] h3{font-size:13px;margin:20px 0 9px}
+#drawer[data-system-panel="ledger"] .foot{font-size:9px;letter-spacing:1px;color:#666B60;text-align:center;padding-top:10px;margin-top:12px;border-top:1px solid #A5AD9B}
+#drawer[data-system-panel="ledger"] .metrics{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#drawer[data-system-panel="ledger"] .metric{border:1px solid #D4D8C9;padding:10px 8px;background:#ffffff33}
+#drawer[data-system-panel="ledger"] .metric small{display:block;font-size:11px;color:#666B60;margin-bottom:7px}
+#drawer[data-system-panel="ledger"] .metric strong{font-size:25px;font-weight:400;color:#38634C}
+#drawer[data-system-panel="ledger"] .neg{color:#AE7355!important}
+#drawer[data-system-panel="ledger"] .pos{color:#38634C}
+#drawer[data-system-panel="ledger"] table{border-collapse:collapse;width:100%;font-size:12px;font-variant-numeric:tabular-nums}
+#drawer[data-system-panel="ledger"] th{background:#E9ECDD;font-weight:normal;color:#666B60;font-size:10px}
+#drawer[data-system-panel="ledger"] td,#drawer[data-system-panel="ledger"] th{padding:10px 3px;border-bottom:1px solid #D4D8C9;text-align:right}
+#drawer[data-system-panel="ledger"] td:first-child,#drawer[data-system-panel="ledger"] th:first-child{text-align:left}
+#drawer[data-system-panel="ledger"] .total td{font-weight:bold;color:#38634C;border-top:1px solid #657D63;border-bottom:2px solid #657D63}
+#drawer[data-system-panel="ledger"] .line{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 1px;border-bottom:1px solid #D4D8C9}
+#drawer[data-system-panel="ledger"] .line b{white-space:nowrap;font-variant-numeric:tabular-nums}
+#drawer[data-system-panel="ledger"] .sum{border-top:2px solid #657D63;border-bottom:0;font-size:15px;font-weight:bold;margin-top:10px}
+#drawer[data-system-panel="ledger"] .section{font-size:10px;letter-spacing:1px;color:#777B70;margin:14px 0 4px}
+#drawer[data-system-panel="ledger"] .track{height:9px;background:#DADDD0;border-radius:2px;overflow:hidden;margin:7px 0 15px}
+#drawer[data-system-panel="ledger"] .turntag{background:#E1E6D7;border-bottom:1px solid #929E88;padding:6px 8px;margin-top:12px;font-weight:bold;font-size:11px}
+#drawer[data-system-panel="ledger"] .note{font-size:10px;color:#777B70;line-height:1.65;margin:12px 0 2px}
+#drawer[data-system-panel="ledger"] .handlezone{height:15px;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab}
+#drawer[data-system-panel="ledger"] .handle{width:36px;height:4px;background:#A5AD9B;border-radius:4px}
+@media(max-width:360px){
+#drawer[data-system-panel="ledger"] .paper{padding:12px 9px 10px}
+#drawer[data-system-panel="ledger"] .metric strong{font-size:21px}
+#drawer[data-system-panel="ledger"] h2{font-size:18px}
+#drawer[data-system-panel="ledger"] .head strong{font-size:12px}
+}
+#drawer[data-system-panel="ledger"]{padding:6px 8px 10px;background:#DFE5D8;border-color:#B8AD96;max-height:100dvh;overflow:hidden;font:13px Arial,"Noto Sans KR",sans-serif}
+#drawer[data-system-panel="ledger"] > .drawerhead,#drawer[data-system-panel="ledger"] > #systemFoot{display:none}
+#drawer[data-system-panel="ledger"] .paper{min-height:0;height:min(clamp(340px,52dvh,470px),calc(100dvh - 84px))}
+#drawer[data-system-panel="ledger"] .index{padding:0;max-height:min(470px,calc(100dvh - 84px));overflow:auto}
+#drawer[data-system-panel="ledger"] .index button{height:50px;min-height:0;padding:0;box-shadow:none;flex:none}
+#drawer[data-system-panel="ledger"] .index .sel{left:0;width:49px}
+#drawer[data-system-panel="ledger"] .close{min-height:0;padding:0;box-shadow:none}
+#drawer[data-system-panel="ledger"] .head svg{width:27px;height:29px;flex:none}
+#drawer[data-system-panel="ledger"] .metric small{margin-left:0}
+
 </style></head><body><main id="home"><svg id="hero" viewBox="0 0 320 290" role="img" aria-label="목재 테이블 위 부동산 보드와 건물 코인, 증서"></svg><nav aria-label="시작 메뉴"><button class="primary" id="start">시작</button><button data-info="continue">이어하기 <small>미구현</small></button><button data-info="guide">게임 안내 <small>미구현</small></button><button data-info="settings">설정 <small>미구현</small></button></nav><footer>VERSION 0.4.1 · DEV-04.1-C</footer></main><main id="play" hidden><div class="top"><h1>부동산 틱택토</h1><button id="back">메인 메뉴</button></div><div class="dev rival"><header>RIVAL</header><div class="stats" id="rivalStats"></div></div><div class="turn" id="turn"></div><nav class="actions" aria-label="턴 행동">
   <button id="plan" aria-controls="actionPanel" aria-expanded="false">구상</button>
   <button id="manage" aria-controls="actionPanel" aria-expanded="false">관리</button>
@@ -41,7 +92,7 @@
 </nav><div class="boardwrap"><svg id="board" viewBox="0 0 320 326" role="group" aria-label="3×3 부동산 게임판"></svg></div><div class="dev player"><header>PLAYER</header><div class="stats" id="playerStats"></div></div><section class="deed" id="deed" aria-live="polite"></section><nav class="access" aria-label="시스템 접근"><button data-system="ledger" aria-expanded="false">회계 장부</button><button data-system="invest" aria-expanded="false">투자</button><button data-system="status" aria-expanded="false">현황표</button><button data-system="trade" aria-expanded="false">거래</button></nav><section id="actionPanel" class="panel action-panel" aria-labelledby="actionTitle" hidden>
   <div class="drawerhead"><h2 id="actionTitle"></h2><button id="closeAction">닫기</button></div>
   <div id="actionBody"></div>
-</section><div class="testbar"><button id="testInvest" type="button">테스트 투자금: OFF</button><span>투자금 산식 미확정 · 고정액 테스트만 제공</span></div><div class="demo">v0.4.1 · DEV-04.1-C · 라이벌은 수동 테스트 · 투자·평가 산식 미확정</div></main><div id="drawerBackdrop" hidden></div><section class="drawer" id="drawer" hidden tabindex="-1" aria-label="시스템 패널"><div class="drawerhead"><span id="drawerTitle"></span><button id="drawerClose" aria-label="패널 닫기">×</button></div><div id="drawerBody"></div><p class="demo" id="systemFoot">현재 게임 데이터 · 미산정 항목은 공식 산식 미확정</p></section><dialog id="report" aria-labelledby="reportTitle">
+</section><div class="testbar"><button id="testInvest" type="button">테스트 투자금: OFF</button><span>투자금 산식 미확정 · 고정액 테스트만 제공</span></div><div class="demo">v0.4.1 · DEV-04.1-C · 라이벌은 수동 테스트 · 투자·평가 산식 미확정</div></main><div id="drawerBackdrop" hidden></div><section class="drawer" id="drawer" hidden tabindex="-1" aria-label="시스템 패널"><div class="drawerhead"><span id="drawerLegacyTitle"></span><button id="drawerLegacyClose" aria-label="패널 닫기">×</button></div><div id="drawerBody"></div><p class="demo" id="systemFoot">현재 게임 데이터 · 미산정 항목은 공식 산식 미확정</p></section><dialog id="report" aria-labelledby="reportTitle">
   <h2 id="reportTitle">턴 시작 보고서</h2>
   <p id="reportSummary"></p>
   <div class="ledger">
@@ -284,24 +335,69 @@ const factorNames=[['assetValue','자산 가치'],['operatingProfitability','운
 function fmt(n){return `${n<0?'−':n>0?'+':''}${Math.abs(n)} G`}
 function rows(a){return a.map(([k,v])=>`<div class="record"><span>${k}</span><strong class="${String(v).startsWith('−')?'neg':'pos'}">${v}</strong></div>`).join('')}
 function docNotice(s){return `<div class="noCalc">${s}</div>`}
-function ledgerContent(i){let g=Game,who=g.actor,d=developer(g),cash=cashSummary(g,who),entries=cash.entries;
-  if(i===0){let props=g.board.filter(p=>p.owner===who&&p.type!==undefined),received=entries.filter(e=>e.category==='operating_income').reduce((s,e)=>s+e.delta,0),movement=cash.closing-cash.opening;
-    let m=[['보유 현금',d.cash+' G'],['예상 운영수익',income(g,who)+' G'],['이번 턴 수익',received+' G'],['이번 턴 현금 증감',fmt(movement)]];
-    return `<div class="metrics">${m.map(([k,v])=>`<div>${k}<strong class="${v.startsWith('−')?'neg':''}">${v}</strong></div>`).join('')}</div>${rows([['보유 건물',props.length+'개'],['평가 순자산','미산정'],['NOI','미산정']])}`
+const ledgerIcon = '<svg width="27" height="29" viewBox="0 0 28 30"><rect x="3" y="2" width="22" height="25" rx="2" fill="#657D63" stroke="#304E3C"/><path d="M8 3V25 M12 9H21 M12 13H21 M12 17H18" stroke="#F8F7EA" stroke-width="1.4"/><path d="M5 26H24V29H5Q1 28 5 26" fill="#F8F7EA" stroke="#304E3C"/></svg>';
+function ledgerContent(i) {
+  const game = Game;
+  const owner = game.actor;
+  const cash = cashSummary(game);
+  const properties = game.board.map((property, index) => ({...property,index})).filter(p => p.owner === owner);
+  const buildings = properties.filter(p => p.type !== undefined);
+  const operating = cash.entries.filter(entry => entry.category === 'operating_income');
+  const proceeds = operating.reduce((sum, entry) => sum + entry.delta, 0);
+  const line = (label, value, style = '') => `<div class="line ${style === 'sum' ? style : ''}"><span>${label}</span><b class="${style === 'sum' ? '' : style}">${value}</b></div>`;
+  const note = text => `<p class="note">${text}</p>`;
+  const metric = (label, value) => `<div class="metric"><small>${label}</small><strong>${value}</strong></div>`;
+  const record = entry => `<div class="line" data-entry-id="${entry.id}"><span>${ENTRY_NAMES[entry.category]}${entry.property === null ? '' : ' · '+(entry.property+1)+'번'}</span><b class="${entry.delta < 0 ? 'neg' : 'pos'}">${fmt(entry.delta)}</b></div>`;
+  if (i === 0) {
+    return `<div class="metrics">${metric('보유 현금',cash.closing+' G')}${metric('추정 순자산','미산정')}${metric('턴당 NOI','미산정')}${metric('현금 증감',fmt(cash.closing-cash.opening))}</div>
+      <h3>NOI 추이</h3>${note('미산정')}
+      <h3>운영 현황</h3>${line('운영 건물',buildings.filter(p=>p.status!=='D').length+'개')}${line('미개발 토지',(properties.length-buildings.length)+'개')}${line('이번 턴 운영 수익',fmt(proceeds))}`;
   }
-  if(i===1){let buildings=g.board.map((p,j)=>({...p,index:j})).filter(p=>p.owner===who&&p.type!==undefined);
-    let body=buildings.length?buildings.map(p=>`<tr><td>${p.index+1}번 ${names[p.type]||'특수 건물'}</td><td>${p.type===0&&p.status!=='D'?Config.economy.rent:0}</td><td>미산정</td><td>미산정</td></tr>`).join(''):'<tr><td colspan="4">운영 중인 건물 없음</td></tr>';
-    return `<table><thead><tr><th>건물</th><th>임대수입</th><th>OPEX</th><th>NOI</th></tr></thead><tbody>${body}</tbody></table>${rows([['다음 턴 예상 임대수익',income(g,who)+' G']])}${docNotice('운영비용 및 NOI 산식은 미확정입니다. 위 임대수입은 일반 건물 테스트 설정만 반영합니다.')}`
+  if (i === 1) {
+    const amounts = new Map(operating.map(entry => [entry.property, entry.delta]));
+    const operatingRows = buildings.map(p=>`<tr><td>${p.index+1}번 ${names[p.type]}</td><td>${amounts.get(p.index) ?? '—'}</td><td>미산정</td><td>미산정</td></tr>`).join('');
+    return `<div class="section">건물별 운영수익 · G</div><table><thead><tr><th>건물</th><th>지급 수익</th><th>OPEX</th><th>NOI</th></tr></thead>
+      <tbody>${operatingRows || '<tr><td colspan="4">보유 건물 없음</td></tr>'}<tr class="total"><td>합계</td><td>${proceeds}</td><td>미산정</td><td>미산정</td></tr></tbody></table>
+      <h3>운영수익 합계</h3>${line('실제 지급 운영 수익',proceeds+' G','sum')}${line('유효 총수입 (EGI)','미산정')}
+      ${line('다음 턴 예상 임대수익',income(game)+' G')}${note('—는 이번 턴 지급 기록이 없는 건물입니다. EGI·OPEX·NOI 산식은 미확정입니다.')}`;
   }
-  if(i===2){return rows([['기초 현금',cash.opening+' G'],...entries.map(e=>[`${ENTRY_NAMES[e.category]}${e.property!==null?' · '+(e.property+1)+'번':''}`,fmt(e.delta)]),['기말/현재 현금',cash.closing+' G'],['순현금흐름',fmt(cash.closing-cash.opening)]])+`<p class="hint">${ACTOR_NAMES[who]}의 제${cash.turn}턴 활동만 표시합니다. 수익·투자금·비용이 구분되어 기록됩니다.</p>`}
-  if(i===3){let owned=g.board.map((p,j)=>({...p,index:j})).filter(p=>p.owner===who),landCost=owned.reduce((s,p)=>s+(p.landBasis||0),0),buildCost=owned.reduce((s,p)=>s+(p.constructionBasis||0),0);
-    return rows([['보유 현금',d.cash+' G'],['토지 취득원가 합계',landCost+' G'],['건물 건설원가 합계',buildCost+' G'],['건물 수',owned.filter(p=>p.type!==undefined).length+'개'],['시장가치·총자산','미산정'],['추정 순자산','미산정']])+docNotice('취득·공사원가는 실제 기록입니다. 현재 시장가치 또는 자산 평가액으로 간주하지 않습니다.')}
-  if(i===4)return rows([['예상 기본 임대수익',income(g,who)+' G'],['운영비', '미산정'],['NOI','미산정'],['자본환원율', '미산정'],['리모델링 회수율','미산정']])+docNotice('자산 가치, 운영비, 수익성 분석 산식을 확정하지 않았습니다.');
-  let all=g.journal.filter(e=>e.actor===who).slice().reverse();return all.length?all.map(e=>`<div class="record"><span>${e.turn}턴 · ${ENTRY_NAMES[e.category]}${e.property!==null?' · '+(e.property+1)+'번':''}<small> · ${e.phase}</small></span><strong class="${e.delta<0?'neg':'pos'}">${fmt(e.delta)}</strong></div>`).join(''):docNotice('아직 거래 및 현금 이동 기록이 없습니다.');
+  if (i === 2) {
+    const group = (label, entries) => `<div class="section">${label}</div>${entries.map(record).join('') || note('기록 없음')}`;
+    return line('기초 현금',cash.opening+' G','sum') +
+      group('수입',cash.entries.filter(entry=>entry.delta >= 0)) +
+      group('지출',cash.entries.filter(entry=>entry.delta < 0)) +
+      line('기말/현재 현금',cash.closing+' G','sum') + line('순현금 증감',fmt(cash.closing-cash.opening));
+  }
+  if (i === 3) {
+    return `${metric('총자산 · 평가액','미산정')}<h3>자산 구성</h3>${line('현금',cash.closing+' G')}
+      ${properties.map(p=>line(`${p.index+1}번 · ${names[p.type] || '미개발 토지'}`,`${(p.landBasis ?? 0)+(p.constructionBasis ?? 0)} G`)).join('') || note('보유 부동산 없음')}
+      <h3>순자산</h3>${line('부채','미산정')}${line('추정 순자산','미산정','sum')}${note('부동산 금액은 장부에 기록된 취득·공사원가입니다.')}`;
+  }
+  if (i === 4) {
+    return `<div class="section">건물별 수익률 · 턴 기준</div>${names.map(name=>line(name+' 건물','미산정')+'<div class="track"></div>').join('')}
+      <h3>리모델링 회수 현황</h3>${line('투입 비용','미구현')}${line('누적 추가 NOI','미산정')}${line('회수율','미산정','sum')}${note('예상 기본 임대수익 '+income(game)+' G · 공식 수익률과 회수율 산식은 미확정입니다.')}`;
+  }
+  const journal = game.turnRecords.filter(turn=>turn.actor === owner).slice().reverse().map(turn => {
+    const entries = entriesFor(game,turn,owner);
+    return `<div class="turntag">제${turn.turn}턴</div>${entries.map(entry=>record(entry)+line('거래 후 잔액',entry.balance+' G')).join('') || note('경제 활동 기록 없음')}${line('기말/현재 현금',(turn.closingCash ?? cash.closing)+' G','sum')}`;
+  });
+  return '<div class="section">LR-4 · 턴별 통합 기록</div>'+journal.join('');
 }
-function renderLedger(){let i=UIState.ac,turn=Game.turn;
-  document.querySelector('#drawerBody').innerHTML=`<div class="ledger"><article class="sheet" role="tabpanel"><small>AC-${i} · 제${turn}턴 · ${ACTOR_NAMES[Game.actor]}</small><h2>${ledgerNames[i]}</h2>${ledgerContent(i)}<footer>DEVELOPER'S RECORD · AC-${i}</footer></article><div class="tabs" role="tablist" aria-label="회계 문서">${shortNames.map((n,j)=>`<button role="tab" aria-selected="${i===j}" data-ac="${j}"><b>${j}</b>${n}</button>`).join('')}</div></div>`;
-  document.querySelectorAll('[data-ac]').forEach(b=>b.onclick=()=>{UIState.ac=Number(b.dataset.ac);renderLedger();document.querySelector('#drawer').scrollTop=0;document.querySelector(`[data-ac="${UIState.ac}"]`).focus({preventScroll:true})})
+function renderLedger() {
+  const index = UIState.ac;
+  document.querySelector('#drawerBody').innerHTML = `<div class="handlezone" data-swipe><div class="handle"></div></div><div class="book">
+    <div class="head" data-swipe>${ledgerIcon}<strong id="drawerTitle">DEVELOPMENT LEDGER</strong><button id="drawerClose" class="close" aria-label="패널 닫기">×</button></div>
+    <div class="body"><article class="paper"><div class="scroll" tabindex="0" aria-label="회계 장부 본문">
+      <div class="meta">AC-${index} · 제${Game.turn}턴 · ${ACTOR_NAMES[Game.actor]}</div>
+      <h2>${ledgerNames[index]}</h2>${ledgerContent(index)}</div>
+      <div class="foot">DEVELOPER'S RECORD · AC-${index}</div></article>
+      <nav class="index" aria-label="회계 문서">${shortNames.map((name,i)=>`<button data-ac="${i}" class="${i === index ? 'sel' : ''}" aria-pressed="${i === index}"><b>${i}</b><span>${name}</span></button>`).join('')}</nav>
+    </div></div>`;
+  document.querySelectorAll('[data-ac]').forEach(button=>button.onclick=()=>{
+    UIState.ac = Number(button.dataset.ac);
+    renderLedger();
+    document.querySelector(`[data-ac="${UIState.ac}"]`).focus({preventScroll:true});
+  });
 }
 function investmentContent(i){let g=Game,who=g.actor,e=latestEvaluation(g,who),pending=developer(g,who).pendingInvestment;
   if(i===0)return rows([['평가 등급','미산정'],['종합 점수','미산정'],['현금',developer(g,who).cash+' G'],['예상 운영수익',income(g,who)+' G'],['다음 턴 예약 투자금',pending+' G (테스트)'],['예상 수익 배분','미산정']])+docNotice(e?'턴 종료 시 평가 데이터가 1회 기록되었습니다. 점수·등급·산식은 미구현입니다.':'아직 완료된 투자 평가가 없습니다. 턴 종료 시 평가 기록이 생성됩니다.');
@@ -329,7 +425,12 @@ function refreshOpenSystem(){if(UIState.system==='ledger')renderLedger();else if
 function openSystem(k){if(UIState.system===k){closeDrawer();return}
   UIState.action = null;
   renderActionPanel();
-  UIState.system=k;document.querySelector('#drawerTitle').textContent=systems[k];document.querySelector('#drawer').hidden=false;
+  UIState.system=k;
+  const drawer = document.querySelector('#drawer');
+  drawer.dataset.systemPanel = k;
+  drawer.setAttribute('aria-label',systems[k]);
+  document.querySelector('#drawerLegacyTitle').textContent=systems[k];
+  drawer.hidden=false;
   const isDocument = k === 'ledger' || k === 'invest';
   document.querySelector('#play').inert = isDocument;
   document.querySelector('#drawerBackdrop').hidden = !isDocument;
@@ -354,24 +455,27 @@ function dismissDrawer() {
   }
   document.querySelector(`[data-system="${system}"]`)?.focus({preventScroll:true});
 }
-document.querySelector('#drawerClose').onclick = dismissDrawer;
+const systemDrawer = document.querySelector('#drawer');
+systemDrawer.addEventListener('click', e => {
+  if (e.target.closest('#drawerClose, #drawerLegacyClose')) dismissDrawer();
+});
 document.querySelector('#drawerBackdrop').onclick = () => {
   if (UIState.system === 'invest') dismissDrawer();
 };
-const drawerHeader = document.querySelector('#drawer .drawerhead');
+
 let swipeStart = null;
-drawerHeader.addEventListener('pointerdown', e => {
-  if (!drawerHeader.hasAttribute('data-document') || e.target.closest('button')) return;
+systemDrawer.addEventListener('pointerdown', e => {
+  if (!e.target.closest('[data-swipe], [data-document]') || e.target.closest('button')) return;
   swipeStart = {id:e.pointerId, x:e.clientX, y:e.clientY};
-  drawerHeader.setPointerCapture(e.pointerId);
+  systemDrawer.setPointerCapture(e.pointerId);
 });
-drawerHeader.addEventListener('pointerup', e => {
+systemDrawer.addEventListener('pointerup', e => {
   if (swipeStart?.id !== e.pointerId) return;
   const down = e.clientY - swipeStart.y >= 60 && Math.abs(e.clientX - swipeStart.x) < 50;
   swipeStart = null;
   if (down) dismissDrawer();
 });
-drawerHeader.addEventListener('pointercancel', () => { swipeStart = null; });
+systemDrawer.addEventListener('pointercancel', () => { swipeStart = null; });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && UIState.system && !report.open && !dialog.open) dismissDrawer();
 });
