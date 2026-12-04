@@ -1,0 +1,34 @@
+# 개발 환경
+
+## 실행
+
+저장소 루트에서 Python 3의 정적 서버를 실행한다. 설치할 프로젝트 패키지, 빌드 단계, 환경 변수는 없다.
+
+```sh
+python3 -m http.server 3000 --bind 127.0.0.1
+```
+
+브라우저의 로컬 서버에서 `/`는 승인 게임, `/dev/`는 개발 검토본이다. `/game/`은 상대 경로로 승인 게임에 연결한다. `/versions/`에는 독립 실행 보존본, `/design/`에는 독립 디자인 등록 경로, `/tutorial/`에는 미구현 안내가 있다.
+
+## 프로젝트 하위 경로 확인
+
+GitHub Pages와 같은 하위 경로를 확인하려면 저장소 루트에서 별도의 정적 서버를 실행한다. 이 서버는 3001번 포트를 사용한다.
+
+```sh
+pages_root="$(mktemp -d)"
+ln -s "$(pwd -P)" "$pages_root/estate-tictactoe"
+python3 -m http.server 3001 --bind 127.0.0.1 --directory "$pages_root"
+```
+
+`/estate-tictactoe/` 아래에서 `game/`, `dev/`, `versions/`, `versions/v0.4/`, `design/`, `design/gp-4/`, `design/gp-5/`, `design/ms-4/`, `tutorial/`을 확인한다.
+
+## 회귀 검증
+
+- 루트와 보존 v0.4를 기준 커밋의 HTML과 바이트 비교한다.
+- 모바일 세로 뷰포트에서 시작, 3×3 보드, 단계 전환, 토지 매입, 다음 플레이어 턴의 건설을 확인한다.
+- 회계 장부, 투자, 현황표가 열리는지 확인하고 브라우저 JavaScript 오류 및 가로 넘침을 확인한다.
+- 모든 목록 링크와 승인 게임 리디렉션을 프로젝트 하위 경로에서 확인한다.
+
+## GitHub Pages
+
+공개 프로젝트 경로는 `/estate-tictactoe/`다. 배포 전 GitHub의 **Settings → Pages**에서 기존 배포 소스와 대상 경로를 확인한다. 변경은 개발 브랜치에서 검토하고 사용자 승인 후 기존 설정에 따라 반영한다. 배포 후 공개 루트와 하위 경로를 다시 확인한다.

@@ -1,2 +1,13 @@
 # estate-tictactoe
 부동산 경영 기반 턴제 틱택토 게임
+
+## 실행 경로
+
+- [최신 승인 게임](index.html) · [승인 게임 연결 경로](game/index.html)
+- [개발 검토본](dev/index.html)
+- [보존 버전](versions/index.html)
+- [디자인 미리보기](design/index.html)
+- [튜토리얼 예약](tutorial/index.html)
+- [개발 문서](docs/README.md)
+
+정적 서버 실행 방법과 GitHub Pages 경로는 [개발 환경 문서](docs/DEVELOPMENT.md)를 참고하세요.
