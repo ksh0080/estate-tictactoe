@@ -137,14 +137,77 @@
 #drawer[data-system-panel="invest"] .close{min-height:0;padding:0;box-shadow:none}
 #drawer[data-system-panel="invest"] .split.track{background:#DADDD0}
 
+#managementPanel button{font:inherit;cursor:pointer;color:inherit;border:1px solid #9D9F8C;border-radius:5px;background:#F8F5EB;padding:9px 6px}
+#managementPanel button:disabled{opacity:.45;cursor:default}
+#managementPanel button.active,#managementPanel button.primary{background:#657D63;color:white;border-color:#657D63;font-weight:bold}
+#managementPanel .paper{background:#F8F5EB;border:1px solid #9D9F8C;border-radius:7px;padding:12px;margin:7px 0}
+#managementPanel .flex{display:flex;align-items:center;gap:7px}
+#managementPanel .between{justify-content:space-between}
+#managementPanel .grow{flex:1;min-width:0}
+#managementPanel .small{font-size:11px;color:#657D63}
+#managementPanel .big{font-size:25px;font-weight:bold}
+#managementPanel .line{border-top:1px solid #C5C9B9;margin:9px 0}
+#managementPanel .modes{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:10px 0}
+#managementPanel .grade{display:inline-flex;width:23px;height:23px;border-radius:50%;align-items:center;justify-content:center;color:#39433B;font-weight:bold;flex-shrink:0}
+#managementPanel .counts{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:10px}
+#managementPanel .count{border:1px solid #C5C9B9;border-radius:4px;padding:7px;text-align:center}
+#managementPanel .count strong{display:block;font-size:19px;margin-top:3px}
+#managementPanel .entry{display:flex;gap:7px;align-items:center;min-height:52px;padding:6px;border:1px solid #C5C9B9;border-radius:4px;margin:4px 0;cursor:pointer;width:100%;text-align:left}
+#managementPanel .entry.focus{border:2px solid #E9C45F}
+#managementPanel .entry.target,#managementPanel .entry.focus{background:#E2E9DA}
+#managementPanel .stripe{width:4px;align-self:stretch;border-radius:2px;flex-shrink:0}
+#managementPanel .check{width:18px;height:18px;flex-shrink:0;border:1px solid #657D63;border-radius:3px;text-align:center;line-height:16px}
+#managementPanel .checked{background:#41634D;color:white}
+#managementPanel .tag{display:inline-block;font-size:10px;padding:2px 4px;border-radius:3px;background:#E9EBDD;margin:2px 3px 0 0}
+#managementPanel .muted{color:#777B70}
+#managementPanel .scroll{max-height:280px;overflow:auto}
+#managementPanel .full{width:100%}
+@media(max-width:350px){
+#managementPanel .entry{gap:4px;padding:4px}
+#managementPanel .big{font-size:23px}
+}
+#managementConfirm button{font:inherit;cursor:pointer;color:inherit;border:1px solid #9D9F8C;border-radius:5px;background:#F8F5EB;padding:9px 6px}
+#managementConfirm button:disabled{opacity:.45;cursor:default}
+#managementConfirm button.primary{background:#657D63;color:white;border-color:#657D63;font-weight:bold}
+#managementConfirm .flex{display:flex;align-items:center;gap:7px}
+#managementConfirm .between{justify-content:space-between}
+#managementConfirm .grow{flex:1;min-width:0}
+#managementConfirm .small{font-size:11px;color:#657D63}
+#managementConfirm .line{border-top:1px solid #C5C9B9;margin:9px 0}
+#managementConfirm .grade{display:inline-flex;width:23px;height:23px;border-radius:50%;align-items:center;justify-content:center;color:#39433B;font-weight:bold;flex-shrink:0}
+#managementPanel,#managementConfirm{font:13px Arial,"Noto Sans KR",sans-serif;color:#344E3D}
+#managementPanel{width:100%;max-width:430px;margin-inline:auto}
+#managementPanel h2{font-size:21px}
+#managementPanel .paper{margin:0}
+#managementPanel button,#managementConfirm button{min-height:0;box-shadow:none}
+#managementPanel .entry{min-height:52px}
+#managementPanel .building-coin{width:29px;height:32px;flex:none}
+#managementPanel .detail-label{display:block}
+#managementPanel .expense{color:#AE7355}
+#managementPanel .balance{color:#41634D}
+#managementPanel:not([hidden]) + .access{position:sticky;bottom:0;z-index:2;background:#DFE5D8;padding:5px 0}
+#managementConfirm{width:min(410px,calc(100% - 20px));max-width:410px;max-height:90dvh;overflow:auto;border:1px solid #9D9F8C;border-radius:7px;background:#F8F5EB;padding:12px;margin:auto auto 12px}
+#managementConfirm::backdrop{background:#344E3D66}
+#managementConfirm button{width:auto;margin:0}
+#managementConfirm .confirmation-targets .flex{padding:6px 0}
+#confirmationTitle{font-size:18px}
+@media(max-width:350px){#managementPanel .building-coin{width:23px}#managementPanel .entry{gap:4px}}
+
 </style></head><body><main id="home"><svg id="hero" viewBox="0 0 320 290" role="img" aria-label="목재 테이블 위 부동산 보드와 건물 코인, 증서"></svg><nav aria-label="시작 메뉴"><button class="primary" id="start">시작</button><button data-info="continue">이어하기 <small>미구현</small></button><button data-info="guide">게임 안내 <small>미구현</small></button><button data-info="settings">설정 <small>미구현</small></button></nav><footer>VERSION 0.4.1 · DEV-04.1-C</footer></main><main id="play" hidden><div class="top"><h1>부동산 틱택토</h1><button id="back">메인 메뉴</button></div><div class="dev rival"><header>RIVAL</header><div class="stats" id="rivalStats"></div></div><div class="turn" id="turn"></div><nav class="actions" aria-label="턴 행동">
   <button id="plan" aria-controls="actionPanel" aria-expanded="false">구상</button>
   <button id="manage" aria-controls="actionPanel" aria-expanded="false">관리</button>
   <button id="endTurn" class="primary">종료</button>
-</nav><div class="boardwrap"><svg id="board" viewBox="0 0 320 326" role="group" aria-label="3×3 부동산 게임판"></svg></div><div class="dev player"><header>PLAYER</header><div class="stats" id="playerStats"></div></div><section class="deed" id="deed" aria-live="polite"></section><nav class="access" aria-label="시스템 접근"><button data-system="ledger" aria-expanded="false">회계 장부</button><button data-system="invest" aria-expanded="false">투자</button><button data-system="status" aria-expanded="false">현황표</button><button data-system="trade" aria-expanded="false">거래</button></nav><section id="actionPanel" class="panel action-panel" aria-labelledby="actionTitle" hidden>
+</nav><div class="boardwrap"><svg id="board" viewBox="0 0 320 326" role="group" aria-label="3×3 부동산 게임판"></svg></div><div class="dev player"><header>PLAYER</header><div class="stats" id="playerStats"></div></div><section class="deed" id="deed" aria-live="polite"></section><section id="managementPanel" aria-labelledby="managementTitle" hidden></section><nav class="access" aria-label="시스템 접근"><button data-system="ledger" aria-expanded="false">회계 장부</button><button data-system="invest" aria-expanded="false">투자</button><button data-system="status" aria-expanded="false">현황표</button><button data-system="trade" aria-expanded="false">거래</button></nav><section id="actionPanel" class="panel action-panel" aria-labelledby="actionTitle" hidden>
   <div class="drawerhead"><h2 id="actionTitle"></h2><button id="closeAction">닫기</button></div>
   <div id="actionBody"></div>
-</section><div class="testbar"><button id="testInvest" type="button">테스트 투자금: OFF</button><span>투자금 산식 미확정 · 고정액 테스트만 제공</span></div><div class="demo">v0.4.1 · DEV-04.1-C · 라이벌은 수동 테스트 · 투자·평가 산식 미확정</div></main><div id="drawerBackdrop" hidden></div><section class="drawer" id="drawer" hidden tabindex="-1" aria-label="시스템 패널"><div class="drawerhead"><span id="drawerLegacyTitle"></span><button id="drawerLegacyClose" aria-label="패널 닫기">×</button></div><div id="drawerBody"></div><p class="demo" id="systemFoot">현재 게임 데이터 · 미산정 항목은 공식 산식 미확정</p></section><dialog id="report" aria-labelledby="reportTitle">
+</section><div class="testbar"><button id="testInvest" type="button">테스트 투자금: OFF</button><span>투자금 산식 미확정 · 고정액 테스트만 제공</span></div><div class="demo">v0.4.1 · DEV-04.1-C · 라이벌은 수동 테스트 · 투자·평가 산식 미확정</div></main><div id="drawerBackdrop" hidden></div><section class="drawer" id="drawer" hidden tabindex="-1" aria-label="시스템 패널"><div class="drawerhead"><span id="drawerLegacyTitle"></span><button id="drawerLegacyClose" aria-label="패널 닫기">×</button></div><div id="drawerBody"></div><p class="demo" id="systemFoot">현재 게임 데이터 · 미산정 항목은 공식 산식 미확정</p></section><dialog id="managementConfirm" aria-labelledby="confirmationTitle">
+  <div class="flex between"><b id="confirmationTitle">GP-7 · 유지보수 확인</b><button data-confirm-close aria-label="확인 닫기">×</button></div>
+  <div class="line"></div><div class="confirmation-targets"></div><div class="line"></div>
+  <div class="flex between"><span>총 비용</span><b>미산정</b></div>
+  <div class="flex between"><span>실행 후 현금</span><b>미산정</b></div>
+  <p class="small">작업 재화를 소모하지 않습니다. 실제 유지보수는 v0.5에서 제공됩니다.</p>
+  <div class="flex"><button class="grow" data-confirm-close>취소</button><button class="grow primary" disabled>실행</button></div>
+</dialog><dialog id="report" aria-labelledby="reportTitle">
   <h2 id="reportTitle">턴 시작 보고서</h2>
   <p id="reportSummary"></p>
   <div class="ledger">
@@ -315,19 +378,24 @@ function renderPlay(){
   document.querySelector('#testInvest').textContent='테스트 투자금: '+(Config.economy.investment.mode==='test-fixed'?'ON (50 G)':'OFF (0 G)');
   renderBoard();renderDeed();renderActionPanel();if(UIState.system)refreshOpenSystem()
 }
-function renderBoard(){let out=rect(0,5,320,320,6,'#947959')+rect(0,0,320,320,6,'#CFB48D');Game.board.forEach((p,i)=>{
+function renderBoard(){
+ const managementOpen = UIState.system === 'status';
+ const targets = managementOpen ? managementTargets() : [];
+ let out=rect(0,5,320,320,6,'#947959')+rect(0,0,320,320,6,'#CFB48D');Game.board.forEach((p,i)=>{
   let x=6+i%3*104,y=6+Math.floor(i/3)*104;
   out+=`<g class="tile" role="button" tabindex="0" data-tile="${i}" aria-label="${i+1}번 ${owners[p.owner]} ${names[p.type]||'토지'}" aria-pressed="${UIState.selected===i}" transform="translate(${x} ${y})">${rect(0,0,100,100,4,'#9D805B')}${rect(1,2,98,98,4,'#BFA17A')}`;
   if(!p.owner&&!check(Game,i,'buy'))out+=`<text x="50" y="58" text-anchor="middle" font-size="26" fill="#594A36">+</text>`;
   if(p.owner){let f=p.owner===1?'#B6D0E1':'#E1BDA5',e=p.owner===1?'#658CA7':'#B17D60';
     out+=rect(0,3.5,100,100,4,e)+rect(0,0,100,100,4,f)+rect(6,6,88,88,3,'none',e,.8)+rect(9,9,82,82,2,'none',p.owner===1?'#EDF5F9':'#FAEEE5',.8);
-    if(p.type!==undefined){out+=coin(50,50,31.25,p.type,p.level,p.status==='D');if(p.status!=='A')out+=circle(87,13,9,statusColors[p.status])+`<text x="87" y="16.5" text-anchor="middle" font-size="10" font-weight="700" fill="#39433B">${p.status}</text>`;
+    if(p.type!==undefined){out+=coin(50,50,31.25,p.type,p.level,p.status==='D');if(statusColors[p.status] && (p.status!=='A'||managementOpen&&p.owner===Game.actor))out+=`<g class="management-grade">`+circle(85,15,11,statusColors[p.status],'#727C6F',.7)+`<text x="85" y="19" text-anchor="middle" font-size="12" font-weight="700" fill="#39433B">${p.status}</text></g>`;
+    if(p.maintainedThisTurn)out+='<g class="management-complete"><circle cx="15" cy="82" r="9" fill="#F8F5EB" stroke="#41634D" stroke-width="1.5"/><path d="M11 82L14 85L19 78" fill="none" stroke="#41634D" stroke-width="2"/></g>';
     if(p.sale)out+=rect(4,81,30,15,2,'#FFF6E4','#9E8061',.8)+`<text x="19" y="91.5" text-anchor="middle" font-size="9" fill="#98634C">매물</text>`}}
   if(UIState.influence&&i===4){out+=rect(3,3,94,94,4,'none','#237A78',2.75)+rect(60,80,36,16,2,'#237A78')+`<text x="78" y="91.5" text-anchor="middle" font-size="10" font-weight="700" fill="white">75%</text>`}
-  if(UIState.selected===i)out+=rect(-1,-1,102,102,5,'none','#E9C45F',3);
+  if(targets.includes(i))out+='<g class="management-target"><rect x="7" y="7" width="86" height="82" rx="2" fill="none" stroke="#41634D" stroke-width="2.5"/><rect x="75" y="72" width="17" height="17" rx="2" fill="#41634D"/><path d="M79 80L83 84L89 76" fill="none" stroke="white" stroke-width="2"/></g>';
+  if(UIState.selected===i)out+=managementOpen?rect(1.5,1.5,97,97,4,'none','#E9C45F',3):rect(-1,-1,102,102,5,'none','#E9C45F',3);
   out+=`<rect class="hit" width="100" height="100" rx="4" fill="transparent" stroke="none"/></g>`
  });document.querySelector('#board').innerHTML=out;
- document.querySelectorAll('[data-tile]').forEach(g=>{const select=()=>{UIState.selected=Number(g.dataset.tile);UIState.influence=false;renderBoard();renderDeed();renderActionPanel();document.querySelector(`[data-tile="${UIState.selected}"]`).focus({preventScroll:true})};g.onclick=select;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select()}}})
+ document.querySelectorAll('[data-tile]').forEach(g=>{const select=()=>{selectProperty(Number(g.dataset.tile));document.querySelector(`[data-tile="${UIState.selected}"]`).focus({preventScroll:true})};g.onclick=select;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select()}}})
 }
 function renderDeed(){let i=UIState.selected,p=Game.board[i],el=document.querySelector('#deed');
   if(!p){el.innerHTML='<h2>부동산 정보</h2><p>게임판에서 부동산을 선택하세요. · 관리·평가는 후속 기능이 포함됩니다.</p>';return}
@@ -519,22 +587,139 @@ function renderInvestor() {
     document.querySelector(`[data-iv="${UIState.iv}"]`).focus({preventScroll:true});
   });
 }
-function renderStatus(){let who=Game.actor,assets=Game.board.map((p,i)=>({...p,index:i})).filter(p=>p.owner===who&&p.type!==undefined),counts=Object.fromEntries(['A','B','C','D'].map(s=>[s,assets.filter(p=>p.status===s).length]));
- document.querySelector('#drawerBody').innerHTML=`<div class="statusList"><h3>관리 현황표 · ${ACTOR_NAMES[who]} · 제${Game.turn}턴</h3><div class="record"><span>보유 건물 MT-1</span><strong>${assets.length}개</strong></div><div class="record"><span>관리 상태 MT-2</span><strong>${Object.entries(counts).map(([s,n])=>`${s} ${n}`).join(' · ')}</strong></div><div class="record"><span>이번 턴 관리 이행 MT-4</span><strong>${assets.filter(p=>p.maintainedThisTurn).length}/${assets.length}</strong></div>${assets.length?assets.map(p=>`<div class="statusItem"><span>${p.index+1}번 · ${names[p.type]}<br><span class="tagNote">관리 상태 ${p.status||'A'} · 이행 ${p.maintainedThisTurn?'완료':'미이행/미구현'}</span></span><strong>비용 미산정</strong></div>`).join(''):'<div class="statusItem">보유 건물 없음</div>'}${docNotice('MS-1 + MS-4 + MM-4 잠정 구조입니다. 유지보수·상태 변화·복수 선택·실행 기능은 v0.5 예정입니다. A~D 상태와 이행 여부는 별도 상태입니다.')}</div>`
+function ownedBuildings() {
+  return Game.board.flatMap((property,index)=>property.owner === Game.actor && property.type !== undefined ? [index] : []);
 }
+function eligibleBuildings() {
+  return ownedBuildings().filter(index=>!Game.board[index].maintainedThisTurn);
+}
+function managementTargets() {
+  const eligible = eligibleBuildings();
+  const {mode, targets} = UIState.management;
+  if (mode === 'all') return eligible;
+  if (mode === 'multi') return targets.filter(index=>eligible.includes(index));
+  return eligible.includes(UIState.selected) ? [UIState.selected] : [];
+}
+function selectProperty(index) {
+  UIState.selected = index;
+  UIState.influence = false;
+  const management = UIState.management;
+  if (UIState.system === 'status' && management.mode === 'multi' && eligibleBuildings().includes(index)) {
+    management.targets = management.targets.includes(index)
+      ? management.targets.filter(target=>target !== index)
+      : [...management.targets,index];
+  }
+  renderBoard();
+  renderDeed();
+  renderActionPanel();
+  if (UIState.system === 'status') renderStatus();
+}
+function buildingLabel(index) {
+  const property = Game.board[index];
+  const level = ['','I','II','III'][property.level] || '';
+  return [names[property.type]+' 건물',level].filter(Boolean).join(' ');
+}
+function gradeToken(status) {
+  return statusColors[status] ? `<span class="grade" style="background:${statusColors[status]}">${status}</span>` : '<span>—</span>';
+}
+function renderStatus(resetScroll=false) {
+  const panel = document.querySelector('#managementPanel');
+  const scroll = resetScroll ? 0 : panel.querySelector('.scroll')?.scrollTop ?? 0;
+  const owned = ownedBuildings();
+  const eligible = eligibleBuildings();
+  const selected = UIState.selected;
+  const targets = managementTargets();
+  const {mode} = UIState.management;
+  const work = developer(Game).work;
+  const done = owned.length-eligible.length;
+  const options = [['single','개별 선택'],['multi','복수 선택'],['all','전체 선택']];
+  panel.innerHTML = `<div class="paper">
+    <div class="flex between"><h2 id="managementTitle">관리 현황표</h2><button data-management="close" aria-label="현황표 닫기">×</button></div>
+    <div class="flex between"><span>보유 건물 ${owned.length}개</span><span class="small">유지보수 ${done}/${owned.length} · 작업 ${work}</span></div>
+    <div class="counts">${Object.keys(statusColors).map(status=>`<div class="count">${gradeToken(status)}<strong>${owned.filter(index=>Game.board[index].status === status).length}</strong></div>`).join('')}</div>
+    <div class="modes" role="group" aria-label="관리 방식">${options.map(([value,label])=>`<button data-management-mode="${value}" class="${value === mode ? 'active' : ''}" aria-pressed="${value === mode}">${label}</button>`).join('')}</div>
+    ${mode === 'multi' ? '<div class="flex between"><span class="small">유지보수 대상 선택</span><div class="flex"><button data-management="all">모두 선택</button><button data-management="clear">해제</button></div></div>' : ''}
+    <div class="scroll" aria-label="보유 건물 목록" tabindex="0">${owned.map(index=>{
+      const property = Game.board[index];
+      const focused = index === selected;
+      const target = targets.includes(index);
+      const completed = property.maintainedThisTurn;
+      return `<button class="entry ${focused?'focus':''} ${target?'target':''}" data-management-row="${index}" ${target?'aria-pressed="true"':'aria-pressed="false"'}>
+        <span class="stripe" style="background:${focused?'#E9C45F':target?'#41634D':'#C5C9B9'}"></span>
+        ${mode !== 'single' ? `<span class="check ${target?'checked':''}">${target?'✓':completed?'–':''}</span>` : ''}
+        <span class="small">${index+1}번</span><svg class="building-coin" viewBox="-35 -35 70 74" aria-hidden="true">${coin(0,0,31.25,property.type,property.level,property.status==='D')}</svg>
+        <span class="grow"><b>${buildingLabel(index)}</b>${focused?'<span class="small detail-label">상세 확인 중</span>':''}
+        <span class="tag ${completed?'muted':''}">${completed?'✓ 유지 완료':'유지 미이행'}</span><span class="tag">${property.type===0?'전환':'개선'} 미구현</span></span>
+        ${gradeToken(property.status)}<span class="small">${completed?'완료':'미산정'}</span></button>`;
+    }).join('') || '<p class="small">보유 건물 없음</p>'}</div>
+    <div class="line"></div><div class="flex between"><span>선택 / 가능 건물</span><b id="targetCount">${targets.length} / ${eligible.length}개</b></div>
+    <div class="flex between"><span>유지보수 비용</span><b class="big expense">미산정</b></div>
+    <div class="flex between"><span>예상 잔여 현금</span><b class="big balance">미산정</b></div>
+    <button class="primary full" data-management="preview" ${targets.length ? '' : 'disabled'}>${mode==='single'?'개별':mode==='multi'?'선택 건물':'전체'} 유지보수 확인</button>
+    <p class="small">실제 유지보수는 v0.5에서 제공됩니다.</p>
+    <div class="line"></div>
+    ${owned.includes(selected) ? `<b>${selected+1}번 · ${buildingLabel(selected)}</b>
+      <div class="small">${Game.board[selected].maintainedThisTurn?'이번 턴 유지보수 완료':'이번 턴 유지보수 미이행'}</div>
+      <button class="full" disabled>${Game.board[selected].type===0?'용도 전환':'리모델링'} · 작업 재화 1</button>`
+    : '<p class="small">상세 확인할 자기 건물을 선택하세요.</p>'}</div>`;
+  panel.querySelector('.scroll').scrollTop = scroll;
+}
+const managementPanel = document.querySelector('#managementPanel');
+const managementConfirm = document.querySelector('#managementConfirm');
+managementPanel.addEventListener('click', event => {
+  const button = event.target.closest('button');
+  if (!button || button.disabled) return;
+  const {management, managementMode, managementRow} = button.dataset;
+  if (management === 'close') return dismissDrawer();
+  if (management === 'preview') {
+    const targets = managementTargets();
+    if (!targets.length) return;
+    managementConfirm.querySelector('.confirmation-targets').innerHTML = targets.map(index=>
+      `<div class="flex between"><span>${index+1}번 · ${buildingLabel(index)}</span>${gradeToken(Game.board[index].status)}</div>`
+    ).join('');
+    managementConfirm.showModal();
+    return;
+  }
+  if (managementRow !== undefined) {
+    selectProperty(Number(managementRow));
+    managementPanel.querySelector(`[data-management-row="${managementRow}"]`).focus({preventScroll:true});
+    return;
+  }
+  if (managementMode) UIState.management.mode = managementMode;
+  if (management === 'all') UIState.management.targets = eligibleBuildings();
+  if (management === 'clear') UIState.management.targets = [];
+  renderBoard();
+  renderStatus(Boolean(managementMode));
+  const selector = managementMode ? `[data-management-mode="${managementMode}"]` : `[data-management="${management}"]`;
+  managementPanel.querySelector(selector)?.focus({preventScroll:true});
+});
+managementConfirm.addEventListener('cancel', event=>event.preventDefault());
+managementConfirm.querySelectorAll('[data-confirm-close]').forEach(button=>button.onclick=()=>managementConfirm.close());
 const systems={ledger:'DEVELOPMENT LEDGER',invest:'INVESTOR REVIEW',status:'현황표 · MS-4',trade:'거래 · GP-8'};
 function closeDrawer() {
+  const wasManagement = UIState.system === 'status';
   UIState.system = null;
+  managementPanel.hidden = true;
+  if (wasManagement) renderBoard();
   document.querySelector('#drawer').hidden = true;
   document.querySelector('#drawerBackdrop').hidden = true;
   document.querySelector('#play').inert = false;
   document.querySelectorAll('[data-system]').forEach(b => b.setAttribute('aria-expanded','false'));
 }
 function refreshOpenSystem(){if(UIState.system==='ledger')renderLedger();else if(UIState.system==='invest')renderInvestor();else if(UIState.system==='status')renderStatus()}
-function openSystem(k){if(UIState.system===k){closeDrawer();return}
+function openSystem(k){
+  if(UIState.system===k){dismissDrawer();return}
+  closeDrawer();
   UIState.action = null;
   renderActionPanel();
   UIState.system=k;
+  if (k === 'status') {
+    managementPanel.hidden = false;
+    document.querySelector('[data-system="status"]').setAttribute('aria-expanded','true');
+    renderBoard();
+    renderStatus(true);
+    return;
+  }
   const drawer = document.querySelector('#drawer');
   drawer.dataset.systemPanel = k;
   drawer.setAttribute('aria-label',systems[k]);
@@ -545,7 +730,7 @@ function openSystem(k){if(UIState.system===k){closeDrawer();return}
   document.querySelector('#drawerBackdrop').hidden = !isDocument;
   document.querySelector('#drawer .drawerhead').toggleAttribute('data-document', isDocument);
   document.querySelectorAll('[data-system]').forEach(b=>b.setAttribute('aria-expanded',String(b.dataset.system===k)));
-  if(k==='ledger'){renderLedger()}else if(k==='invest'){renderInvestor()}else if(k==='status'){renderStatus()}else document.querySelector('#drawerBody').innerHTML='<div class="placeholder">부동산 거래 · GP-8: v0.6 구현 예정</div>';
+  if(k==='ledger'){renderLedger()}else if(k==='invest'){renderInvestor()}else document.querySelector('#drawerBody').innerHTML='<div class="placeholder">부동산 거래 · GP-8: v0.6 구현 예정</div>';
   document.querySelector('#systemFoot').textContent=k==='trade'?'연결 구조 · 실제 거래 미구현':'실제 게임 데이터 · 미산정 항목은 공식 산식 미확정';
   document.querySelector('#drawer').scrollTop=0;document.querySelector('#drawer').focus({preventScroll:true})
 }
@@ -586,7 +771,7 @@ systemDrawer.addEventListener('pointerup', e => {
 });
 systemDrawer.addEventListener('pointercancel', () => { swipeStart = null; });
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && UIState.system && !report.open && !dialog.open) dismissDrawer();
+  if (e.key === 'Escape' && UIState.system && UIState.system !== 'status' && !report.open && !dialog.open) dismissDrawer();
 });
 for (const action of ['plan', 'manage']) {
   document.querySelector('#' + action).onclick = () => {
