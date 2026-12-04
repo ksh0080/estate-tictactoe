@@ -1,0 +1,16 @@
+# 변경 이력
+
+## v0.4.1 · DEV-04.1-A
+
+개발 검토 경로, 보존 버전 목록, 디자인 원본 등록 경로, 튜토리얼 예약 경로와 개발 문서를 추가했다. 개발 검토본의 초기 소스는 GitHub의 v0.4다.
+
+## 보존본 출처
+
+각 파일은 GitHub의 해당 커밋에 있는 루트 `index.html`을 바이트 그대로 보존한다. v0.1은 해당 버전의 디자인 및 조작성 개선 커밋이며 v0.2는 첫 검토용 구현본이다.
+
+| 버전 | 출처 커밋 |
+| --- | --- |
+| [v0.4](../versions/v0.4/index.html) | [eda1ba9](https://github.com/ksh0080/estate-tictactoe/blob/eda1ba92b18bc0e1b29a58d24a575f924cf8ffb7/index.html) |
+| [v0.3](../versions/v0.3/index.html) | [4814386](https://github.com/ksh0080/estate-tictactoe/blob/481438636d0580821c72edc7f7fd549c0dd2559b/index.html) |
+| [v0.2](../versions/v0.2/index.html) | [c5af2b8](https://github.com/ksh0080/estate-tictactoe/blob/c5af2b86feaf0a294c914efa522dfcb39fef7fdc/index.html) |
+| [v0.1](../versions/v0.1/index.html) | [8823f49](https://github.com/ksh0080/estate-tictactoe/blob/8823f499e441e918119115a6859a79cd4b72c614/index.html) |
