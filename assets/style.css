@@ -218,3 +218,6 @@
 .start-choices{display:grid;gap:8px;margin-top:18px}
 .start-choices button{margin:0}
 .aux-page{justify-content:flex-start}
+#rivalActivity{text-align:center}
+#rivalActivity:empty{display:none}
+.tile[aria-disabled=true]{cursor:default}
