@@ -46,3 +46,7 @@ v0.4.1 DEV-04.1-D~G는 GP-4, GP-5, MS-4를 통합한다. 각 문서의 스크롤
 ## DEV-04.3 라이벌 AI
 
 공개 게임과 개발본은 공통 `assets/balanced-ai.js`와 `assets/game.js`를 사용한다. 종료를 확정하면 입력이 잠기고 라이벌이 행동한 뒤 플레이어 보고서로 넘어간다. 회귀 시 실제 매입·건설 비용과 장부, 타이머, 입력 차단과 페이지 복귀를 확인한다. [판단 기록 및 검증](DEV-04.3.md)
+
+## v0.6 규칙 및 검증
+
+`assets/economy.js`는 MVP 조정값, `assets/game-rules.js`는 공통 실행과 종료 판정, `assets/balanced-ai.js`는 AI 판단, `assets/game.js`는 게임 UI 및 전환을 담당한다. Node.js에서 `node tests/mvp.cjs`로 규칙 테스트와 결정적 AI 대 AI 시뮬레이션을 실행한다. [검증 범위](DEV-06.md)
