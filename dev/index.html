@@ -85,6 +85,58 @@
 #drawer[data-system-panel="ledger"] .head svg{width:27px;height:29px;flex:none}
 #drawer[data-system-panel="ledger"] .metric small{margin-left:0}
 
+#drawer[data-system-panel="invest"] .line{display:flex;justify-content:space-between;align-items:center;gap:6px}
+#drawer[data-system-panel="invest"] .cover{background:#A3916D;border-radius:7px;padding:8px;position:relative;z-index:4;box-shadow:0 3px 12px #39433b20}
+#drawer[data-system-panel="invest"] .handlearea,#drawer[data-system-panel="invest"] .coverhead{touch-action:none;user-select:none}
+#drawer[data-system-panel="invest"] .handlearea{cursor:grab;padding:3px 0 5px}
+#drawer[data-system-panel="invest"] .handle{width:42px;height:9px;background:#A7AEA0;border:1px solid #727C6F;border-radius:9px;margin:auto}
+#drawer[data-system-panel="invest"] .coverhead{position:relative;text-align:center;color:#F8F7E9;font-size:14px;font-weight:bold;padding:8px 25px 10px}
+#drawer[data-system-panel="invest"] .close{position:absolute;right:0;top:0;background:transparent;border:0;color:#F8F7E9;font-size:24px;width:32px;height:32px;line-height:1}
+#drawer[data-system-panel="invest"] .spread{display:flex;align-items:flex-start;gap:4px}
+#drawer[data-system-panel="invest"] .paper{flex:1;min-width:0;background:#F8F7E9;border:1px solid #727C6F;border-radius:3px;padding:12px}
+#drawer[data-system-panel="invest"] .meta{font-size:11px;color:#657D63;display:flex;justify-content:space-between}
+#drawer[data-system-panel="invest"] .paper h2{font-size:21px;line-height:1.25;margin:10px 0 8px;border-bottom:2px solid #657D63;padding-bottom:9px}
+#drawer[data-system-panel="invest"] .content{height:410px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#A6B99E transparent;font-size:13px;line-height:1.5;padding:2px 1px 5px}
+#drawer[data-system-panel="invest"] .tabs{width:47px;flex-shrink:0;display:flex;flex-direction:column;gap:4px}
+#drawer[data-system-panel="invest"] .tab{height:65px;width:47px;border:1px solid #727C6F;border-radius:3px;background:#A6B99E;color:#344E3D;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:5px;font-size:11px}
+#drawer[data-system-panel="invest"] .tab b{font-size:17px;font-weight:400}
+#drawer[data-system-panel="invest"] .tab.selected{background:#F8F7E9;font-weight:bold}
+#drawer[data-system-panel="invest"] .tab.selected b{font-weight:bold}
+#drawer[data-system-panel="invest"] .footer{font-size:9px;color:#657D63;letter-spacing:.3px;text-align:center;border-top:1px solid #657D63;padding-top:8px;margin-top:8px}
+#drawer[data-system-panel="invest"] .rating{text-align:center}
+#drawer[data-system-panel="invest"] .rating svg{width:132px;display:block;margin:0 auto 6px}
+#drawer[data-system-panel="invest"] .muted{color:#657D63;font-size:11px}
+#drawer[data-system-panel="invest"] .positive{color:#41634D}
+#drawer[data-system-panel="invest"] .negative{color:#AE7355}
+#drawer[data-system-panel="invest"] .major{font-size:32px;font-weight:bold;line-height:1.3}
+#drawer[data-system-panel="invest"] .score{font-size:25px;font-weight:bold}
+#drawer[data-system-panel="invest"] .value{font-size:23px;font-weight:bold;white-space:nowrap}
+#drawer[data-system-panel="invest"] .divider{border-top:1px solid #C5C9B9;margin:12px 0}
+#drawer[data-system-panel="invest"] .note{background:#E9EBDD;border-radius:3px;padding:9px;margin-top:12px;font-size:12px}
+#drawer[data-system-panel="invest"] .note p{margin:5px 0 0}
+#drawer[data-system-panel="invest"] .track{background:#DADDD0;border-radius:3px;overflow:hidden;margin:5px 0 10px}
+#drawer[data-system-panel="invest"] .legend{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+#drawer[data-system-panel="invest"] .split{display:flex;height:34px;border-radius:3px;overflow:hidden;margin:14px 0;color:white;font-weight:bold;font-size:12px}
+#drawer[data-system-panel="invest"] .radar{display:block;width:100%;max-width:260px;margin:auto}
+#drawer[data-system-panel="invest"] .history{margin:8px 0}
+#drawer[data-system-panel="invest"] .history .track{margin-bottom:6px}
+@media(max-width:360px){
+#drawer[data-system-panel="invest"] .paper{padding:9px}
+#drawer[data-system-panel="invest"] .cover{padding:6px}
+#drawer[data-system-panel="invest"] .paper h2{font-size:19px}
+#drawer[data-system-panel="invest"] .content{font-size:12px}
+#drawer[data-system-panel="invest"] .value{font-size:20px}
+#drawer[data-system-panel="invest"] .split{font-size:10px}
+}
+#drawer[data-system-panel="invest"]{font:13px Arial,"Noto Sans KR",sans-serif;color:#344E3D;max-height:100dvh;max-width:430px;background:transparent;border:0;box-shadow:none;overflow:hidden;padding:8px}
+#drawer[data-system-panel="invest"] > .drawerhead,#drawer[data-system-panel="invest"] > #systemFoot{display:none}
+#drawer[data-system-panel="invest"] .content{height:min(330px,calc(100dvh - 155px));overflow-wrap:anywhere}
+#drawer[data-system-panel="invest"] .tabs{padding:0;max-height:calc(100dvh - 55px);overflow:auto}
+#drawer[data-system-panel="invest"] .tab{min-height:0;flex:none;box-shadow:none}
+#drawer[data-system-panel="invest"] .tab b{color:inherit}
+#drawer[data-system-panel="invest"] .close{min-height:0;padding:0;box-shadow:none}
+#drawer[data-system-panel="invest"] .split.track{background:#DADDD0}
+
 </style></head><body><main id="home"><svg id="hero" viewBox="0 0 320 290" role="img" aria-label="목재 테이블 위 부동산 보드와 건물 코인, 증서"></svg><nav aria-label="시작 메뉴"><button class="primary" id="start">시작</button><button data-info="continue">이어하기 <small>미구현</small></button><button data-info="guide">게임 안내 <small>미구현</small></button><button data-info="settings">설정 <small>미구현</small></button></nav><footer>VERSION 0.4.1 · DEV-04.1-C</footer></main><main id="play" hidden><div class="top"><h1>부동산 틱택토</h1><button id="back">메인 메뉴</button></div><div class="dev rival"><header>RIVAL</header><div class="stats" id="rivalStats"></div></div><div class="turn" id="turn"></div><nav class="actions" aria-label="턴 행동">
   <button id="plan" aria-controls="actionPanel" aria-expanded="false">구상</button>
   <button id="manage" aria-controls="actionPanel" aria-expanded="false">관리</button>
@@ -399,16 +451,73 @@ function renderLedger() {
     document.querySelector(`[data-ac="${UIState.ac}"]`).focus({preventScroll:true});
   });
 }
-function investmentContent(i){let g=Game,who=g.actor,e=latestEvaluation(g,who),pending=developer(g,who).pendingInvestment;
-  if(i===0)return rows([['평가 등급','미산정'],['종합 점수','미산정'],['현금',developer(g,who).cash+' G'],['예상 운영수익',income(g,who)+' G'],['다음 턴 예약 투자금',pending+' G (테스트)'],['예상 수익 배분','미산정']])+docNotice(e?'턴 종료 시 평가 데이터가 1회 기록되었습니다. 점수·등급·산식은 미구현입니다.':'아직 완료된 투자 평가가 없습니다. 턴 종료 시 평가 기록이 생성됩니다.');
-  if(i===1)return factorNames.map(([k,label])=>`<div class="record"><span>${label}</span><strong>${e?.factors[k]??'미산정'}</strong></div>`).join('')+docNotice('IE-1~5 평가 항목의 가중치·평가 점수는 미확정입니다. 오각형 차트는 유효한 점수 없이 임의로 표시하지 않습니다.');
-  if(i===2)return rows([['현재 대기 투자금',pending+' G'],['평가 설정',e?.investmentMode==='test-fixed'?'고정 50 G (테스트)':'기본 0 G (산식 없음)'],['다음 턴 예상 지급',e?e.expectedInvestment+' G (테스트)':'미평가'],['이번 턴 실제 지급',(g.currentTurn.report.investment?.delta ?? 0)+' G']])+docNotice('투자금은 턴 시작에 1회 지급됩니다. 평가 시 확정된 테스트 예약액만 사용합니다.');
-  if(i===3)return rows([['예상 배분 대상',e?e.expectedIncome+' G':'미평가'],['개발자 몫','미산정'],['투자자 몫','미산정'],['투자 관련 순유입','미산정']])+docNotice('분배 비율·계약 유형·상환 규칙을 임의로 계산하지 않습니다.');
-  let history=g.evaluations.filter(x=>x.actor===who).slice().reverse();return history.length?history.map(h=>`<div class="record"><span>${h.turn}턴 · 종합 평가</span><strong>등급 미산정 · ${h.expectedInvestment} G (테스트)</strong></div>`).join(''):docNotice('종료된 평가 기록이 없습니다.');
+function investmentContent(index) {
+  const owner = Game.actor;
+  const history = Game.evaluations.filter(entry=>entry.actor === owner);
+  const current = history.at(-1);
+  const previous = history.at(-2);
+  const developerState = developer(Game);
+  const report = Game.currentTurn.report;
+  const amount = entry => entry ? entry.expectedInvestment+' G (테스트)' : '미평가';
+  const line = (label,value,tone='') => `<div class="line"><span>${label}</span><b class="${tone}">${value}</b></div>`;
+  const note = html => `<div class="note">${html}</div>`;
+  const placeholder = '<div class="track" style="height:13px" aria-hidden="true"></div>';
+  if (index === 0) {
+    return `<div class="rating"><svg viewBox="0 0 150 150" role="img" aria-label="평가 등급 미산정">
+      <circle cx="75" cy="75" r="66" fill="#E5E9D9" stroke="#789277" stroke-width="1.5"/>
+      <circle cx="75" cy="75" r="58" fill="none" stroke="#41634D"/>
+      <text x="75" y="52" text-anchor="middle" font-size="10" letter-spacing="2" fill="#41634D">RATING</text>
+      <text x="75" y="95" text-anchor="middle" font-size="24" font-weight="bold" fill="#344E3D">미산정</text>
+      </svg><div class="muted">종합 평가 점수</div><div class="score">${current?.score ?? '미산정'}</div><div class="muted">이전 평가 대비 ${current?.change ?? '미산정'}</div></div>
+      <div class="divider"></div>${line('예상 투자금',amount(current),'positive')}${line('예상 투자자 배분액','미산정')}
+      ${note(`<b class="positive">INVESTOR'S COMMENT</b><p>${current ? '턴 종료 평가 기록 · 평가 산식 미확정' : '아직 완료된 투자 평가 없음'}</p>${line('현재 현금',developerState.cash+' G')}${line('보유 부동산',Game.board.filter(property=>property.owner===owner).length+'개')}`) }`;
+  }
+  if (index === 1) {
+    const axis = factorNames.map((_,i) => (i*72-90)*Math.PI/180);
+    const grid = [80,60,40,20].map((radius,i) => `<polygon points="${axis.map(angle=>`${130+radius*Math.cos(angle)},${108+radius*Math.sin(angle)}`).join(' ')}" fill="${i===0?'#EDF0E2':'none'}" stroke="#B7C0AE"/>`).join('');
+    const positions = [[130,14],[223,72],[194,194],[66,194],[37,72]];
+    return `<svg class="radar" viewBox="0 0 260 224" role="img" aria-label="평가 항목 틀 · 점수 미산정">${grid}${factorNames.map(([,label],i)=>`<text x="${positions[i][0]}" y="${positions[i][1]}" text-anchor="middle" font-size="10" fill="#344E3D">${label}</text>`).join('')}</svg>
+      <div class="divider"></div>${factorNames.map(([key,label],i)=>line(`<small>IE-${i+1}</small>　${label}`,current?.factors[key] ?? '미산정')+'<div class="track" style="height:5px"></div>').join('')}`;
+  }
+  if (index === 2) {
+    const paid = report.investment;
+    const reserved = developerState.pendingEvaluationId !== null;
+    const comparison = current && previous ? fmt(current.expectedInvestment-previous.expectedInvestment) : '비교 자료 없음';
+    return `<div class="muted">다음 턴 예상 투자금</div><div class="major positive">${amount(current)}</div>
+      <div class="positive">이전 평가 대비 ${comparison}</div><div class="divider"></div>
+      ${line('이전 평가',amount(previous),'positive')}${placeholder}${line('현재 평가',amount(current),'positive')}${placeholder}
+      <div class="divider"></div><b>투자금 증가 요인</b><p class="muted">평가 산식 미확정</p>
+      ${note(`<div class="muted">지급 상태</div>${line('다음 자기 턴 예약액',reserved?developerState.pendingInvestment+' G (테스트)':'예약 없음')}
+      ${line('이번 턴 실제 지급',(paid?.delta ?? 0)+' G')}${paid ? line('지급 시점',`제${paid.turn}턴 시작 · 장부 #${paid.id}`) : ''}`) }`;
+  }
+  if (index === 3) {
+    return `<div class="muted">예상 배분 대상 수익</div><div class="major">미산정</div><div class="split track" aria-hidden="true"></div>
+      ${line('<i class="legend" style="background:#789277"></i>개발자 몫','미산정')}
+      ${line('<i class="legend" style="background:#B39C73"></i>투자자 몫','미산정')}
+      <div class="divider"></div><b>투자 관련 현금 흐름</b>${line('예상 투자금',amount(current),'positive')}${line('투자자 배분액','미산정')}
+      <div class="divider"></div>${line('예상 순유입','미산정')}${note('수익 배분 및 상환은 미구현입니다.')}`;
+  }
+  return `<div class="line"><div><div class="muted">최근 평가 등급</div><div class="major">${current?.grade ?? '미산정'}</div></div>
+    <div style="text-align:right"><div class="muted">최근 예상 투자금</div><b class="positive">${amount(current)}</b></div></div>
+    <div class="divider"></div><b>턴별 투자 평가 기록</b>${history.map(entry=>`<div class="history" data-evaluation-id="${entry.id}">${line(`TURN ${String(entry.turn).padStart(2,'0')} · ${entry.grade ?? '미산정'}`,amount(entry),'positive')}<div class="track" style="height:15px"></div></div>`).join('') || note('종료된 평가 기록이 없습니다.')}
+    ${note('<div class="muted">최근 평가 변화</div>등급 변화 미산정')}`;
 }
-function renderInvestor(){let i=UIState.iv;
-  document.querySelector('#drawerBody').innerHTML=`<div class="ledger"><article class="sheet investsheet" role="tabpanel"><span class="invGrip" aria-hidden="true"></span><div class="invtitle">INVESTOR REVIEW · IV-${i} · TURN ${String(Game.turn).padStart(2,'0')}</div><h2>${investmentNames[i]}</h2>${investmentContent(i)}<footer>INVESTMENT RECORD · IV-${i}</footer></article><div class="tabs" role="tablist" aria-label="투자 평가 문서">${investmentTabs.map((n,j)=>`<button role="tab" aria-selected="${i===j}" data-iv="${j}"><b>${j}</b>${n}</button>`).join('')}</div></div>`;
-  document.querySelectorAll('[data-iv]').forEach(b=>b.onclick=()=>{UIState.iv=Number(b.dataset.iv);renderInvestor();document.querySelector('#drawer').scrollTop=0;document.querySelector(`[data-iv="${UIState.iv}"]`).focus({preventScroll:true})})
+function renderInvestor() {
+  const index = UIState.iv;
+  document.querySelector('#drawerBody').innerHTML = `<div class="cover">
+    <div class="handlearea" data-swipe><div class="handle"></div></div>
+    <div class="coverhead" data-swipe><span id="drawerTitle">INVESTOR REVIEW</span><button id="drawerClose" class="close" aria-label="패널 닫기">×</button></div>
+    <div class="spread"><article class="paper">
+      <div class="meta"><span>IV-${index} · ${ACTOR_NAMES[Game.actor]}</span><span>TURN ${String(Game.turn).padStart(2,'0')}</span></div>
+      <h2>${investmentNames[index]}</h2><div class="content" tabindex="0" aria-label="투자 평가서 본문">${investmentContent(index)}</div>
+      <div class="footer">INVESTMENT RECORD</div></article>
+      <nav class="tabs" aria-label="투자 평가 문서">${investmentTabs.map((name,i)=>`<button data-iv="${i}" class="tab ${i === index ? 'selected' : ''}" aria-pressed="${i === index}"><b>0${i}</b><span>${name}</span></button>`).join('')}</nav>
+    </div></div>`;
+  document.querySelectorAll('[data-iv]').forEach(button=>button.onclick=()=>{
+    UIState.iv = Number(button.dataset.iv);
+    renderInvestor();
+    document.querySelector(`[data-iv="${UIState.iv}"]`).focus({preventScroll:true});
+  });
 }
 function renderStatus(){let who=Game.actor,assets=Game.board.map((p,i)=>({...p,index:i})).filter(p=>p.owner===who&&p.type!==undefined),counts=Object.fromEntries(['A','B','C','D'].map(s=>[s,assets.filter(p=>p.status===s).length]));
  document.querySelector('#drawerBody').innerHTML=`<div class="statusList"><h3>관리 현황표 · ${ACTOR_NAMES[who]} · 제${Game.turn}턴</h3><div class="record"><span>보유 건물 MT-1</span><strong>${assets.length}개</strong></div><div class="record"><span>관리 상태 MT-2</span><strong>${Object.entries(counts).map(([s,n])=>`${s} ${n}`).join(' · ')}</strong></div><div class="record"><span>이번 턴 관리 이행 MT-4</span><strong>${assets.filter(p=>p.maintainedThisTurn).length}/${assets.length}</strong></div>${assets.length?assets.map(p=>`<div class="statusItem"><span>${p.index+1}번 · ${names[p.type]}<br><span class="tagNote">관리 상태 ${p.status||'A'} · 이행 ${p.maintainedThisTurn?'완료':'미이행/미구현'}</span></span><strong>비용 미산정</strong></div>`).join(''):'<div class="statusItem">보유 건물 없음</div>'}${docNotice('MS-1 + MS-4 + MM-4 잠정 구조입니다. 유지보수·상태 변화·복수 선택·실행 기능은 v0.5 예정입니다. A~D 상태와 이행 여부는 별도 상태입니다.')}</div>`
