@@ -1,7 +1,7 @@
 
 'use strict';
 document.addEventListener('dragstart',e=>e.preventDefault());
-const Config={version:'0.4.2',size:3,tile:100,coinRatio:.625,coinDepth:.0625,economy:{
+const Config={version:'0.4.3',size:3,tile:100,coinRatio:.625,coinDepth:.0625,economy:{
   // DEV-03 계승 테스트값: 공식 밸런스 및 정식 화폐 단위가 아님
   initialCash:1000,landPrices:[250,200,250,200,300,200,250,200,250],buildCost:300,rent:50,
   // 투자금 미확정: 기본 0, UI 토글은 다음 '평가'부터 50 G 예약하는 개발 전용 장치
@@ -83,6 +83,15 @@ function beginTurn(g) {
 function canAct(g) {
   return g.currentTurn?.status === '자유 행동' && g.currentTurn.actor === g.actor;
 }
+function actionCost(index, action) {
+  return action === 'buy' ? Config.economy.landPrices[index] : Config.economy.buildCost;
+}
+function acknowledgeTurn(g) {
+  if (g.currentTurn.status === '보고서') g.currentTurn.status = '자유 행동';
+}
+function canPlayerAct() {
+  return Game.actor === 1 && canAct(Game) && !UIState.review;
+}
 function check(g,i,action){
   if(!Number.isInteger(i)||!g.board[i])return '잘못된 부동산';
   if(!['buy','build'].includes(action))return '잘못된 행동';
@@ -90,11 +99,11 @@ function check(g,i,action){
   let p=g.board[i];if(action==='buy'&&p.owner!==0)return '이미 소유된 토지입니다';
   if(action==='build'&&(p.owner!==g.actor||p.type!==undefined))return '현재 개발자의 미개발 토지에서만 건설 가능합니다';
   if(g.currentTurn.planUsed)return '이번 턴 구상 행동을 사용했습니다';
-  let cost=action==='buy'?Config.economy.landPrices[i]:Config.economy.buildCost;
+  const cost = actionCost(i,action);
   if(developer(g).cash<cost)return '자금 부족';return ''
 }
 function act(g,i,action){const error=check(g,i,action);if(error)return {ok:false,error};
-  let cost=action==='buy'?Config.economy.landPrices[i]:Config.economy.buildCost;
+  const cost = actionCost(i,action);
   post(g,g.actor,action==='buy'?'land_purchase':'building_construction',-cost,i);
   g.board[i]=action==='buy'?{owner:g.actor,landBasis:cost,maintainedThisTurn:false}:{...g.board[i],owner:g.actor,type:0,status:'A',constructionBasis:cost,maintainedThisTurn:false};
   g.currentTurn.planUsed=true;return {ok:true,cost}
@@ -153,10 +162,12 @@ function renderPlay(){
   document.querySelector('#playerStats').innerHTML=`<div><span>보유 자본</span><strong>${player.cash} G</strong></div><div><span>예상 수익</span>${income(Game,1)} G</div><div><span>건물</span>${count(1)}개</div><div><span>작업 재화</span>${player.work}</div>`;
   document.querySelector('.rival').classList.toggle('active',active===2);document.querySelector('.player').classList.toggle('active',active===1);
   const activeTurn = Game.currentTurn;
-  const allowed = canAct(Game) && !UIState.review;
+  const allowed = canPlayerAct();
   document.querySelector('#turn').innerHTML = `<div>제 ${Game.turn}턴 · ${ACTOR_NAMES[active]} · ${activeTurn.status}</div>
-    <div class="turnHint">${active===2?'라이벌 수동 조작 · ':''}구상 행동 ${activeTurn.planUsed?0:1}/1 · 작업 재화 ${developer(Game).work}/1</div>`;
+    <div class="turnHint">구상 행동 ${activeTurn.planUsed?0:1}/1 · 작업 재화 ${developer(Game).work}/1</div>`;
   document.querySelector('#reopenReport').onclick = openReport;
+  document.querySelector('#reopenReport').disabled = active !== 1;
+  for (const button of document.querySelectorAll('[data-system]')) button.disabled = active !== 1;
   for (const action of ['plan', 'manage', 'endTurn', 'testInvest']) {
     document.querySelector('#' + action).disabled = !allowed;
   }
@@ -168,8 +179,8 @@ function renderBoard(){
  const targets = managementOpen ? managementTargets() : [];
  let out=rect(0,5,320,320,6,'#947959')+rect(0,0,320,320,6,'#CFB48D');Game.board.forEach((p,i)=>{
   let x=6+i%3*104,y=6+Math.floor(i/3)*104;
-  out+=`<g class="tile" role="button" tabindex="0" data-tile="${i}" aria-label="${i+1}번 ${owners[p.owner]} ${names[p.type]||'토지'}" aria-pressed="${UIState.selected===i}" transform="translate(${x} ${y})">${rect(0,0,100,100,4,'#9D805B')}${rect(1,2,98,98,4,'#BFA17A')}`;
-  if(!p.owner&&!check(Game,i,'buy'))out+=`<text x="50" y="58" text-anchor="middle" font-size="26" fill="#594A36">+</text>`;
+  out+=`<g class="tile" role="button" tabindex="${Game.actor === 1 ? 0 : -1}" aria-disabled="${Game.actor !== 1}" data-tile="${i}" aria-label="${i+1}번 ${owners[p.owner]} ${names[p.type]||'토지'}" aria-pressed="${UIState.selected===i}" transform="translate(${x} ${y})">${rect(0,0,100,100,4,'#9D805B')}${rect(1,2,98,98,4,'#BFA17A')}`;
+  if(Game.actor === 1 && !p.owner&&!check(Game,i,'buy'))out+=`<text x="50" y="58" text-anchor="middle" font-size="26" fill="#594A36">+</text>`;
   if(p.owner){let f=p.owner===1?'#B6D0E1':'#E1BDA5',e=p.owner===1?'#658CA7':'#B17D60';
     out+=rect(0,3.5,100,100,4,e)+rect(0,0,100,100,4,f)+rect(6,6,88,88,3,'none',e,.8)+rect(9,9,82,82,2,'none',p.owner===1?'#EDF5F9':'#FAEEE5',.8);
     if(p.type!==undefined){out+=coin(50,50,31.25,p.type,p.level,p.status==='D');if(statusColors[p.status] && (p.status!=='A'||managementOpen&&p.owner===Game.actor))out+=`<g class="management-grade">`+circle(85,15,11,statusColors[p.status],'#727C6F',.7)+`<text x="85" y="19" text-anchor="middle" font-size="12" font-weight="700" fill="#39433B">${p.status}</text></g>`;
@@ -190,7 +201,7 @@ function renderDeed(){let i=UIState.selected,p=Game.board[i],el=document.querySe
 function renderActionPanel() {
   const panel = document.querySelector('#actionPanel');
   const mode = UIState.action;
-  panel.hidden = !mode || !canAct(Game) || Boolean(UIState.review);
+  panel.hidden = !mode || !canPlayerAct();
   for (const id of ['plan', 'manage']) {
     document.querySelector('#' + id).setAttribute('aria-expanded', String(!panel.hidden && mode === id));
   }
@@ -227,7 +238,7 @@ function renderActionPanel() {
   const button = body.querySelector('.propertyAction');
   const turn = Game.currentTurn;
   if (button) button.onclick = () => {
-    if (Game.currentTurn !== turn || UIState.action !== 'plan' || UIState.selected !== index) return;
+    if (!canPlayerAct() || Game.currentTurn !== turn || UIState.action !== 'plan' || UIState.selected !== index) return;
     const result = act(Game,index,action);
     if (!result.ok) {
       showNotice('행동 불가',result.error);
@@ -416,7 +427,7 @@ function managementTargets() {
   return eligible.includes(UIState.selected) ? [UIState.selected] : [];
 }
 function selectProperty(index) {
-  if (!canAct(Game) || UIState.review || ['ledger','invest'].includes(UIState.system)) return;
+  if (!canPlayerAct() || ['ledger','invest'].includes(UIState.system)) return;
   UIState.selected = index;
   UIState.influence = false;
   const management = UIState.management;
@@ -538,7 +549,7 @@ function closeDrawer() {
 }
 function refreshOpenSystem(){if(UIState.system==='ledger')renderLedger();else if(UIState.system==='invest')renderInvestor();else if(UIState.system==='status')renderStatus()}
 function openSystem(k){
-  if (UIState.review) return;
+  if (UIState.review || Game.actor !== 1) return;
   if(UIState.system===k){dismissDrawer();return}
   closeDrawer();
   UIState.action = null;
@@ -585,7 +596,7 @@ const drawerBackdrop = document.querySelector('#drawerBackdrop');
 drawerBackdrop.addEventListener('wheel', event=>event.preventDefault(), {passive:false});
 for (const action of ['plan', 'manage']) {
   document.querySelector('#' + action).onclick = () => {
-    if (!canAct(Game) || UIState.review) return;
+    if (!canPlayerAct()) return;
     closeDrawer();
     UIState.action = UIState.action === action ? null : action;
     renderActionPanel();
@@ -611,7 +622,7 @@ function showReportTab(tab) {
   }
 }
 function openReport() {
-  if (report.open || UIState.review || Game.currentTurn.status === '종료') return;
+  if (Game.actor !== 1 || report.open || UIState.review || Game.currentTurn.status === '종료') return;
   const record = Game.currentTurn.report;
   document.querySelector('#reportSummary').textContent =
     `제 ${record.turn}턴 · ${ACTOR_NAMES[record.actor]} · 지급 후 보유 자본 ${record.cashAfterPayment} G`;
@@ -626,7 +637,7 @@ report.addEventListener('cancel', e => e.preventDefault());
 document.querySelector('#confirmReport').onclick = () => {
   report.close();
   if (Game.currentTurn.status === '보고서') {
-    Game.currentTurn.status = '자유 행동';
+    acknowledgeTurn(Game);
     renderPlay();
     document.querySelector('#plan').focus({preventScroll:true});
   }
@@ -671,7 +682,7 @@ function cancelTurnReview() {
   document.querySelector('#endTurn').focus({preventScroll:true});
 }
 document.querySelector('#endTurn').onclick = () => {
-  if (!canAct(Game) || UIState.review) return;
+  if (!canPlayerAct()) return;
   closeDrawer();
   UIState.review = {turn:Game.currentTurn,evaluation:calculateEvaluation(Game),index:0,sawManagement:false,confirming:false};
   document.querySelector('#endTurn').disabled = true;
@@ -688,7 +699,7 @@ turnReview.addEventListener('cancel',event=>{
 document.querySelector('#cancelEnd').onclick = cancelTurnReview;
 confirmEnd.onclick = () => {
   const review = UIState.review;
-  if (!review || review.confirming || !review.sawManagement || review.turn !== Game.currentTurn || !canAct(Game)) return;
+  if (!review || review.confirming || !review.sawManagement || review.turn !== Game.currentTurn || Game.actor !== 1 || !canAct(Game)) return;
   review.confirming = true;
   confirmEnd.disabled = true;
   finishTurn(Game);
@@ -701,13 +712,91 @@ confirmEnd.onclick = () => {
   UIState.management.targets = [];
   advanceDeveloper(Game);
   renderPlay();
-  openReport();
+  scheduleRivalStep();
 };
 document.querySelector('#testInvest').onclick=()=>{
-  if (!canAct(Game) || UIState.review) return;
+  if (!canPlayerAct()) return;
   Config.economy.investment.mode=Config.economy.investment.mode==='off'?'test-fixed':'off';
   renderPlay();showNotice('테스트 전용 설정',`다음 턴 종료 평가부터 투자금 ${Config.economy.investment.mode==='test-fixed'?'50 G':'0 G'}를 예약합니다. 이미 기록된 평가 및 예약금은 변경되지 않습니다. 정식 산식이 아닙니다.`)
 };
+
+const RIVAL = 2;
+
+function projectGame(game) {
+  return {
+    ...game,
+    board: game.board.map(property => ({...property})),
+    developers: {
+      1: {...game.developers[1]},
+      2: {...game.developers[2]}
+    },
+    currentTurn: {...game.currentTurn, entryIds: []},
+    turnRecords: [], journal: [], evaluations: [], audit: []
+  };
+}
+
+const rivalRules = {
+  economy: Config.economy,
+  check, cost: actionCost, income,
+  investment: (game, actor) => calculateEvaluation({...game, actor}).expectedInvestment,
+  project(game, option) {
+    const projection = projectGame(game);
+    if (option.action !== 'skip') act(projection, option.index, option.action);
+    return projection;
+  },
+  nextTurn(game) {
+    const projection = projectGame(game);
+    finishTurn(projection);
+    advanceDeveloper(projection);
+    acknowledgeTurn(projection);
+    return projection;
+  }
+};
+
+let rivalRun = null;
+let rivalTimer = null;
+const rivalActivity = document.querySelector('#rivalActivity');
+
+function scheduleRivalStep() {
+  if (rivalTimer !== null || Game.actor !== RIVAL) return;
+  if (rivalRun?.game !== Game || rivalRun.turn !== Game.currentTurn) {
+    rivalRun = {game: Game, turn: Game.currentTurn, acted: false};
+    rivalActivity.textContent = '라이벌 턴 시작 · 균형형 AI 판단 중';
+  }
+  const run = rivalRun;
+  const delay = run.acted ? BalancedAI.config.delay.result : BalancedAI.config.delay.thinking;
+  rivalTimer = setTimeout(() => {
+    rivalTimer = null;
+    if (Game !== run.game || Game.currentTurn !== run.turn || Game.actor !== RIVAL) return;
+    if (!run.acted) {
+      acknowledgeTurn(Game);
+      const decision = BalancedAI.decide(Game, rivalRules);
+      const {action, index} = decision.selected;
+      const result = action === 'skip' ? {ok:true,skipped:true} : act(Game,index,action);
+      Game.audit.push({...decision,execution:result});
+      run.acted = true;
+      rivalActivity.textContent = result.ok && !result.skipped
+        ? `라이벌 · ${index+1}번 ${action === 'buy' ? '토지 매입' : '일반 건물 건설'}`
+        : '라이벌 · 구상 행동 생략';
+      renderPlay();
+      scheduleRivalStep();
+      return;
+    }
+    if (!finishTurn(Game) || !advanceDeveloper(Game)) return;
+    rivalRun = null;
+    rivalActivity.textContent += ' · 턴 종료';
+    renderPlay();
+    openReport();
+  }, delay);
+}
+
+window.addEventListener('pagehide', () => {
+  clearTimeout(rivalTimer);
+  rivalTimer = null;
+});
+window.addEventListener('pageshow', event => {
+  if (event.persisted && Game.actor === RIVAL) scheduleRivalStep();
+});
 
 beginTurn(Game);
 renderPlay();
