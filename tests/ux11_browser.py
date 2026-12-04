@@ -27,6 +27,18 @@ with sync_playwright() as p:
         if(action==='purchase') Object.assign(Game.board[0],{owner:2,sale:{price:450}});
         renderPlay();
       }''',action)
+    def assert_purchase_spent():
+      expect(page.locator('#plan')).to_be_disabled()
+      expect(page.locator('#plan')).to_have_attribute('aria-expanded','false')
+      expect(page.locator('#manage')).to_be_enabled()
+      expect(page.locator('#turn')).to_contain_text('구입 행동 0/1')
+      assert page.evaluate('UIState.actionTarget===null && UIState.quickAction===null && proposedAction===null')
+      click('[data-tile="1"]')
+      expect(page.locator('#actionPanel')).to_be_hidden()
+      expect(page.locator('#deed')).to_contain_text('2번')
+      expect(page.locator('[data-quick-action="buy"]')).to_be_disabled()
+      expect(page.locator('#quickActionReason')).to_have_text('이번 턴 구입 완료')
+
     def run(action,menu,route):
       setup(action)
       start=snapshot()
@@ -46,6 +58,7 @@ with sync_playwright() as p:
         expect(page.locator('#quickActions fieldset')).to_contain_text(f'예상 자본 {1300-cost} G')
         assert snapshot()==start
         click('[data-quick-confirm]')
+        if menu=='plan': assert_purchase_spent()
         return None,outcome()
       if route=='target-first': click(f'#actionBody [data-property-action="{action}"]')
       dialog='#managementConfirm' if action=='maintain' else '#propertyConfirm'
@@ -55,6 +68,7 @@ with sync_playwright() as p:
       detail=page.locator(dialog).inner_text()
       click('#executeMaintenance' if action=='maintain' else '#confirmProperty')
       assert snapshot()!=start
+      if menu=='plan': assert_purchase_spent()
       return detail,outcome()
     for action,menu in [('buy','plan'),('build','plan'),('purchase','plan'),('maintain','manage'),('convert','manage'),('remodel','manage')]:
       normal=run(action,menu,'menu')
@@ -66,6 +80,7 @@ with sync_playwright() as p:
     expect(page.locator('#propertyConfirm')).to_be_hidden()
     click('[data-tile="0"]')
     before=snapshot();click('#cancelProperty');assert snapshot()==before
+    expect(page.locator('#plan')).to_be_enabled()
     for mode in ['single','multi','all']:
       setup('maintain')
       page.evaluate('Game.board[1]={...Game.board[0]};renderPlay()')
@@ -86,6 +101,7 @@ with sync_playwright() as p:
     click('[data-quick-action="buy"]')
     expect(page.locator('#quickActions fieldset')).to_contain_text('자본 부족 (250 G)')
     expect(page.locator('[data-quick-confirm]')).to_be_disabled()
+    expect(page.locator('#plan')).to_be_enabled()
     expect(page.locator('#quickActions fieldset')).to_contain_text('비용 250 G')
     setup('buy')
     initial=snapshot()
@@ -109,11 +125,51 @@ with sync_playwright() as p:
     click('[data-quick-confirm]')
     assert snapshot()==initial
     expect(page.locator('#quickActions [role=status]')).to_have_text('자본 부족 (1 G)')
+    expect(page.locator('#plan')).to_be_enabled()
     page.evaluate('developer(Game).cash=250;renderPlay()')
     expect(page.locator('[data-quick-confirm]')).to_be_enabled()
     page.evaluate('''()=>{const button=document.querySelector('[data-quick-confirm]');
       button.click();button.click()}''')
     assert page.evaluate("developer(Game).cash===0 && Game.currentTurn.actions.length===1")
+    click('#endTurn')
+    click('[data-review="status"]')
+    click('#confirmEnd')
+    expect(page.locator('#plan')).to_be_disabled()
+    click('#confirmReport')
+    expect(page.locator('#plan')).to_be_enabled()
+    expect(page.locator('#turn')).to_contain_text('구입 행동 1/1')
+
+    setup('buy')
+    page.evaluate('''()=>{
+      const land={owner:1,landBasis:250};
+      const building={...land,type:0,status:'A',constructionBasis:300};
+      Game.board.splice(1,6,land,building,{...building,type:1},{...building,status:'D'},
+        {...building,owner:2,sale:{price:450}},{...building,owner:2});
+      renderPlay();
+    }''')
+    initial=snapshot()
+    for index, mode, actions in [
+      (0,'plan',['buy']),(1,'plan',['build']),(2,'manage',['maintain','convert','list']),
+      (3,'manage',['maintain','remodel','list']),(4,'manage',['maintain','list']),
+      (5,'plan',['purchase']),(6,None,[])
+    ]:
+      click(f'[data-tile="{index}"]')
+      for button in ['plan','manage']:
+        expect(page.locator('#'+button)).to_have_attribute('aria-expanded',str(button==mode).lower())
+      if mode:
+        expect(page.locator('#actionBody [data-select-action]')).to_have_count(0)
+        assert page.locator('#actionBody [data-property-action]').evaluate_all(
+          'buttons=>buttons.map(button=>button.dataset.propertyAction)')==actions
+      else:
+        expect(page.locator('#actionPanel')).to_be_hidden()
+      assert snapshot()==initial
+    click('[data-tile="1"]')
+    click('#manage')
+    page.evaluate('Game.currentTurn.planUsed=true;renderPlay()')
+    expect(page.locator('#manage')).to_have_attribute('aria-expanded','true')
+    click('#actionBody [data-property-action="sell"]')
+    click('#confirmProperty')
+    assert page.evaluate('Game.board[1].owner===0 && Game.currentTurn.planUsed')
     assert page.evaluate('document.documentElement.scrollWidth===innerWidth')
     assert not errors,errors
     print(width,'six actions, three routes; cancel, blocked targets and three maintenance modes pass',flush=True)
