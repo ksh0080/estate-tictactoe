@@ -2,7 +2,7 @@
 
 // v0.6 MVP tuning. Values are provisional unless stated in the rules.
 const DefaultConfig = {
-  version:'0.6', size:3, tile:100, coinRatio:.625, coinDepth:.0625,
+  version:'0.6.2', size:3, tile:100, coinRatio:.625, coinDepth:.0625,
   economy:{
     initialCash:1000, landPrices:[250,200,250,200,300,200,250,200,250], buildCost:300, rent:50,
     maintenance:{A:10,B:15,C:20,D:30},
