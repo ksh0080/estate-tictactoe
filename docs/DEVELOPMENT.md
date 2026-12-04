@@ -32,3 +32,7 @@ python3 -m http.server 3001 --bind 127.0.0.1 --directory "$pages_root"
 ## GitHub Pages
 
 공개 프로젝트 경로는 `/estate-tictactoe/`다. 배포 전 GitHub의 **Settings → Pages**에서 기존 배포 소스와 대상 경로를 확인한다. 변경은 개발 브랜치에서 검토하고 사용자 승인 후 기존 설정에 따라 반영한다. 배포 후 공개 루트와 하위 경로를 다시 확인한다.
+
+
+## DEV-04.1-B 참조 순서
+최신 사용자 확정/Notion 변경 기록 → [공식 조회 본문](sources/GAME_RULES.md) → 개발용 요약 → 승인 재현 HTML → 기존 구현. [기술 명세](sources/TECHNICAL.md), [턴 변경](sources/TURN_CHANGE.md), [행동 변경](sources/ACTION_CHANGE.md). Codex는 저장소 자료만으로 참조 가능하되 누락·충돌은 질문한다. 예시 경제값을 공식화하지 않는다. B는 docs/design만, C는 턴/초기화, D/E/F는 통합.

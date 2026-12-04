@@ -1,16 +1,7 @@
-# 디자인 명세
-
-공식 디자인 전문과 독립 HTML 원본은 자료 이전 대기 상태입니다.
-
-| 식별 코드 | 버전 | 디자인 | 등록 경로 |
-| --- | --- | --- | --- |
-| GP-4 | v0.2.1 | 회계 장부 | [안내](../design/gp-4/index.html) |
-| GP-5 | v0.2.1 | 투자 평가서 | [안내](../design/gp-5/index.html) |
-| MS-4 | v0.2 | 관리 현황표 | [안내](../design/ms-4/index.html) |
-
-- [통합 디자인 명세서](https://app.notion.com/p/42b677151f908151aeb9efa518351e2a)
-- [세부 디자인 규격](https://app.notion.com/p/42b677151f9081c1b905ee10da9c64a9)
-- [GP-4 회계 장부](https://app.notion.com/p/42c677151f90811695b9f142f4a71850)
-- [GP-5 투자 평가서](https://app.notion.com/p/42c677151f90814d81c8da3acdc3cd61)
-- [MS-4 관리 현황표](https://app.notion.com/p/42c677151f9081eabcb1e7b2c8d30009)
-- [행동 버튼 배치 변경 기록](https://app.notion.com/p/42c677151f9081d3ab08cd9c64f20bc5)
+# 디자인 명세 — 개발 참조
+[통합 디자인 조회 본문](sources/DESIGN_SPEC.md) · [세부 규격](sources/DETAILED_DESIGN.md) · [전체 화면](sources/SCREEN.md) · [행동 버튼 변경](sources/ACTION_CHANGE.md)
+- T-1 목재, T-2 종이 타일, P-2 2.5D, F-2/G-2/O-3/B, MT-2 무광 코인. 빈 슬롯/타일/타일+코인 구분. T=100, 반경4%, 측면3.5%, 간격4%, 여백6%. 세부 SVG와 색상은 상세 원문 참조.
+- V-1/V-1b/DS-1/EX-4/CL-6b/R-4a; 소유권과 건물 유형 분리. S2-1 선택, S3-1 매입, S4-2 매물, S5-1 등급, S6-6 중단, S8-5 영향. 영향 표시 비율은 공식 산식 아님.
+- GT-3+GT-1, BL-8 모바일 우선(잠정), BF-1 고정, LB-2 유지. 최신 구상·관리·종료 버튼은 라이벌 아래/판 위. 구상/GP-7 하단 확장. 다른 UI 임의 변경 금지.
+- [GP-4 v0.2.1](../design/gp-4/SPEC.md), [GP-5 v0.2.1](../design/gp-5/SPEC.md), [MS-4 v0.2](../design/ms-4/SPEC.md): 사용자 승인 재현 HTML 및 명세. 독립 시안과 실제 게임 통합은 별도. 원본 업로드 바이트 동일성 미인증.
+- 확정/잠정/KEEP는 원문 및 최신 변경 기록에 따른다.
