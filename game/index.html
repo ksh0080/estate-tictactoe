@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>부동산 틱택토 · v0.6</title>
+  <title>부동산 틱택토</title>
   <link rel="stylesheet" href="../assets/style.css">
   <script src="../assets/developer-config.js" defer></script>
   <script src="../assets/economy.js" defer></script>
@@ -20,7 +20,7 @@
 </nav><div class="boardwrap"><div id="quickActions" aria-label="부동산 빠른 행동"></div><svg id="board" viewBox="0 0 320 326" role="group" aria-label="3×3 부동산 게임판"></svg></div><div class="player-property"><div class="dev player"><header>PLAYER</header><div class="stats" id="playerStats"></div></div><section class="deed" id="deed" aria-live="polite"></section></div><section id="managementPanel" aria-labelledby="managementTitle" hidden></section><nav class="access" aria-label="시스템 접근"><button data-system="ledger" aria-expanded="false">회계 장부</button><button data-system="invest" aria-expanded="false">투자</button><button data-system="status" aria-expanded="false">현황표</button><button data-system="trade" aria-expanded="false">거래</button></nav><section id="actionPanel" class="panel action-panel" aria-labelledby="actionTitle" hidden>
   <div class="drawerhead"><h2 id="actionTitle"></h2><button id="closeAction">닫기</button></div>
   <div id="actionBody"></div>
-</section><div class="demo">v0.6 · 균형형 AI · MVP 경제 기준</div></main><div id="drawerBackdrop" hidden></div><section class="drawer" id="drawer" hidden tabindex="-1" aria-label="시스템 패널"><div class="drawerhead"><span id="drawerLegacyTitle"></span><button id="drawerLegacyClose" aria-label="패널 닫기">×</button></div><div id="drawerBody"></div><p class="demo" id="systemFoot">현재 게임 데이터 · 미산정 항목은 공식 산식 미확정</p></section><dialog id="managementConfirm" aria-labelledby="confirmationTitle">
+</section><div class="demo" id="gameVersion"></div></main><div id="drawerBackdrop" hidden></div><section class="drawer" id="drawer" hidden tabindex="-1" aria-label="시스템 패널"><div class="drawerhead"><span id="drawerLegacyTitle"></span><button id="drawerLegacyClose" aria-label="패널 닫기">×</button></div><div id="drawerBody"></div><p class="demo" id="systemFoot">현재 게임 데이터 · 미산정 항목은 공식 산식 미확정</p></section><dialog id="managementConfirm" aria-labelledby="confirmationTitle">
   <div class="flex between"><b id="confirmationTitle">GP-7 · 유지보수 확인</b><button data-confirm-close aria-label="확인 닫기">×</button></div>
   <div class="line"></div><div class="confirmation-targets"></div><div class="line"></div>
   <div class="flex between"><span>총 비용</span><b id="maintenanceTotal"></b></div>

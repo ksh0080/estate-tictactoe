@@ -1,16 +1,20 @@
 # 변경 이력
 
-## v0.6 · DM-IMP
+v0.6.0~v0.6.2는 기존 v0.6 구현 이력을 정리한 사후 분류다. 과거 배포에서 사용한 버전 표기는 당시 기록을 따른다.
 
-설정에서 진입하는 개발자 모드, 별도 밸런스 저장, 테스트 실행별 스냅샷 및 JSON 내보내기를 추가했다. [구현 및 검증](DEV-DM-01.md)
+## v0.6.2 · Developer Mode Update
 
-## v0.6 · DEV-06-UI
+DM-IMP에서 설정 진입, 개발자 전용 밸런스 저장, 일반 모드와 설정 분리, 테스트 실행별 스냅샷 및 JSON 내보내기를 구현했다. VER-01에서 현재 표시와 신규 내보내기의 버전을 갱신했다. [DM-IMP 구현 및 검증](DEV-DM-01.md) · [병합 #13](https://github.com/ksh0080/estate-tictactoe/pull/13)
 
-게임판 왼쪽 위 빠른 실행에 인라인 확인을 추가했다. 구입·관리, 턴 진행 및 빠른 실행 버튼의 크기를 조정했다. [화면 측정 및 검증](DEV-06-UI.md)
+## v0.6.1 · Gameplay UI Update
 
-## v0.6 · DEV-05~06
+UX-12~15. 플레이어 아래의 증서 영역을 인라인으로 묶고 행동 불가 사유와 자본 부족액을 표시했다. 구입·관리보다 작은 턴 진행 버튼과, GP-4·GP-5 구성을 활용한 턴 시작 보고서를 적용했다. 지급 내역은 턴 시작 스냅샷에 연결하며 열람 시 경제 상태를 변경하지 않는다.
 
-관리·특수 건물·투자·거래·승패와 균형형 AI를 통합했다. [경제 및 관리](DEV-05.md) · [거래·검증](DEV-06.md)
+DEV-06-UI에서 게임판 왼쪽 위 빠른 실행에 인라인 확인을 추가하고 구입·관리와 턴 진행 버튼 크기를 조정했다. [화면 측정 및 검증](DEV-06-UI.md) · [병합 #11](https://github.com/ksh0080/estate-tictactoe/pull/11) · [병합 #12](https://github.com/ksh0080/estate-tictactoe/pull/12)
+
+## v0.6.0 · MVP
+
+DEV-05~06에서 기본 게임 규칙과 경제, 유지보수, 용도 전환과 리모델링, 특수 건물 영향력, 투자, 부동산 거래, 균형형 AI 및 승패를 통합했다. [경제 및 관리](DEV-05.md) · [거래·검증](DEV-06.md) · [당시 v0.6 공개 커밋](https://github.com/ksh0080/estate-tictactoe/commit/a6886c3625967cb03b225e1d43c71ebe124915d2)
 
 ## v0.4.3 · DEV-04.3
 
@@ -45,7 +49,3 @@ PR #2의 자료 이전은 `be91e84`, PR #3의 자유 행동형 턴은 `4fe2016`�
 | [v0.3](../versions/v0.3/index.html) | [4814386](https://github.com/ksh0080/estate-tictactoe/blob/481438636d0580821c72edc7f7fd549c0dd2559b/index.html) |
 | [v0.2](../versions/v0.2/index.html) | [c5af2b8](https://github.com/ksh0080/estate-tictactoe/blob/c5af2b86feaf0a294c914efa522dfcb39fef7fdc/index.html) |
 | [v0.1](../versions/v0.1/index.html) | [8823f49](https://github.com/ksh0080/estate-tictactoe/blob/8823f499e441e918119115a6859a79cd4b72c614/index.html) |
-
-## v0.6 · UX-12~15
-
-플레이어 아래의 증서 영역을 인라인으로 묶고 행동 불가 사유와 자본 부족액을 표시했다. 구입·관리보다 작은 턴 진행 버튼과, GP-4·GP-5 구성을 활용한 턴 시작 보고서를 적용했다. 지급 내역은 턴 시작 스냅샷에 연결하며 열람 시 경제 상태를 변경하지 않는다.

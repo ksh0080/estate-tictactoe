@@ -92,7 +92,7 @@ with sync_playwright() as playwright:
         expect(page.locator('#balanceMessage')).to_contain_text('저장했습니다')
         click('#balance [data-export]')
         payload = json.loads(page.input_value('#exportText'))
-        assert payload['gameVersion'] == '0.6' and payload['mode'] == 'developer' and payload['schemaVersion'] == 1
+        assert payload['gameVersion'] == '0.6.2' and payload['mode'] == 'developer' and payload['schemaVersion'] == 1
         assert payload['defaults']['trade']['landRefund'] == .7 and payload['current']['trade']['landRefund'] == .625
         assert {entry['path'] for entry in payload['changes']} == {'Config.economy.'+path for path in CHANGES}
         assert 'DMTEST' not in json.dumps(payload)
