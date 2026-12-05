@@ -205,7 +205,7 @@
 #play .top .button{font-size:12px;min-height:36px;padding:8px 10px}
 .document-open .access{position:fixed;bottom:0;left:50%;transform:translateX(-50%);z-index:7;width:min(calc(100% - 28px),412px);padding:5px 0;background:#dfe5d8}
 #drawer[data-system-panel="ledger"],#drawer[data-system-panel="invest"]{bottom:50px;max-height:calc(100dvh - 50px)}
-#drawer [data-swipe]{touch-action:pan-y;cursor:default}
+#drawer [data-swipe]{touch-action:none;cursor:default}
 #report{max-height:calc(100dvh - 20px);overflow:auto}
 #turnReview{width:min(440px,calc(100% - 16px));max-width:440px;max-height:calc(100dvh - 16px);padding:8px;overflow:auto}
 #turnReview > h2{font-size:17px;margin-bottom:7px}
@@ -323,3 +323,17 @@
 .lesson-reveal{animation:lesson-reveal 250ms ease-out}
 @keyframes lesson-reveal{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){.lesson-reveal{animation:none}}
+
+#drawer .track > i{display:block;height:100%;background:#789277}
+#drawer .track > i.negative{background:#ae7355}
+#drawer .noi-plot{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:3px;margin:10px 0;text-align:center;font-size:10px}
+#drawer .noi-axis{height:48px;position:relative;background:linear-gradient(transparent 49%,#b7c0ae 50%,transparent 51%)}
+#drawer .noi-axis i{position:absolute;inset:auto 15% 50%;background:#789277}
+#drawer .noi-axis i.negative{top:50%;bottom:auto;background:#ae7355}
+
+/* Keep financial labels and values readable inside the existing document columns. */
+#drawer:is([data-system-panel="ledger"],[data-system-panel="invest"]) .line > *{min-width:0;overflow-wrap:anywhere}
+#drawer[data-system-panel="ledger"] .line b{white-space:normal;text-align:right}
+#drawer[data-system-panel="invest"] .line b{text-align:right}
+#drawer .noi-plot{grid-auto-columns:minmax(0,1fr)}
+#drawer .noi-plot span{overflow-wrap:anywhere}

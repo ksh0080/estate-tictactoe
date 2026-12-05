@@ -21,7 +21,7 @@ function post(g,who,category,delta,property=null){
   if(!Number.isSafeInteger(delta)||!ENTRY_NAMES[category])throw Error('허용되지 않은 회계 항목');
   let d=developer(g,who);if(delta<0&&d.cash+delta<0)throw Error('자금 부족');
   d.cash+=delta;
-  let entry={id:g.nextEntryId++,actor:who,turn:g.turn,phase:g.currentTurn.status,category,delta,property,balance:d.cash};
+  let entry={id:g.nextEntryId++,actor:who,turn:g.turn,turnActor:g.currentTurn.actor,phase:g.currentTurn.status,category,delta,property,buildingType:g.board[property]?.type,balance:d.cash};
   g.journal.push(entry);
   if(g.currentTurn&&g.currentTurn.actor===who&&g.currentTurn.turn===g.turn)g.currentTurn.entryIds.push(entry.id);
   return entry
@@ -45,8 +45,13 @@ function beginTurn(g) {
 
   const operatingBuildings = operatingEconomy(g.board).flatMap(({raw,amount},index)=>{
     const property=g.board[index];
-    return property.owner===g.actor && property.type!==undefined
-      ? [{index,type:property.type,grade:property.status,raw,amount}] : [];
+    if (property.owner!==g.actor || property.type===undefined) return [];
+    const baseline = property.remodelBaseLevel;
+    const withoutRemodel = Number.isInteger(baseline)
+      ? operatingEconomy(g.board.map((tile,i)=>i===index?{...tile,level:baseline}:tile))[index].amount
+      : null;
+    return [{index,type:property.type,grade:property.status,raw,amount,basis:propertyBasis(property),
+      remodelIncome:withoutRemodel===null ? null : amount-withoutRemodel}];
   });
   const operatingEntries = operatingBuildings.filter(building=>building.amount>0).map(({index,amount})=>
     post(g,g.actor,'operating_income',amount,index));
@@ -170,7 +175,7 @@ function act(g,index,action,type) {
       buyer.counterparty=p.owner; seller.counterparty=owner;
       buyer.transferId=buyer.id; seller.transferId=buyer.id;
       const landBasis=Math.min(p.landBasis,cost);
-      g.board[index]={...p,owner,landBasis,constructionBasis:cost-landBasis,upgradeBasis:0,sale:null,maintainedThisTurn:false};
+      g.board[index]={...p,owner,landBasis,constructionBasis:cost-landBasis,upgradeBasis:0,remodelBaseLevel:undefined,sale:null,maintainedThisTurn:false};
       break;
     }
     case 'sell':
@@ -185,7 +190,10 @@ function act(g,index,action,type) {
         developer(g).work--;
         p.upgradeBasis=(p.upgradeBasis ?? 0)+cost;
         if (action === 'convert') { p.type=type; p.level=0; }
-        else p.level=(p.level ?? 0)+1;
+        else {
+          p.remodelBaseLevel ??= p.level ?? 0;
+          p.level=(p.level ?? 0)+1;
+        }
       }
       p.status='A';
       p.maintainedThisTurn=true;
