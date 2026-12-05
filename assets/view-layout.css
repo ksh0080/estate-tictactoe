@@ -1,7 +1,11 @@
-/* VIEW-07 common portrait layout, also used by the provisional landscape and desktop views. */
-#play[data-view] #deed{min-height:160px}
+/* Common developer modules and the view selector. */
+#play:is([data-view="landscape"],[data-view="desktop"]) #deed{min-height:160px}
 #play[data-view] .boardwrap{max-width:320px}
-#viewLayoutNotice{text-align:center;font-size:11px;color:#596357}
+
+#play[data-view="portrait"] .top{gap:6px}
+#play[data-view="portrait"] .top .developer-badge{order:1;min-width:0;max-width:100px;font-size:9px;line-height:1.3}
+#play[data-view="portrait"] .top :is(h1,#back){white-space:nowrap;flex:none}
+#play[data-view="portrait"] .top #back{order:2}
 
 .view-picker{max-width:660px;justify-content:flex-start;padding-top:24px}
 .view-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
@@ -22,8 +26,7 @@
   background:repeating-linear-gradient(90deg,transparent 0 calc(33.33% - 1px),#f8f5eb calc(33.33% - 1px) 33.33%),
     repeating-linear-gradient(0deg,#bf9a69 0 calc(33.33% - 1px),#f8f5eb calc(33.33% - 1px) 33.33%);
 }
-.view-note{margin:12px 0;font-size:13px}
-.view-controls{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.view-controls{margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
 @media(max-width:460px){
   .view-options{grid-template-columns:1fr}
   .view-card{grid-template-columns:1fr 1fr;align-items:center;padding:8px 12px}
@@ -41,7 +44,7 @@ body:has(#play[data-view="landscape"]){
   --landscape-bottom:max(8px,env(safe-area-inset-bottom));
   overflow-x:clip;
 }
-#play[data-view="landscape"]{
+#play:is([data-view="landscape"],[data-view="desktop"]){
   display:grid;
   grid-template-columns:var(--landscape-left) minmax(0,1fr) var(--landscape-right);
   grid-template-rows:auto minmax(0,1fr) auto;
@@ -52,29 +55,29 @@ body:has(#play[data-view="landscape"]){
   min-height:270px;
   padding:var(--landscape-top) var(--landscape-end) var(--landscape-bottom) var(--landscape-start);
 }
-#play[data-view="landscape"] .top{grid-row:1;grid-column:1/-1}
-#play[data-view="landscape"] .top .developer-badge{order:1}
-#play[data-view="landscape"] .top #back{order:2}
-#play[data-view="landscape"] .landscape-left,
-#play[data-view="landscape"] .landscape-right{display:flex;flex-direction:column;gap:8px;min-width:0;min-height:0;overflow:auto}
-#play[data-view="landscape"] .landscape-left{grid-row:2;grid-column:1}
-#play[data-view="landscape"] .landscape-right{grid-row:2;grid-column:3}
-#play[data-view="landscape"] :is(.landscape-left,.landscape-right)>*{flex:none}
-#play[data-view="landscape"] .access{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:auto}
+#play:is([data-view="landscape"],[data-view="desktop"]) .top{grid-row:1;grid-column:1/-1}
+#play:is([data-view="landscape"],[data-view="desktop"]) .top .developer-badge{order:1}
+#play:is([data-view="landscape"],[data-view="desktop"]) .top #back{order:2}
+#play:is([data-view="landscape"],[data-view="desktop"]) .landscape-left,
+#play:is([data-view="landscape"],[data-view="desktop"]) .landscape-right{display:flex;flex-direction:column;gap:8px;min-width:0;min-height:0;overflow:auto}
+#play:is([data-view="landscape"],[data-view="desktop"]) .landscape-left{grid-row:2;grid-column:1}
+#play:is([data-view="landscape"],[data-view="desktop"]) .landscape-right{grid-row:2;grid-column:3}
+#play:is([data-view="landscape"],[data-view="desktop"]) :is(.landscape-left,.landscape-right)>*{flex:none}
+#play:is([data-view="landscape"],[data-view="desktop"]) .access{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:auto}
 @media(min-width:800px){
-  #play[data-view="landscape"] .access{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #play:is([data-view="landscape"],[data-view="desktop"]) .access{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
-#play[data-view="landscape"].document-open .access,
-#play[data-view="landscape"] #managementPanel:not([hidden]) + .access{
+#play:is([data-view="landscape"],[data-view="desktop"]).document-open .access,
+#play:is([data-view="landscape"],[data-view="desktop"]) #managementPanel:not([hidden]) + .access{
   position:relative;inset:auto;transform:none;width:100%;padding:0
 }
-#play[data-view="landscape"] .boardwrap{
+#play:is([data-view="landscape"],[data-view="desktop"]) .boardwrap{
   grid-row:2;grid-column:2;display:grid;grid-template-rows:auto minmax(100px,1fr);
   width:100%;height:100%;max-width:none;overflow:auto
 }
-#play[data-view="landscape"] .board-stage{display:grid;place-items:start center;container-type:size;min-height:0}
-#play[data-view="landscape"] #board{width:min(100%,320px,calc(100cqh * 320 / 326));height:auto}
-#play[data-view="landscape"] #gameVersion{grid-row:3;grid-column:1/-1}
+#play:is([data-view="landscape"],[data-view="desktop"]) .board-stage{display:grid;place-items:start center;container-type:size;min-height:0}
+#play:is([data-view="landscape"],[data-view="desktop"]) #board{width:min(100%,320px,calc(100cqh * 320 / 326));height:auto}
+#play:is([data-view="landscape"],[data-view="desktop"]) #gameVersion{grid-row:3;grid-column:1/-1}
 
 body:has(#play[data-view="landscape"]) > #drawer,
 #play[data-view="landscape"] #managementPanel{
@@ -109,4 +112,69 @@ body:has(#play[data-view="landscape"]) > #outcome{
 @media(max-width:540px){
   body:has(#play[data-view="landscape"]){--landscape-left:30vw;--landscape-right:34vw}
   #play[data-view="landscape"] .top .developer-badge{font-size:9px}
+}
+
+/* PC-1 reuses the three columns. PS-3a uses the existing right column. */
+body:has(#play[data-view="desktop"]){
+  --landscape-left:clamp(164px,19vw,260px);
+  --landscape-right:clamp(216px,34vw,440px);
+  --landscape-start:max(12px,env(safe-area-inset-left));
+  --landscape-end:max(12px,env(safe-area-inset-right));
+  --landscape-top:max(10px,env(safe-area-inset-top));
+  --landscape-bottom:max(10px,env(safe-area-inset-bottom));
+}
+#play[data-view="desktop"]{
+  max-width:1440px;
+  gap:12px;
+  min-height:340px;
+}
+#play[data-view="desktop"] #board{width:min(100%,640px,calc(100cqh * 320 / 326))}
+#play[data-view="desktop"] .access{position:relative;inset:auto;transform:none;width:100%;padding:0}
+#play[data-view="desktop"] :is(#managementPanel,#drawer) .scroll{max-height:min(420px,55dvh)}
+#play[data-view="desktop"] > #managementPanel,
+#play[data-view="desktop"] > #drawer[data-system-panel="trade"]{
+  grid-row:4;
+  grid-column:1/-1;
+  position:relative;
+  inset:auto;
+  transform:none;
+  justify-self:center;
+  width:min(100%,440px);
+  max-height:65dvh;
+  overflow:auto;
+}
+#play[data-view="desktop"][data-dock="true"] .landscape-right:has(> :is(#drawer,#managementPanel):not([hidden])) > :not(#drawer,#managementPanel){
+  display:none;
+}
+#play[data-view="desktop"] .landscape-right > :is(#drawer,#managementPanel){
+  position:static;
+  transform:none;
+  width:100%;
+  max-width:none;
+  max-height:100%;
+  margin:0;
+  overflow:auto;
+}
+body:has(#play[data-view="desktop"]) > #drawer{
+  position:fixed;
+  top:50%;
+  left:50%;
+  bottom:auto;
+  transform:translate(-50%,-50%);
+  width:min(440px,calc(100% - 24px));
+  max-height:calc(100dvh - 24px);
+  overflow:auto;
+}
+body:has(#play[data-view="desktop"]) > :is(#propertyConfirm,#notice,#outcome){
+  max-height:calc(100dvh - 24px);
+  overflow:auto;
+}
+@media(max-width:720px){
+  body:has(#play[data-view="desktop"]){--landscape-left:28vw;--landscape-right:34vw}
+  #play[data-view="desktop"]{gap:6px}
+  #play[data-view="desktop"] .top .developer-badge{font-size:9px}
+}
+@media(hover:hover) and (pointer:fine){
+  #play[data-view="desktop"] button:not(:disabled):hover{filter:brightness(.94)}
+  #play[data-view="desktop"] .tile:not([aria-disabled="true"]):hover > .hit{fill:#244c8622}
 }

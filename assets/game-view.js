@@ -20,16 +20,48 @@ const GameView = (() => {
 
   const isValid = view => Object.hasOwn(labels, view);
 
+  function placeSystemPanels() {
+    const play = document.querySelector('#play');
+    const management = document.querySelector('#managementPanel');
+    const drawer = document.querySelector('#drawer');
+    const right = play.querySelector('.landscape-right');
+    const access = play.querySelector('.access');
+    const docked = play.dataset.dock === 'true';
+    const desktop = play.dataset.view === 'desktop';
+
+    if (!management.closest('#reviewContent')) {
+      if (docked) {
+        if (management.parentElement!==right) right.append(management);
+      } else {
+        const anchor = play.dataset.view==='landscape' ? play.querySelector('.landscape-left')
+          : desktop ? play.querySelector('#gameVersion') : access;
+        if (management.nextSibling!==anchor) {
+          anchor.before(management);
+          if (desktop && !management.hidden) management.scrollIntoView({block:'nearest'});
+        }
+      }
+    }
+    if (!drawer.closest('#reviewContent')) {
+      if (docked || desktop && drawer.dataset.systemPanel==='trade') {
+        const host = docked ? right : play;
+        if (drawer.parentElement!==host) {
+          host.append(drawer);
+          if (!docked && !drawer.hidden) drawer.scrollIntoView({block:'nearest'});
+        }
+      } else if (drawer.parentElement!==document.body) {
+        document.querySelector('#drawerBackdrop').after(drawer);
+      }
+    }
+  }
+
   function applyDeveloperLayout(onLayoutChange) {
     const play = document.querySelector('#play');
     const board = play.querySelector('.boardwrap');
-    const notice = play.querySelector('#viewLayoutNotice');
-    board.before(play.querySelector('#deed'));
     const requested = new URLSearchParams(location.search).get('view');
-    const top = play.querySelector('.top');
-    const management = play.querySelector('#managementPanel');
+    play.querySelector('.top').append(play.querySelector('#developerGameBadge'));
     const left = document.createElement('div');
     const right = document.createElement('div');
+    const dockSpace = matchMedia('(min-width: 1120px) and (min-height: 560px)');
     left.className = 'landscape-left';
     right.className = 'landscape-right';
 
@@ -41,36 +73,43 @@ const GameView = (() => {
     }
 
     const modules = [
-      place('#developerGameBadge', top),
       ...['.rival','.player-property','#turn','#rivalActivity','.turn-buttons','.access'].map(selector=>place(selector,left)),
       ...['.actions','#deed','#actionPanel'].map(selector=>place(selector,right))
     ];
 
+    function updatePanels() {
+      const focused = document.activeElement;
+      play.dataset.dock = String(play.dataset.view==='desktop' && dockSpace.matches);
+      placeSystemPanels();
+      onLayoutChange();
+      if (focused !== document.activeElement && focused?.isConnected) focused.focus({preventScroll:true});
+    }
+
     function applyView(view) {
-      const landscape = view === 'landscape';
-      const wasLandscape = play.dataset.view === 'landscape';
+      const columns = view !== 'portrait';
+      const hadColumns = Boolean(play.dataset.view && play.dataset.view !== 'portrait');
       const focused = document.activeElement;
       play.dataset.view = view;
-      if (landscape && !wasLandscape) {
+      if (columns && !hadColumns) {
         board.before(left);
         board.after(right);
         for (const {node,column} of modules) column.append(node);
-      } else if (wasLandscape && !landscape) {
+      } else if (hadColumns && !columns) {
         for (const {node,slot} of modules) slot.after(node);
+      }
+
+      // Rehome live panels before detaching a column. Review keeps its borrowed panels.
+      updatePanels();
+      if (!columns) {
         left.remove();
         right.remove();
       }
-
-      notice.hidden = view !== 'desktop';
-      notice.textContent = view === 'desktop' ? labels[view]+' · 공통 임시 레이아웃' : '';
-      if (landscape !== wasLandscape) {
-        // A panel borrowed by turn review stays in the dialog until the review closes.
-        if (management.parentElement===play) (landscape ? left : play.querySelector('.access')).before(management);
-        onLayoutChange();
-        if (focused !== document.activeElement && focused?.isConnected) focused.focus({preventScroll:true});
-      }
+      if (focused !== document.activeElement && focused?.isConnected) focused.focus({preventScroll:true});
     }
 
+    dockSpace.addEventListener('change', () => {
+      if (play.dataset.view==='desktop') updatePanels();
+    });
     applyView(isValid(requested) ? requested : 'portrait');
     if (isMobile()) {
       const orientation = matchMedia('(orientation: portrait)');
@@ -84,5 +123,5 @@ const GameView = (() => {
     }
   }
 
-  return {defaultView, isValid, applyDeveloperLayout};
+  return {defaultView, isValid, applyDeveloperLayout, placeSystemPanels};
 })();

@@ -80,3 +80,11 @@ ESTATE_BASE_URL=http://127.0.0.1:3001/estate-tictactoe/ python tests/view07_brow
 ```sh
 ESTATE_BASE_URL=http://127.0.0.1:3001/estate-tictactoe/ python tests/view08_browser.py
 ```
+
+### VIEW-09 PC형 검증
+
+[PC형 및 시스템 도킹 규격](VIEW-09.md)
+
+```sh
+ESTATE_BASE_URL=http://127.0.0.1:3001/estate-tictactoe/ python tests/view09_browser.py
+```

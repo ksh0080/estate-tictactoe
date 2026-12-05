@@ -172,7 +172,7 @@ with sync_playwright() as playwright:
         expect(page.locator('#quickActionReason')).to_have_text('이번 턴 구입 완료')
         assert page.evaluate('Game.journal.at(-1).delta===-333 && Game.board[0].landBasis===333')
         fit()
-        assert page.evaluate('document.querySelector("#board").getBoundingClientRect().width<=320')
+        assert page.evaluate('document.querySelector("#board").getBoundingClientRect().width<=(document.querySelector("#play").dataset.view==="desktop"?640:320)')
         # Put both developers into the same cost comparison without waiting for multiple setup rounds.
         page.evaluate('''()=>{
           const enemy={owner:2,landBasis:333};

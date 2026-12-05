@@ -34,7 +34,8 @@ with sync_playwright() as playwright:
         expect(page.locator('#reportBody')).to_contain_text('300 G')
         click('#confirmReport')
         assert page.evaluate('Game.journal.length===1 && developer(Game).cash===1300')
-        assert page.locator('.player + #deed').count() == 1
+        assert page.locator('.boardwrap + #deed').count() == 1
+        expect(page.locator('#deed')).to_be_hidden()
         assert page.locator('#deed').count() == 1
         main = page.locator('#plan').bounding_box()
         report = page.locator('#reopenReport').bounding_box()

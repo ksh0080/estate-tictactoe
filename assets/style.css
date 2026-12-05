@@ -277,3 +277,7 @@
 
 .developer-home-menu{grid-template-columns:repeat(2,minmax(0,1fr))}
 .developer-home-menu #startTest,.developer-home-menu #exitDeveloper{grid-column:1/-1}
+
+/* VIEW-04-R1 is shared by the regular game and developer portrait. */
+#play:not([data-view="landscape"],[data-view="desktop"]){overflow-anchor:none}
+#play:not([data-view="landscape"],[data-view="desktop"]) #deed.is-unselected{display:none}
