@@ -65,7 +65,6 @@ body:has(#play[data-view="landscape"]){
 #play:is([data-view="landscape"],[data-view="desktop"]) :is(.landscape-left,.landscape-right)>*{flex:none}
 #play:is([data-view="landscape"],[data-view="desktop"]) .access{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:auto}
 @media(min-width:800px){
-  #play:is([data-view="landscape"],[data-view="desktop"]) .access{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 #play:is([data-view="landscape"],[data-view="desktop"]).document-open .access,
 #play:is([data-view="landscape"],[data-view="desktop"]) #managementPanel:not([hidden]) + .access{
