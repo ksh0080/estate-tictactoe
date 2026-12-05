@@ -1,5 +1,8 @@
 'use strict';
 
+const tutorialIntent = new URLSearchParams(location.search).get('tutorial');
+if (tutorialIntent) document.querySelector('#cancelView').href='../tutorial/basic/';
+
 const viewForm = document.querySelector('#viewForm');
 viewForm.elements.view.value = GameView.defaultView();
 viewForm.addEventListener('submit', event => {
@@ -11,6 +14,13 @@ viewForm.addEventListener('submit', event => {
     return;
   }
   try {
+    if (tutorialIntent) {
+      const url=new URL('../../game/',location.href);
+      url.searchParams.set('tutorial',Tutorial.prepare(tutorialIntent));
+      url.searchParams.set('view',view);
+      location.assign(url);
+      return;
+    }
     const defaults = DefaultConfig.economy;
     const {economy, warning} = DeveloperMode.load(defaults);
     if (warning) throw new Error(warning);

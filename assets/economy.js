@@ -31,7 +31,8 @@ function freezeConfig(value) {
 }
 freezeConfig(DefaultConfig);
 // Only the public game entry loads the developer snapshot loader before the engine.
-const TestEconomy = typeof DeveloperMode !== 'undefined' && document.body.hasAttribute('data-developer-game')
+const TestEconomy = typeof DeveloperMode !== 'undefined' && document.body.hasAttribute('data-developer-game') &&
+  !new URLSearchParams(location.search).has('tutorial')
   ? DeveloperMode.snapshot(DefaultConfig.economy) : null;
 const Config = TestEconomy ? freezeConfig({...DefaultConfig,economy:TestEconomy}) : DefaultConfig;
 const WIN_LINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];

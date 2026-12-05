@@ -74,7 +74,7 @@ const GameView = (() => {
 
     const modules = [
       ...['.rival','.player-property','#turn','#rivalActivity','.turn-buttons','.access'].map(selector=>place(selector,left)),
-      ...['.actions','#deed','#actionPanel'].map(selector=>place(selector,right))
+      ...['.actions','#deed','#actionPanel','#tutorialPanel'].filter(selector=>play.querySelector(selector)).map(selector=>place(selector,right))
     ];
 
     function updatePanels() {
