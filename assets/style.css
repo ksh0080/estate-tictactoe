@@ -302,6 +302,7 @@
   content:"";position:absolute;inset:2px;border:2px dashed #41634d;
   border-radius:4px;pointer-events:none
 }
+#play #showInfluence[data-lesson-target]{outline:2px dashed #41634d;outline-offset:2px}
 #play #endTurn[data-lesson-target]::after{inset:4px 2px}
 .lesson-tile-marker{visibility:hidden;pointer-events:none}
 .tile[data-lesson-target] .lesson-tile-marker{visibility:visible}
