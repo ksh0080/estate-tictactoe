@@ -8,7 +8,12 @@ BASE = os.environ.get('ESTATE_BASE_URL', 'http://127.0.0.1:3042/estate-tictactoe
 
 with sync_playwright() as playwright:
     browser = playwright.chromium.launch(executable_path=os.environ.get('ESTATE_CHROMIUM','/usr/bin/chromium'))
-    for view,width,height in [('normal',320,844),('landscape',844,390),('desktop',1366,768)]:
+    for view,width,height in (
+        [('normal',width,844) for width in (320,360,390,430)] +
+        [('portrait',width,844) for width in (320,390,430)] +
+        [('landscape',width,height) for width,height in ((667,375),(844,390),(932,430))] +
+        [('desktop',width,height) for width,height in ((1024,768),(1366,768),(1920,1080))]
+    ):
         touch = view!='desktop'
         page = browser.new_page(viewport={'width':width,'height':height},is_mobile=touch,has_touch=touch,reduced_motion='reduce')
         errors = []
@@ -115,6 +120,9 @@ with sync_playwright() as playwright:
         field('.line','기말/현재 현금',f'{values["cash"]} G')
         tab('[data-ac="3"]','자산 구성')
         assert page.locator('#drawer .assetbar span').count()==3
+        assert abs(page.locator('#drawer .assetbar span').evaluate_all(
+            'items=>items.reduce((sum, item)=>sum+parseFloat(item.style.width),0)')-100)<0.001
+        expect(page.locator('#drawerBody')).to_contain_text('용도 전환·리모델링 누적 원가')
         tab('[data-ac="4"]','리모델링 효과')
         field('.line','이번 턴 모델상 추가 수익',f'{values["payout"]} G')
         field('.line','투입 비용','110 G')
@@ -128,9 +136,14 @@ with sync_playwright() as playwright:
         assert page.locator('#drawer .track i').count()==6
         tab('[data-iv="2"]','이번 턴 실제 지급')
         tab('[data-iv="3"]','공식 산식이 미확정')
+        expect(page.locator('#drawerBody')).to_contain_text('수익 배분과 투자금 상환은 미도입')
         assert page.locator('#drawer .track i').count()==0
         tab('[data-iv="4"]','턴별 확정 투자 평가 기록')
         assert page.locator('[data-evaluation-id]').count()==1
+        payment=page.evaluate('Game.currentTurn.report.investment')
+        if payment:
+            field('.line','실제 지급',f'제{payment["turn"]}턴 · {payment["delta"]} G')
+            field('.line','장부 기록',f'#{payment["id"]}')
         swipe()
         expect(page.locator('#drawer')).to_be_hidden()
 
@@ -165,5 +178,5 @@ with sync_playwright() as playwright:
         click('#cancelEnd')
         assert not errors,errors
         assert page.evaluate('document.documentElement.scrollWidth===innerWidth')
-        print(f'{view}: financial data, graphs, gestures and maintenance passed',flush=True)
+        print(f'{view} {width}×{height}: financial data, graphs, gestures and maintenance passed',flush=True)
         page.close()

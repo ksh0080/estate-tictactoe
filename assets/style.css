@@ -330,3 +330,10 @@
 #drawer .noi-axis{height:48px;position:relative;background:linear-gradient(transparent 49%,#b7c0ae 50%,transparent 51%)}
 #drawer .noi-axis i{position:absolute;inset:auto 15% 50%;background:#789277}
 #drawer .noi-axis i.negative{top:50%;bottom:auto;background:#ae7355}
+
+/* Keep financial labels and values readable inside the existing document columns. */
+#drawer:is([data-system-panel="ledger"],[data-system-panel="invest"]) .line > *{min-width:0;overflow-wrap:anywhere}
+#drawer[data-system-panel="ledger"] .line b{white-space:normal;text-align:right}
+#drawer[data-system-panel="invest"] .line b{text-align:right}
+#drawer .noi-plot{grid-auto-columns:minmax(0,1fr)}
+#drawer .noi-plot span{overflow-wrap:anywhere}
