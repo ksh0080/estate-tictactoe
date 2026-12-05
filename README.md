@@ -1,7 +1,7 @@
 # estate-tictactoe
 부동산 경영 기반 턴제 틱택토 게임
 
-현재 버전은 **v0.6.2 · Developer Mode Update**다. [변경 이력](docs/CHANGELOG.md)
+현재 버전은 **v0.6.2**다. [변경 이력](docs/CHANGELOG.md)
 
 ## 실행 경로
 
