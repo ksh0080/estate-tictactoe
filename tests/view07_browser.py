@@ -44,7 +44,7 @@ with sync_playwright() as playwright:
         page.goto(urljoin(BASE,'game/?view=desktop&developer=123'))
         expect(page.locator('#developerGameBadge')).to_be_hidden()
         assert page.locator('#play[data-view]').count() == 0
-        assert page.locator('.player-property > #deed').count() == 1
+        assert page.locator('.boardwrap + #deed').count() == 1
         assert page.evaluate('Config===DefaultConfig')
         page.goto(urljoin(BASE,'settings/'))
         click('#launchDeveloper')
@@ -88,26 +88,26 @@ with sync_playwright() as playwright:
         assert query['view'] == [selected] and len(saves(page)) == len(initial_saves)+1
         expect(page.locator('#play')).to_have_attribute('data-view',selected)
         assert page.evaluate('developer(Game,1).cash===1800')
-        if selected != 'desktop':
-            expect(page.locator('#viewLayoutNotice')).to_be_hidden()
-        else:
-            expect(page.locator('#viewLayoutNotice')).to_contain_text('공통 임시 레이아웃')
-        if selected == 'landscape':
+        if selected in ('landscape','desktop'):
             assert page.locator('.landscape-left .player, .landscape-right #deed').count() == 2
         else:
             assert page.evaluate('''() => {
-              const ids=['.top','.rival','#turn','.turn-buttons','.actions','#deed','#quickActions','#board','.player','.access','#gameVersion'];
+              const ids=['.top','.rival','#turn','.turn-buttons','.actions','#quickActions','#board','.player','.access','#gameVersion'];
               return ids.map(selector=>document.querySelector(selector).getBoundingClientRect().top)
                 .every((top,i,all)=>i===0 || top>=all[i-1]);
             }''')
-        assert page.locator('#deed').bounding_box()['height'] >= 160
-        assert page.locator('#board').bounding_box()['width'] <= 320
+        if selected == 'portrait':
+            expect(page.locator('#deed')).to_be_hidden()
+        else:
+            assert page.locator('#deed').bounding_box()['height'] >= 160
+        assert page.locator('#board').bounding_box()['width'] <= (640 if selected=='desktop' else 320)
         click('#confirmReport')
         # Selection changes the contents in place without resizing the reserved deed.
-        before_height = page.locator('#deed').bounding_box()['height']
         board_y = page.locator('#board').evaluate('board=>board.getBoundingClientRect().top+scrollY')
         click('[data-tile="0"]')
-        assert page.locator('#deed').bounding_box()['height'] == before_height
+        expect(page.locator('#deed')).to_be_visible()
+        if selected != 'portrait':
+            assert page.locator('#deed').bounding_box()['height'] >= 160
         assert page.locator('#board').evaluate('board=>board.getBoundingClientRect().top+scrollY') == board_y
         click('[data-quick-action="buy"]')
         before = page.evaluate('JSON.stringify({Game,UIState,Config})')

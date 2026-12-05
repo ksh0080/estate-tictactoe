@@ -111,6 +111,7 @@ function renderBoard(){
  });
 }
 function renderDeed(){let i=UIState.selected,p=Game.board[i],el=document.querySelector('#deed');
+  el.classList.toggle('is-unselected',!p);
   if(!p){el.innerHTML='<h2>부동산 정보</h2><p>게임판에서 부동산을 선택하세요. · 관리·평가는 후속 기능이 포함됩니다.</p>';return}
   const {amount:currentRent,residents,demand}=operatingEconomy(Game.board)[i];
   el.innerHTML=`<h2>부동산 증서 · ${i+1}번</h2><div class="line"><span>${owners[p.owner]} · ${names[p.type]||'미개발 토지'}</span><span>${p.status?'관리 '+p.status:'—'}</span></div><div class="line"><span>임대수익 ${currentRent} G/턴</span><span>토지 가격 ${Config.economy.landPrices[i]} G (임시)</span></div>`;
@@ -209,6 +210,8 @@ function quickActionOptions() {
 
 function renderQuickActions() {
   const quick=document.querySelector('#quickActions');
+  quick.inert=Boolean(UIState.system && (isDesktopView() || UIState.quickAction));
+  if (UIState.system && UIState.quickAction) return;
   const pending=currentQuickAction();
   if (!pending) {
     UIState.quickAction=null;
@@ -351,7 +354,7 @@ document.querySelector('#actionBody').addEventListener('click',event=>{
 });
 document.querySelector('#play').addEventListener('click',event=>{
   const button=event.target.closest('[data-property-action]');
-  if (button && !button.disabled) openPropertyAction(Number(button.dataset.propertyIndex),button.dataset.propertyAction);
+  if (button && !button.disabled && !button.closest('#drawer')) openPropertyAction(Number(button.dataset.propertyIndex),button.dataset.propertyAction);
 });
 function renderTrade() {
   const listings=Game.board.flatMap((property,index)=>property.sale?
@@ -696,16 +699,22 @@ managementConfirm.addEventListener('close',()=>{pendingMaintenance=null;});
 managementConfirm.addEventListener('cancel', event=>event.preventDefault());
 managementConfirm.querySelectorAll('[data-confirm-close]').forEach(button=>button.onclick=()=>managementConfirm.close());
 const systems={ledger:'DEVELOPMENT LEDGER',invest:'INVESTOR REVIEW',status:'현황표 · MS-4',trade:'거래 · GP-8'};
+function isDesktopView() {
+  return document.querySelector('#play').dataset.view==='desktop';
+}
 function syncDocumentInteraction() {
   const play=document.querySelector('#play');
   const isDocument=play.classList.contains('document-open');
   for (const element of play.children) {
-    if (element.classList.contains('landscape-left')) {
-      for (const module of element.children) module.inert=isDocument && !module.classList.contains('access');
+    if (element.matches('.landscape-left,.landscape-right')) {
+      for (const module of element.children) {
+        module.inert=isDocument && !module.matches('.access,#drawer,#managementPanel');
+      }
     } else {
-      element.inert=isDocument && !element.classList.contains('access');
+      element.inert=isDocument && !element.matches('.access,#drawer,#managementPanel');
     }
   }
+  document.querySelector('#drawerBackdrop').hidden=!isDocument || play.dataset.dock==='true';
 }
 function closeDrawer() {
   const wasManagement = UIState.system === 'status';
@@ -723,9 +732,12 @@ function openSystem(k,event){
   if (UIState.review || Game.actor !== 1 || Game.result) return;
   if(UIState.system===k){dismissDrawer(event);return}
   closeDrawer();
-  UIState.action = null;
-  UIState.actionTarget = null;
-  renderActionPanel();
+  if (!isDesktopView()) {
+    UIState.action = null;
+    UIState.actionTarget = null;
+    UIState.quickAction = null;
+    renderActionPanel();
+  }
   UIState.system=k;
   renderQuickActions();
   if (k === 'status') {
@@ -733,6 +745,7 @@ function openSystem(k,event){
     document.querySelector('[data-system="status"]').setAttribute('aria-expanded','true');
     renderBoard();
     renderStatus(true);
+    if (isDesktopView() && managementPanel.parentElement.id==='play') managementPanel.scrollIntoView({block:'nearest'});
     focusAfterKeyboard(event,managementPanel.querySelector('#managementTitle'));
     return;
   }
@@ -744,8 +757,8 @@ function openSystem(k,event){
   const isDocument = k === 'ledger' || k === 'invest';
   drawer.setAttribute('role','region');
   document.querySelector('#play').classList.toggle('document-open',isDocument);
+  if (isDesktopView()) GameView.placeSystemPanels();
   syncDocumentInteraction();
-  drawerBackdrop.hidden = !isDocument;
   document.querySelectorAll('[data-system]').forEach(b=>b.setAttribute('aria-expanded',String(b.dataset.system===k)));
   if(k==='ledger'){renderLedger()}else if(k==='invest'){renderInvestor()}else renderTrade();
   document.querySelector('#systemFoot').textContent=k==='trade'?'거래 가격은 MVP 잠정 기준입니다.':'실제 게임 데이터 · 미산정 항목은 공식 산식 미확정';
@@ -853,8 +866,13 @@ function restoreReviewPanels() {
   document.querySelector('#drawerBackdrop').after(systemDrawer);
   managementPanel.hidden = true;
   const play=document.querySelector('#play');
-  const access=play.querySelector('.access');
-  (play.dataset.view==='landscape' ? play.querySelector('.landscape-left') : access).before(managementPanel);
+  if (play.dataset.view) {
+    // Both borrowed panels have just been released by the review.
+    play.append(managementPanel);
+    GameView.placeSystemPanels();
+  } else {
+    play.querySelector('.access').before(managementPanel);
+  }
 }
 function showReview(section) {
   const review = UIState.review;

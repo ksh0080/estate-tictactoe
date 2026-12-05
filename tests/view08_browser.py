@@ -50,7 +50,6 @@ with sync_playwright() as playwright:
         click('label:has(input[value="landscape"])')
         click('#viewForm button[type=submit]')
         expect(page.locator('#play')).to_have_attribute('data-view','landscape')
-        expect(page.locator('#viewLayoutNotice')).to_be_hidden()
         expect(page.locator('.top #developerGameBadge')).to_be_visible()
         click('#confirmReport')
         check_board()
