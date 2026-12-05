@@ -281,3 +281,15 @@
 /* VIEW-04-R1 is shared by the regular game and developer portrait. */
 #play:not([data-view="landscape"],[data-view="desktop"]){overflow-anchor:none}
 #play:not([data-view="landscape"],[data-view="desktop"]) #deed.is-unselected{display:none}
+
+.tutorial-panel{background:#fbf7e8;color:#304e3c;border-color:#a79f83;padding:12px;gap:7px;font-size:13px}
+.tutorial-panel h2{font-size:16px}
+.tutorial-panel summary{cursor:pointer}
+#tutorialProgress{font-size:11px;font-weight:750;color:#445b46}
+.tutorial-controls{display:flex;flex-wrap:wrap;gap:6px}
+.tutorial-controls :is(button,.button){min-height:36px;padding:6px;font-size:12px}
+#tutorialSaveStatus:empty{display:none}
+#play [data-lesson-target]:not(.tile){outline:2px dashed #41634d;outline-offset:2px}
+#play .tile[data-lesson-target] .tile-focus{stroke:#41634d;stroke-width:3;stroke-dasharray:6 3}
+#play .tile[data-lesson-target]:focus-visible .tile-focus{stroke:#244c86}
+#tutorialConceptDialog{max-height:calc(100dvh - 24px);overflow:auto}
