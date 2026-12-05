@@ -151,6 +151,8 @@ with sync_playwright() as playwright:
         expect(page.locator('#play')).to_have_attribute('data-view','portrait')
         page.goto(launched.replace('&view='+selected,''))
         expect(page.locator('#play')).to_have_attribute('data-view','portrait')
+        expect(page.locator('#report')).to_be_hidden()
+        click('#reopenReport')
         click('#confirmReport')
         page.evaluate('Game.result={winner:1,reason:"테스트 판 종료"};renderPlay()')
         count = len(saves(page))

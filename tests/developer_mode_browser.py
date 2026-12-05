@@ -228,6 +228,8 @@ with sync_playwright() as playwright:
         page.reload()
         expect(page.locator('#developerGameBadge')).to_be_visible()
         assert page.evaluate('Config.economy.buildCost') == 350
+        expect(page.locator('#report')).to_be_hidden()
+        click('#reopenReport')
         click('#confirmReport')
         page.evaluate('Game.result={winner:1,reason:"테스트 판 종료"};renderPlay()')
         click('#outcome a.primary')

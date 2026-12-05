@@ -113,47 +113,58 @@ function listingPrice(property) {
 function capitalShortfall(cost,cash) {
   return cost>cash ? `자본 부족 (${cost-cash} G)` : '';
 }
-function check(g,index,action,type,actingDeveloper=g.actor) {
+function actionRestrictions(g,index,action,type,actingDeveloper=g.actor) {
   const property = g.board[index];
-  if (!Number.isInteger(index) || !property || !Object.hasOwn(ACTION_NAMES,action)) return '잘못된 행동';
-  if (g.result) return '게임 종료';
-  if (g.actor!==actingDeveloper) return '라이벌 턴';
-  if (!canAct(g)) return '턴 시작 보고서 확인 필요';
+  if (!Number.isInteger(index) || !property || !Object.hasOwn(ACTION_NAMES,action)) return [{code:'RE-11',message:'행동 대상을 선택하세요.',priority:2,engine:'잘못된 행동'}];
+  if (g.result) return [{code:'RE-09',message:'게임 종료',priority:0}];
+  if (g.actor!==actingDeveloper) return [{code:'RE-08',message:'라이벌 턴',priority:0}];
+  if (!canAct(g)) return [{code:'RE-08',message:'턴 시작 보고서 확인 필요',priority:0}];
+  const restrictions=[];
+  const add=(code,priority,message)=>restrictions.push({code,priority,message});
   const own = property.owner === g.actor;
   const building = property.type !== undefined;
-  if (PURCHASE_ACTIONS.includes(action) && g.currentTurn.planUsed) return '이번 턴 구입 완료';
+  if (PURCHASE_ACTIONS.includes(action) && g.currentTurn.planUsed) add('RE-02',4,'이번 턴 구입 완료');
   switch(action) {
-    case 'buy': if (property.owner) return '미소유 토지만 매입할 수 있습니다'; break;
+    case 'buy': if (property.owner) add('RE-03',2,'미소유 토지만 매입할 수 있습니다'); break;
     case 'build':
-      if (property.owner && !own) return '소유 부동산 아님';
-      if (!own || building) return '자기 미개발 토지 필요';
+      if (property.owner && !own) add('RE-03',2,'소유 부동산 아님');
+      if (!own || building) add('RE-04',3,'자기 미개발 토지 필요');
       break;
-    case 'purchase': if (!property.owner || own || !building || !property.sale) return '등록 매물만 매입 가능'; break;
-    case 'sell': if (!own || building) return '자기 미개발 토지만 시스템에 매각할 수 있습니다'; break;
+    case 'purchase': if (!property.owner || own || !building || !property.sale) add('RE-07',3,'등록 매물만 매입 가능'); break;
+    case 'sell': if (!own || building) add('RE-04',3,'자기 미개발 토지만 시스템에 매각할 수 있습니다'); break;
     case 'list':
-      if (!own || !building || property.sale) return '등록되지 않은 자기 건물만 등록할 수 있습니다';
+      if (!own || !building || property.sale) add('RE-07',3,'등록되지 않은 자기 건물만 등록할 수 있습니다');
       break;
-    case 'unlist': if (!own || !building || !property.sale) return '등록된 자기 건물만 취소할 수 있습니다'; break;
+    case 'unlist': if (!own || !building || !property.sale) add('RE-07',3,'등록된 자기 건물만 취소할 수 있습니다'); break;
     case 'maintain':
     case 'convert':
     case 'remodel':
-      if (!own) return '소유 부동산 아님';
-      if (!building) return '자기 건물만 관리 가능';
-      if (action === 'maintain' && property.maintainedThisTurn) return '이번 턴 관리 완료';
+      if (!own) add('RE-03',2,'소유 부동산 아님');
+      if (!building) add('RE-04',3,'자기 건물만 관리 가능');
+      if (action === 'maintain' && property.maintainedThisTurn) add('RE-05',4,'이번 턴 관리 완료');
       if (action !== 'maintain') {
-        if (!developer(g).work) return '작업 재화 부족';
-        if (property.status === 'D') return '운영 중단 건물은 먼저 유지보수하세요';
-        if (action === 'convert' && (property.type !== 0 || !Object.hasOwn(Config.economy.conversion,type))) return '일반 건물을 특수 건물로 전환할 수 있습니다';
-        if (action === 'remodel' && property.type === 0) return '특수 건물 필요';
-        if (action === 'remodel' && (property.level ?? 0)>=Config.economy.remodeling.length) return '최대 단계 도달';
+        if (!developer(g).work) add('RE-02',4,'작업 재화 부족');
+        if (property.status === 'D') add('RE-04',3,'운영 중단 건물은 먼저 유지보수하세요');
+        if (action === 'convert' && (property.type !== 0 || !Object.hasOwn(Config.economy.conversion,type))) add('RE-04',3,'일반 건물을 특수 건물로 전환할 수 있습니다');
+        if (action === 'remodel' && property.type === 0) add('RE-04',3,'특수 건물 필요');
+        if (action === 'remodel' && (property.level ?? 0)>=Config.economy.remodeling.length) add('RE-06',3,'최대 단계 도달');
       }
       break;
   }
   if (['sell','buy','list','unlist'].includes(action) &&
       g.currentTurn.actions.some(move=>move.index===index && move.action===({sell:'buy',buy:'sell',list:'unlist',unlist:'list'})[action])) {
-    return '같은 턴에는 이 행동을 되돌릴 수 없습니다';
+    add('RE-07',3,'같은 턴에는 이 행동을 되돌릴 수 없습니다');
   }
-  return capitalShortfall(actionCost(index,action,g,type),developer(g).cash);
+  if (action!=='purchase' || property.sale) {
+    const cost=actionCost(index,action,g,type);
+    const shortfall=capitalShortfall(cost,developer(g).cash);
+    if (shortfall) add('RE-01',5,shortfall);
+  }
+  return restrictions;
+}
+function check(g,index,action,type,actingDeveloper=g.actor) {
+  const first=actionRestrictions(g,index,action,type,actingDeveloper)[0];
+  return first?.engine ?? first?.message ?? '';
 }
 function act(g,index,action,type) {
   const error = check(g,index,action,type);

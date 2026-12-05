@@ -337,3 +337,11 @@
 #drawer[data-system-panel="invest"] .line b{text-align:right}
 #drawer .noi-plot{grid-auto-columns:minmax(0,1fr)}
 #drawer .noi-plot span{overflow-wrap:anywhere}
+
+#gameSaveStatus{flex:none;width:36px;min-height:36px;padding:0;font-size:16px}
+#gameSaveStatus[data-state="failed"]{color:#8f3c31}
+#gameSaveDetails{font-size:12px;margin:0;padding:5px 8px}
+.propertyAction small,.actions button small,.quick-actions button small,[data-management="preview"] small{display:block;font-size:10px}
+button[aria-disabled="true"]{opacity:.7}
+.restriction-details{padding:6px 0;font-size:12px}
+.restriction-details ul{padding-inline-start:18px;margin:4px 0}

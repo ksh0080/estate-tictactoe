@@ -17,7 +17,7 @@ with sync_playwright() as p:
       return page.evaluate('''JSON.stringify(Game,(key,value)=>
         key==='actions' ? value.map(move=>move.action==='convert' ? move : {...move,type:undefined}) : value)''')
     def setup(action):
-      assert page.goto(base).ok
+      assert page.goto(base+("?new=1" if "?" not in base else "&new=1")).ok
       click('#confirmReport')
       page.evaluate('''action=>{
         const building={owner:1,type:0,status:'B',age:1,landBasis:250,constructionBasis:300};
