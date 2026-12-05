@@ -186,6 +186,36 @@ function progressLesson(event,data) {
   saveLesson();
   return true;
 }
+const lessonDeedTypes={'read-land':undefined,'read-building':0,'read-management':0,'05-03':3,'05-04':1,'05-05':2};
+
+function lessonDeed(step) {
+  if (!step?.information) return null;
+  const type=lessonDeedTypes[step.id] ?? lessonDeedTypes[step.event];
+  const index=step.chapter==='CH05'
+    ? Game.board.findIndex(property=>property.owner===1 && property.type===type)
+    : Tutorial.center;
+  const property=Game.board[index];
+  const deed=document.querySelector(step.information);
+  const shown=UIState.selected===index && property?.owner===1 && property.type===type &&
+    deed.dataset.property===String(index) && deed.getClientRects().length>0;
+  return {index,shown,deed};
+}
+
+function lessonConfirmation(step) {
+  if (!step || lessonSaveFailed) return false;
+  return Boolean(lesson.result || step.type==='TA-1' || step.type==='TA-2' && step.event==='read');
+}
+
+function lessonConfirmationReady(step,deed) {
+  return lessonConfirmation(step) && Game.actor===1 && canAct(Game) && !UIState.review &&
+    !['invest','ledger'].includes(UIState.system) &&
+    (!deed || deed.shown) &&
+    (step.event!=='report' || sawLesson('income','investment')) &&
+    (step.event!=='read-concept' || sawLesson('concept')) &&
+    (step.event!=='read-invest' || sawLesson('iv2')) &&
+    (step.event!=='read-payment' || Boolean(lessonPayment())) && sectionBReadReady(step);
+}
+
 function renderLesson() {
   if (!lesson) return;
   const step=lessonStep();
@@ -216,7 +246,13 @@ function renderLesson() {
     return segment;
   }));
   document.querySelector('#tutorialHeading').textContent=step?.goal ?? (lessonSaveFailed?'저장 확인 필요':lesson.chapter+' 학습 완료');
-  document.querySelector('#tutorialInstruction').textContent=step?.instruction ?? (lessonSaveFailed?'저장을 다시 시도하세요.':({
+  const deed=lessonDeed(step);
+  const instruction=deed && !deed.shown && deed.index>=0
+    ? `게임판에서 ${deed.index+1}번 부동산 타일을 선택하세요. 증서가 표시되면 내용을 확인하고 다음 단계로 진행하세요.`
+    : step?.event==='report' && sawLesson('income','investment')
+      ? '운영 수익과 투자금 탭을 확인했습니다. 확인 및 다음 단계를 눌러 진행하세요.'
+      : step?.instruction;
+  document.querySelector('#tutorialInstruction').textContent=instruction ?? (lessonSaveFailed?'저장을 다시 시도하세요.':({
     CH01:'토지 매입과 일반 건물 건설을 완료했습니다. 이어서 건물 운영과 관리를 배웁니다.',
     CH02:'운영 수익, 관리 등급 저하, 유지보수 복구를 확인했습니다.',
     CH03:'투자 평가서와 회계 장부를 확인했습니다. A구간 완료 · 전체 54단계 중 22단계.',
@@ -225,19 +261,19 @@ function renderLesson() {
   })[lesson.chapter]);
   document.querySelector('#tutorialDetail').textContent=step ? lessonDetail(step) : '';
   const next=document.querySelector('#tutorialNext');
-  next.hidden=lessonSaveFailed || (!lesson.result && (step?.event!=='read' && step?.type!=='TA-1' || step?.event==='report'));
-  next.textContent=lesson.result?'결과 확인':'설명 확인';
-  next.disabled=Game.actor!==1 || !canAct(Game) || Boolean(
-    ['read-land','read-building','read-management'].includes(step?.event) && UIState.selected!==Tutorial.center ||
-    step?.event==='read-concept' && !sawLesson('concept') ||
-    step?.event==='read-invest' && !sawLesson('iv2') ||
-    step?.event==='read-payment' && !lessonPayment() || !sectionBReadReady(step));
+  next.hidden=!lessonConfirmation(step);
+  next.textContent=lesson.result?'결과 확인':'확인 및 다음 단계';
+  next.disabled=!lessonConfirmationReady(step,deed);
   for (const element of document.querySelectorAll('[data-lesson-target]')) delete element.dataset.lessonTarget;
-  const target=document.querySelector(lesson.result?'#tutorialNext':step?.target ?? '#tutorialLeave');
+  const target=deed
+    ? deed.shown ? (step.id==='05-04' && !UIState.influence ? deed.deed.querySelector('#showInfluence') : deed.deed)
+      : document.querySelector(`[data-tile="${deed.index}"]`)
+    : document.querySelector(lesson.result?'#tutorialNext':step?.target ?? '#tutorialLeave');
   target?.setAttribute('data-lesson-target','');
   const connector=document.querySelector('#tutorialTarget');
-  connector.hidden=!step || !target || target.closest('#tutorialPanel')!==null ||
-    target.getClientRects().length===0 || target.getAttribute('aria-disabled')==='true';
+  connector.hidden=!step || !target?.matches('button:not(:disabled),[role="button"][tabindex="0"]') ||
+    target.closest('#tutorialPanel')!==null || target.getClientRects().length===0 ||
+    target.getAttribute('aria-disabled')==='true';
   if (!connector.hidden) {
     const name=target.getAttribute('aria-label') ?? target.querySelector('h2')?.textContent ?? target.textContent;
     document.querySelector('#tutorialTargetLabel').textContent=name.trim()+' 위치 보기';
@@ -378,6 +414,8 @@ function renderBoard(){
 }
 function renderDeed(){let i=UIState.selected,p=Game.board[i],el=document.querySelector('#deed');
   el.classList.toggle('is-unselected',!p);
+  if (!p) delete el.dataset.property;
+  else el.dataset.property=String(i);
   if(!p){el.innerHTML='<h2>부동산 정보</h2><p>게임판에서 부동산을 선택하세요. · 관리·평가는 후속 기능이 포함됩니다.</p>';return}
   const {amount:currentRent,residents,demand}=operatingEconomy(Game.board)[i];
   el.innerHTML=`<h2>부동산 증서 · ${i+1}번</h2><div class="line"><span>${owners[p.owner]} · ${names[p.type]||'미개발 토지'}</span><span>${p.status?'관리 '+p.status:'—'}</span></div><div class="line"><span>임대수익 ${currentRent} G/턴</span><span>토지 가격 ${Config.economy.landPrices[i]} G (임시)</span></div>`;
@@ -1211,7 +1249,7 @@ document.querySelector('#confirmReport').onclick = () => {
     acknowledgeTurn(Game);
     if (lesson?.step==='05-02' && lesson.convertedAt<Game.turn) progressLesson('convert',{visible:true});
     else if (lesson?.step==='05-09' && lesson.effect && sawLesson('income')) progressLesson('effect',{visible:true});
-    else if (!progressLesson('report',{visible:true})) saveLesson();
+    else saveLesson();
     renderPlay();
   }
 };
@@ -1392,9 +1430,10 @@ if (lesson) {
       renderLesson();
     }
   };
-  document.querySelector('#tutorialNext').onclick=event=>{
-    if (event.currentTarget.disabled || event.currentTarget.hidden) return;
-    if (progressLesson(lessonStep()?.event,{visible:true})) {
+  document.querySelector('#tutorialNext').onclick=()=>{
+    const step=lessonStep();
+    if (document.querySelector('dialog[open]') || !lessonConfirmationReady(step,lessonDeed(step))) return;
+    if (progressLesson(step.event,{visible:true})) {
       if (lesson.step==='04-08' && UIState.system==='status' &&
           managementPanel.querySelectorAll('.entry .tag.muted').length>=2) {
         lesson.system='status';
