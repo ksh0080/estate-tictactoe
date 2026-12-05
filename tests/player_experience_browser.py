@@ -167,3 +167,14 @@ with sync_playwright() as playwright:
     assert page.evaluate('Game.board[4].owner===1 && Boolean(TestEconomy)')
     assert saved()==incompatible
     print('normal/developer: slot replacement, terminal reload, incompatible version and mode isolation passed')
+    unavailable=page.evaluate('''key=>{
+      const read=Storage.prototype.getItem;
+      Storage.prototype.getItem=function(name) {
+        if (name===key) throw new DOMException('test access denial','SecurityError');
+        return read.call(this,name);
+      };
+      try { return GameSave.inspect('normal').status; }
+      finally { Storage.prototype.getItem=read; }
+    }''',KEY)
+    assert unavailable=='unavailable'
+    assert saved()==incompatible
