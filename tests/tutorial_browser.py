@@ -121,20 +121,137 @@ with sync_playwright() as playwright:
         expect(page.locator('#tutorialHeading')).to_have_text('CH01 학습 완료')
         expect(page.locator('#tutorialSegments [data-state="complete"]')).to_have_count(7)
         expect(page.locator('#tutorialSegments [aria-current="step"]')).to_have_count(0)
-        expect(page.locator('#tutorialInstruction')).to_contain_text('CH02는 준비 중')
+        expect(page.locator('#tutorialContinue')).to_have_text('CH02 이어서 시작')
         assert page.evaluate("""Game.journal.filter(entry=>entry.category==='building_construction').length===1 &&
              Game.journal.filter(entry=>entry.actor===1 && entry.category==='initial_investment').length===1 &&
              Tutorial.completed() && DeveloperMode.load(DefaultConfig.economy).economy.initialCash===123""")
+        page.evaluate("""()=>{
+            const key='estate-tictactoe.developer.tutorial.ch01';
+            const saved=JSON.parse(localStorage.getItem(key));
+            saved.schemaVersion=1;
+            saved.contentVersion='ch01-1';
+            delete saved.chapter;
+            delete saved.history;
+            localStorage.setItem(key, JSON.stringify(saved));
+            localStorage.setItem('estate-tictactoe.developer.tutorial.completed',JSON.stringify(['CH01']));
+        }""")
         page.reload()
         expect(page.locator('#tutorialHeading')).to_have_text('CH01 학습 완료')
         assert page.evaluate("Game.journal.filter(entry=>entry.category==='building_construction').length===1")
+        def current(id):
+            expect(page.locator('#tutorialProgress')).to_contain_text(id)
+
+        def end_turn():
+            click('#endTurn')
+            click('[data-review="status"]')
+            click('#confirmEnd')
+            expect(page.locator('#report')).to_be_visible()
+
+        def maintain():
+            if page.evaluate('UIState.selected') is None:
+                click('[data-tile="4"]')
+            click('[data-quick-action="maintain"]')
+            click('[data-quick-confirm]')
+            expect(page.locator('#tutorialNext')).to_have_text('결과 확인')
+
+        before = page.evaluate('JSON.stringify(Game)')
+        click('#tutorialContinue')
+        current('02-01')
+        assert page.evaluate('JSON.stringify(Game)') == before
+        end_turn()
+        current('02-02')
+        expect(page.locator('#confirmReport')).to_be_disabled()
+        click('[data-report="income"]')
+        page.reload()
+        expect(page.locator('[data-report="income"]')).to_have_attribute('aria-pressed','true')
+        expect(page.locator('#confirmReport')).to_be_disabled()
+        click('[data-report="investment"]')
+        click('#confirmReport')
+        current('02-03')
+        click('[data-tile="4"]')
+        expect(page.locator('#tutorialDetail')).to_contain_text('미이행')
+        click('#tutorialNext')
+        current('02-04')
+        maintain()
+        pending = page.evaluate('JSON.stringify(Game)')
+        page.reload()
+        assert page.evaluate('JSON.stringify(Game)') == pending
+        click('#tutorialNext')
+        current('02-05')
+        end_turn()
+        current('02-05')
+        click('#confirmReport')
+        end_turn()
+        current('02-06')
+        click('#confirmReport')
+        comparison = page.evaluate('JSON.stringify(Game)')
+        for id in ['02-06','02-07']:
+            current(id)
+            expect(page.locator('#tutorialNext')).to_be_disabled()
+            click('#tutorialConcept')
+            expect(page.locator('#tutorialConceptText')).to_contain_text('운영')
+            click('#tutorialConceptDialog button')
+            click('#tutorialNext')
+        assert page.evaluate('JSON.stringify(Game)') == comparison
+        current('02-08')
+        assert page.evaluate("Game.board[4].status!=='A'")
+        maintain()
+        page.evaluate("""()=>{
+            window.originalSetItem=Storage.prototype.setItem;
+            Storage.prototype.setItem=function(key,value) {
+                if (key==='estate-tictactoe.developer.tutorial.ch01') throw Error('test storage failure');
+                window.originalSetItem.call(this,key,value);
+            };
+        }""")
+        click('#tutorialNext')
+        expect(page.locator('#tutorialSaveStatus')).to_contain_text('학습 저장 실패')
+        expect(page.locator('#tutorialContinue')).to_be_hidden()
+        assert not page.evaluate("Tutorial.completed('CH02')")
+        page.evaluate('()=>{Storage.prototype.setItem=window.originalSetItem;}')
+        click('#tutorialRetrySave')
+        expect(page.locator('#tutorialHeading')).to_have_text('CH02 학습 완료')
+        before = page.evaluate('JSON.stringify(Game)')
+        click('#tutorialContinue')
+        current('03-01')
+        assert page.evaluate('JSON.stringify(Game)') == before
+        expect(page.locator('#tutorialDetail')).to_contain_text('장부 #')
+        click('#tutorialNext')
+        current('03-02')
+        click('[data-system="invest"]')
+        current('03-03')
+        click('[data-iv="2"]')
+        page.reload()
+        expect(page.locator('[data-iv="2"]')).to_have_attribute('aria-pressed','true')
+        click('#drawerClose')
+        expect(page.locator('#tutorialDetail')).to_contain_text('실제 지급액')
+        click('#tutorialNext')
+        current('03-04')
+        click('[data-system="ledger"]')
+        current('03-05')
+        click('[data-ac="5"]')
+        expect(page.locator('#drawerBody')).to_contain_text('유지보수 비용')
+        click('#drawerClose')
+        current('03-06')
+        expect(page.locator('#tutorialDetail')).to_contain_text('공사원가')
+        click('#tutorialNext')
+        current('03-07')
+        click('#tutorialConcept')
+        expect(page.locator('#tutorialConceptText')).to_contain_text('운영수익')
+        click('#tutorialConceptDialog button')
+        click('#tutorialNext')
+        expect(page.locator('#tutorialInstruction')).to_contain_text('A구간 완료')
+        assert page.evaluate("Tutorial.completed('CH03') && Tutorial.completed('A')")
         click('#tutorialRestart')
         click('#viewForm button[type=submit]')
+        current('03-01')
+        assert page.evaluate('JSON.stringify(Game)') == before
+        click('#tutorialLeave')
+        open_view('new')
         step(1)
         assert page.evaluate('Tutorial.completed() && Game.board.every(p=>p.owner===0)')
         page.goto(urljoin(BASE,'game/'))
         expect(page.locator('#tutorialPanel')).to_be_hidden()
         assert page.evaluate('Config===DefaultConfig && Game.board.every(p=>p.owner===0)')
         assert not errors, errors
-        print(f'{view}: seven CH01 steps, checkpoint, economy, display, isolation and restart pass',flush=True)
+        print(f'{view}: 22 CH01–03 steps, checkpoint, economy, display, isolation and restart pass',flush=True)
         page.close()

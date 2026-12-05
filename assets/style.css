@@ -296,9 +296,9 @@
 .tutorial-controls :is(button,.button),#tutorialTarget,#tutorialConceptDialog button{min-height:44px;padding:8px;font-size:13px}
 #tutorialTarget{justify-self:start;color:#304e3c;border-color:#789277;background:#edf1e6}
 #tutorialSaveStatus:empty{display:none}
-#play #tutorialPanel [data-lesson-target]:not(:focus-visible){outline:2px dashed #41634d;outline-offset:2px}
-#play :is(#plan,#endTurn,#deed)[data-lesson-target]{position:relative}
-#play :is(#plan,#endTurn,#deed)[data-lesson-target]::after{
+#play :is(#tutorialPanel,#drawer,.access) [data-lesson-target]:not(:focus-visible){outline:2px dashed #41634d;outline-offset:2px}
+#play :is(#plan,#manage,#reopenReport,#endTurn,#deed)[data-lesson-target]{position:relative}
+#play :is(#plan,#manage,#reopenReport,#endTurn,#deed)[data-lesson-target]::after{
   content:"";position:absolute;inset:2px;border:2px dashed #41634d;
   border-radius:4px;pointer-events:none
 }
@@ -309,3 +309,6 @@
 .lesson-tile-marker path{fill:#41634d}
 #play.document-open #tutorialPanel{visibility:hidden}
 #tutorialConceptDialog{max-width:400px;max-height:80dvh;overflow:auto;background:#fbf7e8;color:#304e3c}
+
+#tutorialConceptText{white-space:pre-line}
+.lesson-document-hint{margin:6px 0;color:#304e3c;font-size:13px}
