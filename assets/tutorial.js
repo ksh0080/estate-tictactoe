@@ -7,6 +7,20 @@ const Tutorial = (() => {
   const chapters = ['CH01','CH02','CH03','CH04','CH05'];
   const schemaVersion = 3;
   const contentVersion = 'b-1';
+  // C-section scenario foundation; chapter activation follows transaction/UI integration.
+  const sectionC = ['CH06','CH07'];
+  function isC(record) { return sectionC.includes(record.chapter); }
+  function newSectionC() {
+    const game=createGame();
+    const {landPrices,buildCost,maintenance,trade,initialCash}=Config.economy;
+    for (const [owner,indices] of [[1,[1,4]],[2,[3,8]]]) {
+      for (const index of indices) game.board[index]={owner,type:0,status:'A',age:0,maintainedThisTurn:false,landBasis:landPrices[index],constructionBasis:buildCost};
+    }
+    const acquisition=Math.ceil((landPrices[8]+buildCost)*trade.buildingPrice.A);
+    game.developers[1].cash=Math.max(initialCash,acquisition+Math.max(...landPrices)+buildCost+3*maintenance.D*5);
+    beginTurn(game);
+    return game;
+  }
   const cross = [1,3,4,5,7];
   const developmentSite = 7;
   const saleSite = 1;
@@ -63,7 +77,7 @@ const Tutorial = (() => {
 
   function isB(record) { return ['CH04','CH05'].includes(record.chapter); }
   function revealed(record,index) {
-    return record.chapter==='CH05' || (record.chapter==='CH04' ? cross.includes(index) : index===center);
+    return isC(record) || record.chapter==='CH05' || (record.chapter==='CH04' ? cross.includes(index) : index===center);
   }
   function newSectionB() {
     const game=createGame();
@@ -100,7 +114,7 @@ const Tutorial = (() => {
     const game=record.game;
     return (record.step===null || chapterSteps(record.chapter).some(step=>step.id===record.step)) &&
       game.actor===1 && Array.isArray(game.board) && game.board.length===9 &&
-      game.board.every((tile,index)=>tile && (tile.owner===0 || revealed(record,index) && tile.owner===1)) &&
+      game.board.every((tile,index)=>tile && (tile.owner===0 || revealed(record,index) && (tile.owner===1 || isC(record) && tile.owner===2))) &&
       [game.turnRecords,game.journal,game.evaluations,game.audit].every(Array.isArray) &&
       game.turnRecords.at(-1)?.actor===1 && [1,2].every(id=>Number.isSafeInteger(game.developers?.[id]?.cash));
   }
@@ -252,5 +266,5 @@ const Tutorial = (() => {
     if (step.chapter!=='CH01' && !['turn','maintain'].includes(event) && !visible) return false;
     return nextStep(record,step);
   }
-  return {center,steps,progressCount,isB,revealed,newSectionB,allows,chapters,chapterSteps,continueChapter,current,advance,prepare,open,save,progress,completed};
+  return {center,steps,progressCount,isB,isC,revealed,newSectionB,newSectionC,allows,chapters,chapterSteps,continueChapter,current,advance,prepare,open,save,progress,completed};
 })();
