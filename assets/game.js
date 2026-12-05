@@ -1,7 +1,7 @@
 
 'use strict';
 document.title += ' · v'+Config.version;
-document.querySelector('#gameVersion').textContent='v'+Config.version+' · 균형형 AI · MVP 경제 기준';
+document.querySelector('#gameVersion').textContent='v'+Config.version;
 document.addEventListener('dragstart',e=>e.preventDefault());
 function createUIState() {
   return {
