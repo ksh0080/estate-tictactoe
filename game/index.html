@@ -22,11 +22,18 @@
   <button id="manage" aria-controls="actionPanel" aria-expanded="false">관리</button>
 </nav><div class="boardwrap"><div id="quickActions" aria-label="부동산 빠른 행동"></div><div class="board-stage"><svg id="board" viewBox="0 0 320 326" role="group" aria-label="3×3 부동산 게임판"></svg></div></div><section class="deed is-unselected" id="deed" aria-live="polite"></section><section id="tutorialPanel" class="panel tutorial-panel" aria-labelledby="tutorialHeading" hidden>
   <div id="tutorialProgress" role="status"></div>
+  <span id="tutorialTotal"></span>
+  <ol id="tutorialSegments" class="tutorial-segments" aria-label="챕터 단계"></ol>
   <h2 id="tutorialHeading"></h2>
   <p id="tutorialInstruction"></p>
   <details><summary>상세 안내와 힌트</summary><p id="tutorialDetail"></p></details>
+  <button id="tutorialTarget" class="tutorial-target-link" type="button" hidden>
+    <span aria-hidden="true">↗</span><span id="tutorialTargetLabel"></span>
+  </button>
   <div class="tutorial-controls">
     <button id="tutorialConcept" type="button">개념 설명</button>
+    <button id="tutorialContinue" type="button" hidden></button>
+    <button id="tutorialRetrySave" type="button" hidden>저장 재시도</button>
     <button id="tutorialNext" type="button">설명 확인</button>
     <button id="tutorialLeave" type="button">저장 후 나가기</button>
     <a id="tutorialRestart" class="button" href="../developer/view/?tutorial=restart">챕터 재시작</a>
@@ -73,9 +80,23 @@
   <h2 id="outcomeTitle" tabindex="-1" autofocus></h2><p id="outcomeReason"></p>
   <div class="start-choices"><a class="button primary" href="./">새 게임</a><a class="button" href="../">메인 메뉴</a></div>
 </dialog><dialog id="notice" aria-labelledby="noticeTitle"><h2 id="noticeTitle" tabindex="-1" autofocus></h2><p id="noticeText"></p><button id="close">닫기</button></dialog>
+<dialog id="tutorialTransition" aria-labelledby="tutorialTransitionTitle">
+  <form id="tutorialTransitionForm" method="dialog">
+    <h2 id="tutorialTransitionTitle" tabindex="-1" autofocus>부동산 개발의 확장</h2>
+    <p>다음 구간에서는 여러 부동산을 보유한 상황에서 토지 매입, 건설, 매각과 복수 건물 관리를 배웁니다.</p>
+    <p>CH01~03 완료 기록을 유지하며 현금, 부동산 및 회계 기록은 B구간 시나리오로 전환됩니다.</p>
+    <p id="tutorialTransitionError" role="status"></p>
+    <button value="start">B구간 시작</button>
+    <button value="cancel">돌아가기</button>
+  </form>
+</dialog>
 <dialog id="tutorialConceptDialog" aria-labelledby="tutorialConceptTitle">
   <h2 id="tutorialConceptTitle" tabindex="-1" autofocus>학습 개념</h2>
   <p id="tutorialConceptText"></p>
+  <div id="tutorialDistance" hidden>
+    <label>거리 <select></select></label>
+    <p><output aria-live="polite"></output></p>
+  </div>
   <form method="dialog"><button>닫기</button></form>
 </dialog>
 </body>
