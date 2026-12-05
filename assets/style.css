@@ -282,17 +282,47 @@
 #play:not([data-view="landscape"],[data-view="desktop"]){overflow-anchor:none}
 #play:not([data-view="landscape"],[data-view="desktop"]) #deed.is-unselected{display:none}
 
-.tutorial-panel{background:#fbf7e8;color:#304e3c;border-color:#a79f83;padding:12px;gap:7px;font-size:13px}
-.tutorial-panel h2{font-size:16px}
+/* TUD-1 booklet with separate progress, concept and target guidance. */
+.tutorial-panel{background:#fbf7e8;color:#304e3c;border-color:#a79f83;padding:12px;gap:8px;font-size:13px}
+.tutorial-panel h2,#tutorialConceptDialog h2{font-size:17px}
+.tutorial-panel p,#tutorialConceptDialog p{font-size:14px}
 .tutorial-panel summary{cursor:pointer}
 #tutorialProgress{font-size:11px;font-weight:750;color:#445b46}
+.tutorial-segments{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;margin:0;padding:0;list-style:none}
+.tutorial-segments li{border:1px solid #aab29d;border-radius:3px;background:#f4f1e3;text-align:center;line-height:1.7;font-size:12px}
+.tutorial-segments [data-state="complete"]{background:#dbe5d5;color:#254c37}
+.tutorial-segments [aria-current="step"]{background:#41634d;color:#fff;border-color:#41634d;font-weight:750}
 .tutorial-controls{display:flex;flex-wrap:wrap;gap:6px}
-.tutorial-controls :is(button,.button){min-height:36px;padding:6px;font-size:12px}
+.tutorial-controls :is(button,.button),#tutorialTarget,#tutorialConceptDialog button{min-height:44px;padding:8px;font-size:13px}
+#tutorialTarget{justify-self:start;color:#304e3c;border-color:#789277;background:#edf1e6}
 #tutorialSaveStatus:empty{display:none}
-#play [data-lesson-target]:not(.tile){outline:2px dashed #41634d;outline-offset:2px}
-#play .tile[data-lesson-target] .tile-focus{stroke:#41634d;stroke-width:3;stroke-dasharray:6 3}
-#play .tile[data-lesson-target]:focus-visible .tile-focus{stroke:#244c86}
-#tutorialConceptDialog{max-height:calc(100dvh - 24px);overflow:auto}
+#play :is(#tutorialPanel,#drawer,.access) [data-lesson-target]:not(:focus-visible){outline:2px dashed #41634d;outline-offset:2px}
+#play :is(#plan,#manage,#reopenReport,#endTurn,#deed)[data-lesson-target]{position:relative}
+#play :is(#plan,#manage,#reopenReport,#endTurn,#deed)[data-lesson-target]::after{
+  content:"";position:absolute;inset:2px;border:2px dashed #41634d;
+  border-radius:4px;pointer-events:none
+}
+#play #showInfluence[data-lesson-target]{outline:2px dashed #41634d;outline-offset:2px}
+#play #endTurn[data-lesson-target]::after{inset:4px 2px}
+.lesson-tile-marker{visibility:hidden;pointer-events:none}
+.tile[data-lesson-target] .lesson-tile-marker{visibility:visible}
+.lesson-tile-marker rect{fill:none;stroke:#41634d;stroke-width:2;stroke-dasharray:5 3}
+.lesson-tile-marker path{fill:#41634d}
+#play.document-open #tutorialPanel{visibility:hidden}
+#tutorialConceptDialog{max-width:400px;max-height:80dvh;overflow:auto;background:#fbf7e8;color:#304e3c}
+
+#tutorialConceptText{white-space:pre-line}
+.lesson-document-hint{margin:6px 0;color:#304e3c;font-size:13px}
+
+#tutorialTotal{font-size:11px;color:#445b46}
+#play #board[data-lesson-target]{outline:2px dashed #41634d;outline-offset:2px}
+#tutorialTransition{max-width:400px;max-height:80dvh;overflow:auto;background:#fbf7e8;color:#304e3c}
+#tutorialTransition h2{font-size:17px}
+#tutorialTransition p{font-size:14px}
+#tutorialTransition button,#tutorialDistance select{min-height:44px}
+.lesson-reveal{animation:lesson-reveal 250ms ease-out}
+@keyframes lesson-reveal{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.lesson-reveal{animation:none}}
 
 #drawer .track > i{display:block;height:100%;background:#789277}
 #drawer .track > i.negative{background:#ae7355}
