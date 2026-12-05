@@ -22,9 +22,13 @@
   <button id="manage" aria-controls="actionPanel" aria-expanded="false">관리</button>
 </nav><div class="boardwrap"><div id="quickActions" aria-label="부동산 빠른 행동"></div><div class="board-stage"><svg id="board" viewBox="0 0 320 326" role="group" aria-label="3×3 부동산 게임판"></svg></div></div><section class="deed is-unselected" id="deed" aria-live="polite"></section><section id="tutorialPanel" class="panel tutorial-panel" aria-labelledby="tutorialHeading" hidden>
   <div id="tutorialProgress" role="status"></div>
+  <ol id="tutorialSegments" class="tutorial-segments" aria-label="챕터 단계"></ol>
   <h2 id="tutorialHeading"></h2>
   <p id="tutorialInstruction"></p>
   <details><summary>상세 안내와 힌트</summary><p id="tutorialDetail"></p></details>
+  <button id="tutorialTarget" class="tutorial-target-link" type="button" hidden>
+    <span aria-hidden="true">↗</span><span id="tutorialTargetLabel"></span>
+  </button>
   <div class="tutorial-controls">
     <button id="tutorialConcept" type="button">개념 설명</button>
     <button id="tutorialNext" type="button">설명 확인</button>

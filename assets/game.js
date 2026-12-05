@@ -67,6 +67,15 @@ function renderLesson() {
   const number=step ? Tutorial.steps.indexOf(step)+1 : Tutorial.steps.length;
   panel.hidden=false;
   document.querySelector('#tutorialProgress').textContent=`CH01 · ${number}/${Tutorial.steps.length}${step?' · '+step.id:''}`;
+  document.querySelector('#tutorialSegments').replaceChildren(...Tutorial.steps.map((part,index)=>{
+    const segment=document.createElement('li');
+    const complete=!step || index+1<number;
+    segment.dataset.state=complete?'complete':part===step?'current':'pending';
+    segment.setAttribute('aria-label',part.id+' '+part.goal+' · '+(complete?'완료':part===step?'진행 중':'대기'));
+    if (part===step) segment.setAttribute('aria-current','step');
+    segment.textContent=complete?'✓':String(index+1);
+    return segment;
+  }));
   document.querySelector('#tutorialHeading').textContent=step?.goal ?? 'CH01 학습 완료';
   document.querySelector('#tutorialInstruction').textContent=step?.instruction ?? '토지 매입, 다음 자기 턴 진행, 일반 건물 건설을 완료했습니다. CH02는 준비 중입니다.';
   document.querySelector('#tutorialDetail').textContent=step?.detail ?? '획득한 부동산은 이 학습 기록에만 남습니다.';
@@ -74,7 +83,15 @@ function renderLesson() {
   next.hidden=step?.type!=='TA-1';
   next.disabled=Game.actor!==1 || !canAct(Game) || Boolean(step?.event.startsWith('read-') && UIState.selected!==Tutorial.center);
   for (const element of document.querySelectorAll('[data-lesson-target]')) delete element.dataset.lessonTarget;
-  document.querySelector(step?.target ?? '#tutorialLeave')?.setAttribute('data-lesson-target','');
+  const target=document.querySelector(step?.target ?? '#tutorialLeave');
+  target?.setAttribute('data-lesson-target','');
+  const connector=document.querySelector('#tutorialTarget');
+  connector.hidden=!step || !target || target.closest('#tutorialPanel')!==null ||
+    target.getClientRects().length===0 || target.getAttribute('aria-disabled')==='true';
+  if (!connector.hidden) {
+    const name=target.getAttribute('aria-label') ?? target.querySelector('h2')?.textContent ?? target.textContent;
+    document.querySelector('#tutorialTargetLabel').textContent=name.trim()+' 위치 보기';
+  }
 }
 function executePropertyAction(index, action, type) {
   const restriction=lessonActionError(index,action);
@@ -156,6 +173,12 @@ function renderBoard(){
   if(Game.result?.lines?.some(line=>line.includes(i))) out+=rect(3,3,94,94,4,'none','#41634D',4);
   if(targets.includes(i))out+='<g class="management-target"><rect x="7" y="7" width="86" height="82" rx="2" fill="none" stroke="#41634D" stroke-width="2.5"/><rect x="75" y="72" width="17" height="17" rx="2" fill="#41634D"/><path d="M79 80L83 84L89 76" fill="none" stroke="white" stroke-width="2"/></g>';
   if(UIState.selected===i)out+=managementOpen?rect(1.5,1.5,97,97,4,'none','#E9C45F',3):rect(-1,-1,102,102,5,'none','#E9C45F',3);
+  if (lesson) {
+    out+=`<g class="lesson-tile-marker" aria-hidden="true">
+      <rect x="10" y="10" width="80" height="80" rx="4"/>
+      <path d="M45 16H55L50 22Z"/>
+    </g>`;
+  }
   out+=`<rect class="tile-focus" x="5" y="5" width="90" height="90" rx="4" fill="none"/>
     <rect class="hit" width="100" height="100" rx="4" fill="transparent" stroke="none"/></g>`
  });document.querySelector('#board').innerHTML=out;
@@ -1072,6 +1095,13 @@ window.addEventListener('pageshow', event => {
 
 if (lesson) {
   document.querySelector('#play').dataset.tutorial='CH01';
+  document.querySelector('#tutorialTarget').onclick=()=>{
+    if (document.querySelector('dialog[open]') || UIState.system) return;
+    const target=document.querySelector('[data-lesson-target]');
+    if (!target) return;
+    target.scrollIntoView({block:'nearest'});
+    if (target.matches('button:not(:disabled),[tabindex="0"]')) target.focus({preventScroll:true});
+  };
   document.querySelector('#tutorialConcept').onclick=()=>{
     if (document.querySelector('dialog[open]')) return;
     document.querySelector('#tutorialConceptText').textContent=lessonStep()?.detail ?? 'CH01을 완료했습니다.';

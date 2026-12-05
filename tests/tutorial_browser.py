@@ -20,6 +20,9 @@ with sync_playwright() as playwright:
 
         def step(number):
             expect(page.locator('#tutorialProgress')).to_contain_text(f'01-0{number}')
+            expect(page.locator('#tutorialSegments li')).to_have_count(7)
+            expect(page.locator('#tutorialSegments [aria-current="step"]')).to_have_text(str(number))
+            expect(page.locator('#tutorialSegments [data-state="complete"]')).to_have_count(number-1)
 
         def open_view(action):
             click(f'a[href$="?tutorial={action}"]')
@@ -50,9 +53,21 @@ with sync_playwright() as playwright:
                 'buttons=>buttons.map(el=>[el.offsetLeft,el.offsetTop])')
             assert len({position[0] for position in buttons})==2 and len({position[1] for position in buttons})==2
         click('#tutorialConcept')
-        expect(page.locator('#tutorialConceptDialog')).to_be_visible()
+        concept=page.locator('#tutorialConceptDialog')
+        expect(concept).to_be_visible()
+        assert concept.bounding_box()['width']<=400
+        assert concept.bounding_box()['height']<=height*.8+1
+        assert concept.evaluate('el=>getComputedStyle(el).overflowY')=='auto'
+        assert concept.locator('button').bounding_box()['height']>=44
+        assert page.locator('#tutorialHeading').evaluate('el=>getComputedStyle(el).fontSize')=='17px'
+        assert page.locator('#tutorialInstruction').evaluate('el=>getComputedStyle(el).fontSize')=='14px'
         click('#tutorialConceptDialog button')
         click('#tutorialNext')
+        step(2)
+        expect(page.locator('#tutorialTarget')).to_contain_text('5번')
+        expect(page.locator('.tile[data-lesson-target] .lesson-tile-marker')).to_be_visible()
+        click('#tutorialTarget')
+        expect(page.locator('[data-tile="4"]')).to_be_focused()
         step(2)
         click('[data-tile="4"]')
         step(3)
@@ -78,6 +93,8 @@ with sync_playwright() as playwright:
         click('#tutorialNext')
         step(5)
         click('#endTurn')
+        expect(page.locator('#turnReview:modal')).to_be_visible()
+        assert not page.locator('#tutorialConceptDialog').evaluate('el=>el.open')
         click('[data-review="status"]')
         click('#confirmEnd')
         expect(page.locator('#report')).to_be_visible()
@@ -102,6 +119,8 @@ with sync_playwright() as playwright:
         expect(page.locator('#deed')).to_contain_text('일반')
         click('#tutorialNext')
         expect(page.locator('#tutorialHeading')).to_have_text('CH01 학습 완료')
+        expect(page.locator('#tutorialSegments [data-state="complete"]')).to_have_count(7)
+        expect(page.locator('#tutorialSegments [aria-current="step"]')).to_have_count(0)
         expect(page.locator('#tutorialInstruction')).to_contain_text('CH02는 준비 중')
         assert page.evaluate("""Game.journal.filter(entry=>entry.category==='building_construction').length===1 &&
              Game.journal.filter(entry=>entry.actor===1 && entry.category==='initial_investment').length===1 &&
