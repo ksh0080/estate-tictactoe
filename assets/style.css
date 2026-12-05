@@ -312,3 +312,13 @@
 
 #tutorialConceptText{white-space:pre-line}
 .lesson-document-hint{margin:6px 0;color:#304e3c;font-size:13px}
+
+#tutorialTotal{font-size:11px;color:#445b46}
+#play #board[data-lesson-target]{outline:2px dashed #41634d;outline-offset:2px}
+#tutorialTransition{max-width:400px;max-height:80dvh;overflow:auto;background:#fbf7e8;color:#304e3c}
+#tutorialTransition h2{font-size:17px}
+#tutorialTransition p{font-size:14px}
+#tutorialTransition button,#tutorialDistance select{min-height:44px}
+.lesson-reveal{animation:lesson-reveal 250ms ease-out}
+@keyframes lesson-reveal{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.lesson-reveal{animation:none}}

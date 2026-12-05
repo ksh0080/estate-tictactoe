@@ -4,9 +4,12 @@ const Tutorial = (() => {
   const key = 'estate-tictactoe.developer.tutorial.ch01';
   const historyKey = 'estate-tictactoe.developer.tutorial.completed';
   const center = 4;
-  const chapters = ['CH01','CH02','CH03'];
-  const schemaVersion = 2;
-  const contentVersion = 'a-1';
+  const chapters = ['CH01','CH02','CH03','CH04','CH05'];
+  const schemaVersion = 3;
+  const contentVersion = 'b-1';
+  const cross = [1,3,4,5,7];
+  const developmentSite = 7;
+  const saleSite = 1;
 
   // TA-1 advances through an explanation. TA-2 requires the corresponding game event.
   const steps = [
@@ -31,9 +34,60 @@ const Tutorial = (() => {
     {id:'03-04',type:'TA-2',event:'ledger',target:'[data-system="ledger"]',goal:'회계 장부 열기',instruction:'회계 장부에서 현재 게임의 기록을 확인하세요.'},
     {id:'03-05',type:'TA-2',event:'journal',target:'[data-ac="5"]',goal:'실제 거래 기록 확인',instruction:'회계 장부 AC-5에서 토지 매입, 건설, 유지보수 기록을 확인하세요.'},
     {id:'03-06',type:'TA-1',event:'read-assets',target:'#tutorialNext',goal:'현금과 부동산 자산',instruction:'현재 현금과 5번 부동산의 취득·공사 원가를 비교하세요.'},
-    {id:'03-07',type:'TA-1',event:'read-concept',target:'#tutorialConcept',goal:'현금의 유입과 유출',instruction:'개념 설명에서 A구간의 수입·지출과 현금 변화를 확인하세요.'}
+    {id:'03-07',type:'TA-1',event:'read-concept',target:'#tutorialConcept',goal:'현금의 유입과 유출',instruction:'개념 설명에서 A구간의 수입·지출과 현금 변화를 확인하세요.'},
+    {id:'04-01', type:'TA-1', event:'read', target:'#board', goal:'부동산 개발의 확장', instruction:'십자형으로 공개한 토지, 일반 건물 두 개와 미개발 토지 한 개를 확인하세요.'},
+    {id:'04-02', type:'TA-2', event:'prices', target:'#board', goal:'위치별 토지 가격 비교', instruction:'5번과 주변 토지 등 가격이 다른 두 곳의 증서를 확인하세요.'},
+    {id:'04-03', type:'TA-3', event:'buy', target:'[data-tile="7"]', allowed:['buy'], goal:'추가 토지 매입', instruction:'8번 빈 토지를 선택하고 실제 매입을 확정하세요.'},
+    {id:'04-04', type:'TA-3', event:'build', target:'[data-tile="7"]', allowed:['build'], goal:'추가 일반 건물 건설', instruction:'다음 자기 턴의 8번 토지에 일반 건물을 건설하세요.'},
+    {id:'04-05', type:'TA-2', event:'sell', target:'[data-tile="1"]', allowed:['sell'], goal:'미개발 토지 매각', instruction:'2번 토지를 선택하고 관리 메뉴에서 시스템 매각을 확정하세요.'},
+    {id:'04-06', type:'TA-2', event:'management', target:'[data-system="status"]', goal:'관리 현황표 읽기', instruction:'현황표에서 보유 건물별 등급, 관리 여부와 비용을 확인하세요.'},
+    {id:'04-07', type:'TA-3', event:'batch', target:'[data-system="status"]', allowed:['maintain'], goal:'복수 건물 유지보수', instruction:'관리 현황표에서 복수 또는 전체를 선택하여 두 개 이상 유지보수하세요.'},
+    {id:'04-08', type:'TA-1', event:'read', target:'[data-system="status"]', goal:'이번 턴 관리 결과', instruction:'현황표에서 완료와 미이행을 비교하고 설명을 확인하세요.'},
+    {id:'05-01', type:'TA-1', event:'read', target:'#tutorialConcept', goal:'특수 건물 살펴보기', instruction:'전체 게임판과 개념 설명에서 일반·특수 건물의 차이를 확인하세요.'},
+    {id:'05-02', type:'TA-3', event:'convert', target:'#manage', allowed:['convert','maintain'], goal:'일반 건물의 용도 전환', instruction:'업무·상업·주거용을 하나씩 확보하세요. 작업 재화를 사용했다면 다음 자기 턴을 진행하세요.'},
+    {id:'05-03', type:'TA-2', event:'read', target:'#deed', goal:'주거용 건물의 입주민', instruction:'주거용 건물의 증서에서 입주민과 최대 수용 인원을 확인하세요.'},
+    {id:'05-04', type:'TA-2', event:'read', target:'#deed', goal:'업무용 건물의 영향력', instruction:'업무용 건물의 증서에서 영향력 보기를 열고 주거용 건물과의 관계를 확인하세요.'},
+    {id:'05-05', type:'TA-2', event:'read', target:'#deed', goal:'상업용 건물의 수요', instruction:'상업용 건물의 증서에서 주변 주거 입주민, 유효 수요와 운영 수익을 확인하세요.'},
+    {id:'05-06', type:'TA-2', event:'read', target:'#tutorialConcept', goal:'거리와 영향력 비교', instruction:'개념 설명에서 인접·대각선·두 칸 이상 거리를 각각 비교하세요.'},
+    {id:'05-07', type:'TA-3', event:'remodel', target:'#manage', allowed:['remodel','maintain'], goal:'특수 건물 리모델링', instruction:'특수 건물을 하나 선택해 리모델링한 뒤 실제 강화 결과를 확인하세요.'},
+    {id:'05-08', type:'TA-1', event:'read', target:'#turn', goal:'턴당 작업 제한', instruction:'리모델링에 작업 재화를 사용한 상태와 다음 자기 턴 회복 시점을 확인하세요.'},
+    {id:'05-09', type:'TA-2', event:'effect', target:'#endTurn', allowed:['maintain'], goal:'다음 턴에 적용된 효과', instruction:'다음 자기 턴을 진행한 뒤 시작 보고서의 운영 수익과 강화 효과를 확인하세요.'}
   ].map(step=>({chapter:'CH'+step.id.slice(0,2), safeSave:true, allowed:[], ...step}));
   const chapterSteps = chapter=>steps.filter(step=>step.chapter===chapter);
+
+  function progressCount(record) {
+    if (!record) return 0;
+    return record.step===null ? steps.findLastIndex(step=>step.chapter===record.chapter)+1
+      : steps.findIndex(step=>step.id===record.step);
+  }
+
+  function isB(record) { return ['CH04','CH05'].includes(record.chapter); }
+  function revealed(record,index) {
+    return record.chapter==='CH05' || (record.chapter==='CH04' ? cross.includes(index) : index===center);
+  }
+  function newSectionB() {
+    const game=createGame();
+    const {landPrices,buildCost,conversion,remodeling,maintenance}=Config.economy;
+    const reserves={land:landPrices[developmentSite],build:buildCost,
+      conversion:Object.values(conversion).reduce((total,cost)=>total+cost,0),
+      remodel:remodeling[0],maintenance:3*maintenance.D*5};
+    game.developers[1].cash=Object.values(reserves).reduce((total,cost)=>total+cost,0);
+    game.board[saleSite]={owner:1,landBasis:landPrices[saleSite]};
+    for (const index of [3,4]) {
+      game.board[index]={owner:1,type:0,status:'A',age:0,maintainedThisTurn:false,
+        landBasis:landPrices[index],constructionBasis:buildCost};
+    }
+    beginTurn(game);
+    return game;
+  }
+  function allows(record,index,action,type) {
+    if (!current(record)?.allowed.includes(action) || record.result || !revealed(record,index)) return false;
+    if (!isB(record)) return index===center;
+    if (['buy','build'].includes(action)) return index===developmentSite;
+    if (action==='sell') return index===saleSite;
+    if (action==='convert' && type!==undefined) return !record.converted?.includes(type);
+    return action!=='maintain' || record.step!=='04-07';
+  }
 
   function read(keyName) {
     try { return JSON.parse(localStorage.getItem(keyName)); }
@@ -46,7 +100,7 @@ const Tutorial = (() => {
     const game=record.game;
     return (record.step===null || chapterSteps(record.chapter).some(step=>step.id===record.step)) &&
       game.actor===1 && Array.isArray(game.board) && game.board.length===9 &&
-      game.board.every((tile,index)=>tile && (tile.owner===0 || index===center && tile.owner===1)) &&
+      game.board.every((tile,index)=>tile && (tile.owner===0 || revealed(record,index) && tile.owner===1)) &&
       [game.turnRecords,game.journal,game.evaluations,game.audit].every(Array.isArray) &&
       game.turnRecords.at(-1)?.actor===1 && [1,2].every(id=>Number.isSafeInteger(game.developers?.[id]?.cash));
   }
@@ -55,6 +109,7 @@ const Tutorial = (() => {
     if (record?.schemaVersion===1 && record.contentVersion==='ch01-1') {
       record={...record,schemaVersion,contentVersion,chapter:'CH01'};
     }
+    if (record?.schemaVersion===2 && record.contentVersion==='a-1') record={...record,schemaVersion,contentVersion};
     return valid(record) ? record : null;
   }
   function completionHistory(record) {
@@ -97,6 +152,7 @@ const Tutorial = (() => {
     const history=completionHistory(record);
     if (record.step===null && !history.includes(record.chapter)) history.push(record.chapter);
     if (record.step===null && record.chapter==='CH03' && !history.includes('A')) history.push('A');
+    if (record.step===null && record.chapter==='CH05' && !history.includes('B')) history.push('B');
     localStorage.setItem(key,JSON.stringify({...record,game,selected,history}));
     record.history=history;
   }
@@ -104,7 +160,7 @@ const Tutorial = (() => {
     const chapter=chapters[chapters.indexOf(record.chapter)+1];
     if (record.step!==null || !chapter) return false;
     const entry=JSON.parse(JSON.stringify({game,selected}));
-    const next={...record,chapter,entry,step:chapterSteps(chapter)[0].id};
+    const next={schemaVersion,contentVersion,run:record.run,history:record.history,chapter,entry,step:chapterSteps(chapter)[0].id};
     save(next,game,selected);
     Object.assign(record,next);
     return true;
@@ -112,9 +168,54 @@ const Tutorial = (() => {
   function current(record) {
     return steps.find(step=>step.id===record.step) ?? null;
   }
-  function advance(record,event,game,selected,{result,cashBefore,previous,visible=false}={}) {
+  function nextStep(record,step) {
+    for (const key of ['result','visited','reportTab','system','comparing','distance']) delete record[key];
+    const sequence=chapterSteps(record.chapter);
+    record.step=sequence[sequence.indexOf(step)+1]?.id ?? null;
+    return true;
+  }
+  function advanceB(record,step,game,{result,cashBefore,index,type,before,indices,visible}={}) {
+    if (record.result) {
+      if (!visible) return false;
+      if (step.event==='convert') {
+        delete record.result;
+        if (record.converted.length===3) record.convertedAt=game.turn;
+        return true;
+      }
+      return nextStep(record,step);
+    }
+    if (step.event==='convert' && visible && record.convertedAt<game.turn) return nextStep(record,step);
+    const entry=game.journal.at(-1);
+    const property=game.board[index];
+    const completed={
+      buy:()=>index===developmentSite && property.owner===1 && property.type===undefined,
+      build:()=>index===developmentSite && property.type===0 && !game.result &&
+        game.board.filter(tile=>tile.owner===1 && tile.type===0).length===3,
+      sell:()=>index===saleSite && property.owner===0 && entry.delta===Math.floor(before.landBasis*Config.economy.trade.landRefund),
+      convert:()=>property.owner===1 && property.type===type && before.type===0 && !developer(game).work,
+      remodel:()=>property.owner===1 && property.level===(before.level ?? 0)+1 && !developer(game).work
+    };
+    const category={buy:'land_purchase',build:'building_construction',sell:'sale_proceeds',convert:'conversion',remodel:'remodel'};
+    if (step.event==='batch') {
+      if (!result?.ok || indices.length<2 || cashBefore-developer(game).cash!==result.cost ||
+          !game.journal.slice(-indices.length).every(post=>post.actor===1 && post.category==='maintenance_cost' &&
+            indices.includes(post.property) && game.board[post.property].maintainedThisTurn)) return false;
+      record.result={indices,cost:result.cost};
+    } else if (category[step.event]) {
+      if (!result?.ok || entry?.category!==category[step.event] || entry.property!==index ||
+          entry.actor!==1 || developer(game).cash!==cashBefore+entry.delta ||
+          (step.event!=='sell' && entry.delta!==-result.cost) || !completed[step.event]()) return false;
+      record.result={indices:[index],cost:Math.abs(entry.delta),before,entry:entry.id};
+      if (step.event==='convert') record.converted=[...(record.converted ?? []),type];
+      if (step.event==='remodel') record.remodel={index,before,turn:game.turn};
+    } else return visible ? nextStep(record,step) : false;
+    return true;
+  }
+  function advance(record,event,game,selected,data={}) {
     const step=current(record);
     if (step?.event!==event || game.actor!==1) return false;
+    if (isB(record)) return advanceB(record,step,game,data);
+    const {result,cashBefore,previous,visible=false}=data;
     const property=game.board[center];
     if (event==='select' && (selected!==center || !document.querySelector('#deed').textContent.includes(String(actionCost(center,'buy',game))+' G'))) return false;
     if (event==='read-land' && !(selected===center && property.owner===1 && property.type===undefined)) return false;
@@ -149,13 +250,7 @@ const Tutorial = (() => {
       if (!visible) return false;
     }
     if (step.chapter!=='CH01' && !['turn','maintain'].includes(event) && !visible) return false;
-    delete record.result;
-    delete record.visited;
-    delete record.reportTab;
-    delete record.system;
-    const sequence=chapterSteps(record.chapter);
-    record.step=sequence[sequence.indexOf(step)+1]?.id ?? null;
-    return true;
+    return nextStep(record,step);
   }
-  return {center,steps,chapters,chapterSteps,continueChapter,current,advance,prepare,open,save,progress,completed};
+  return {center,steps,progressCount,isB,revealed,newSectionB,allows,chapters,chapterSteps,continueChapter,current,advance,prepare,open,save,progress,completed};
 })();
