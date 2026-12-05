@@ -21,6 +21,130 @@ const Tutorial = (() => {
     beginTurn(game);
     return game;
   }
+
+  // C-section curriculum definitions; activated only after engine and UI integration.
+  const pendingCSteps = [
+  {
+    "id": "06-01",
+    "type": "TA-1",
+    "event": "read",
+    "goal": "라이벌 정보 확인",
+    "chapter": "CH06",
+    "safeSave": true
+  },
+  {
+    "id": "06-02",
+    "type": "TA-2",
+    "event": "rival",
+    "goal": "지정 라이벌 행동 확인",
+    "chapter": "CH06",
+    "safeSave": true
+  },
+  {
+    "id": "06-03",
+    "type": "TA-2",
+    "event": "list",
+    "goal": "자기 건물 매물 등록",
+    "chapter": "CH06",
+    "safeSave": true
+  },
+  {
+    "id": "06-04",
+    "type": "TA-1",
+    "event": "read",
+    "goal": "등록 후 소유권 유지 확인",
+    "chapter": "CH06",
+    "safeSave": true
+  },
+  {
+    "id": "06-05",
+    "type": "TA-2",
+    "event": "unlist",
+    "goal": "매물 등록 취소",
+    "chapter": "CH06",
+    "safeSave": true
+  },
+  {
+    "id": "06-06",
+    "type": "TA-2",
+    "event": "trade",
+    "goal": "라이벌 매물 확인",
+    "chapter": "CH06",
+    "safeSave": true
+  },
+  {
+    "id": "06-07",
+    "type": "TA-3",
+    "event": "purchase",
+    "goal": "라이벌 건물 인수",
+    "chapter": "CH06",
+    "safeSave": true
+  },
+  {
+    "id": "06-08",
+    "type": "TA-1",
+    "event": "read",
+    "goal": "토지와 건물 소유권 이전 확인",
+    "chapter": "CH06",
+    "safeSave": true
+  },
+  {
+    "id": "07-01",
+    "type": "TA-1",
+    "event": "read",
+    "goal": "한 줄의 건물 승리 조건",
+    "chapter": "CH07",
+    "safeSave": true
+  },
+  {
+    "id": "07-02",
+    "type": "TA-1",
+    "event": "read",
+    "goal": "미개발 토지는 승리 조건에서 제외",
+    "chapter": "CH07",
+    "safeSave": true
+  },
+  {
+    "id": "07-03",
+    "type": "TA-3",
+    "event": "candidate",
+    "goal": "승리 후보 확인",
+    "chapter": "CH07",
+    "safeSave": true
+  },
+  {
+    "id": "07-04",
+    "type": "TA-4",
+    "event": "competition",
+    "goal": "자유 경쟁 시작",
+    "chapter": "CH07",
+    "safeSave": true
+  },
+  {
+    "id": "07-05",
+    "type": "TA-4",
+    "event": "win",
+    "goal": "실제 승리 달성",
+    "chapter": "CH07",
+    "safeSave": true
+  },
+  {
+    "id": "07-06",
+    "type": "TA-1",
+    "event": "outcome",
+    "goal": "승리 결과 확인",
+    "chapter": "CH07",
+    "safeSave": true
+  },
+  {
+    "id": "07-07",
+    "type": "TA-1",
+    "event": "read",
+    "goal": "전체 학습 완료 확인",
+    "chapter": "CH07",
+    "safeSave": true
+  }
+];
   const cross = [1,3,4,5,7];
   const developmentSite = 7;
   const saleSite = 1;
