@@ -205,7 +205,7 @@
 #play .top .button{font-size:12px;min-height:36px;padding:8px 10px}
 .document-open .access{position:fixed;bottom:0;left:50%;transform:translateX(-50%);z-index:7;width:min(calc(100% - 28px),412px);padding:5px 0;background:#dfe5d8}
 #drawer[data-system-panel="ledger"],#drawer[data-system-panel="invest"]{bottom:50px;max-height:calc(100dvh - 50px)}
-#drawer [data-swipe]{touch-action:pan-y;cursor:default}
+#drawer [data-swipe]{touch-action:none;cursor:default}
 #report{max-height:calc(100dvh - 20px);overflow:auto}
 #turnReview{width:min(440px,calc(100% - 16px));max-width:440px;max-height:calc(100dvh - 16px);padding:8px;overflow:auto}
 #turnReview > h2{font-size:17px;margin-bottom:7px}
@@ -293,3 +293,10 @@
 #play .tile[data-lesson-target] .tile-focus{stroke:#41634d;stroke-width:3;stroke-dasharray:6 3}
 #play .tile[data-lesson-target]:focus-visible .tile-focus{stroke:#244c86}
 #tutorialConceptDialog{max-height:calc(100dvh - 24px);overflow:auto}
+
+#drawer .track > i{display:block;height:100%;background:#789277}
+#drawer .track > i.negative{background:#ae7355}
+#drawer .noi-plot{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:3px;margin:10px 0;text-align:center;font-size:10px}
+#drawer .noi-axis{height:48px;position:relative;background:linear-gradient(transparent 49%,#b7c0ae 50%,transparent 51%)}
+#drawer .noi-axis i{position:absolute;inset:auto 15% 50%;background:#789277}
+#drawer .noi-axis i.negative{top:50%;bottom:auto;background:#ae7355}
