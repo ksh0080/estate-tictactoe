@@ -97,7 +97,9 @@ with sync_playwright() as playwright:
         click('[data-tile="0"]')
         check_reason('remodel', '최대 단계 도달')
         page.evaluate('developer(Game).work=0;Game.board[0].maintainedThisTurn=true;renderPlay()')
-        check_reason('remodel', '작업 재화 부족')
+        check_reason('remodel', '최대 단계 도달')
+        page.locator('#actionBody [data-property-action="remodel"]').press('Enter')
+        expect(page.locator('#actionBody .restriction-details')).to_contain_text('작업 재화 부족')
         check_reason('maintain', '이번 턴 관리 완료')
         assert page.evaluate('document.documentElement.scrollWidth===innerWidth')
         assert not errors, errors
