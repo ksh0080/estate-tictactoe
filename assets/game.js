@@ -498,6 +498,11 @@ function renderDeed(){let i=UIState.selected,p=Game.board[i],el=document.querySe
   el.innerHTML=`<h2>부동산 증서 · ${i+1}번</h2><div class="line"><span>${owners[p.owner]} · ${names[p.type]||'미개발 토지'}</span><span>${p.status?'관리 '+p.status:'—'}</span></div><div class="line"><span>예상 운영수익 ${p.type===undefined?'적용 안 됨':p.status==='D'?'중단':currentRent+' G/턴'}</span><span>${!p.owner || lesson?'토지 가격 '+Config.economy.landPrices[i]+' G (임시)':p.type===undefined?'미개발':p.sale?'매물 '+p.sale.price+' G':p.maintainedThisTurn?'이번 턴 관리 완료':''}</span></div>`;
   el.innerHTML += p.type === 3 ? `<p>입주민 ${residents}명</p>` : p.type === 2 ? `<p>유효 수요 ${demand}</p>` : '';
   if (!lesson) {
+    const propertyStatus=[
+      p.maintainedThisTurn && p.sale ? '이번 턴 관리 완료' : '',
+      p.level>0 ? '리모델링 '+p.level+'단계' : ''
+    ].filter(Boolean);
+    if (propertyStatus.length) el.insertAdjacentHTML('beforeend',`<p>${propertyStatus.join(' · ')}</p>`);
     el.querySelector('h2').insertAdjacentHTML('afterbegin','<small>PROPERTY DEED</small> ');
     el.querySelector('h2').insertAdjacentHTML('afterend',deedTileIllustration(p,'gp3-tile'));
     el.insertAdjacentHTML('beforeend',deedDetails(i,p,economy));
