@@ -178,3 +178,8 @@ body:has(#play[data-view="desktop"]) > :is(#propertyConfirm,#notice,#outcome){
   #play[data-view="desktop"] button:not(:disabled):hover{filter:brightness(.94)}
   #play[data-view="desktop"] .tile:not([aria-disabled="true"]):hover > .hit{fill:#244c8622}
 }
+
+/* Allow columns to shrink without changing the existing board or dock dimensions. */
+#play:is([data-view="landscape"],[data-view="desktop"]) .boardwrap{min-inline-size:0}
+#play:is([data-view="landscape"],[data-view="desktop"]) .landscape-right > *{min-inline-size:0}
+#play[data-view="desktop"] .landscape-right > :is(#drawer,#managementPanel){overscroll-behavior:contain}
