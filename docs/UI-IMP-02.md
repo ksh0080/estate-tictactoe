@@ -16,3 +16,13 @@
 프로젝트 하위 경로 정적 서버를 실행하고 `python tests/gp23_browser.py`로 공개 범위, 작업 재화, 각 증서 화면, 영향 대상 이동, 회전, 거래 취소를 확인한다. `node tests/mvp.cjs`와 기존 브라우저 테스트를 회귀에 사용한다. 물리 기기와 승인 시안의 픽셀 일치는 별도 검증 대상이다.
 
 [통합 디자인 명세서](https://app.notion.com/p/42b677151f908151aeb9efa518351e2a) · [UI-IMP-02 작업 기록](https://app.notion.com/p/42e677151f9081739b97d7fa0992fe89) · [UI-IMP-01 체크포인트](https://app.notion.com/p/42e677151f9081bd88bac30c5b391a72)
+
+## UI-IMP-02-FIX-01
+
+- Atlas의 현금·예상 운영수익은 같은 너비로, Terra의 현금은 전체 KPI 너비로 배치한다. 보조 행과 경영 요약은 카드 내부 너비를 사용한다. 현금 증감액과 사유를 오른쪽에 정렬하고 작업 재화 아이콘은 주변 글자 크기에 맞춘다.
+- GP-2의 보유 현금은 `developer().cash`, 실제 운영 지급은 턴 보고서의 `operatingTotal`이다. `income()`은 현재 상태 기준 운영수익 예상액이며, 미이행 유지보수 비용은 실제 지출과 구분한다. 실제 유지보수 지출은 원장의 `maintenance_cost`에 기록된다.
+- 요청에 제공된 학습 자료 정의는 EGI = GPI − 공실·대손 손실 + 기타수입, NOI = EGI − OPEX이다. 자본 지출과 부채 상환 이후의 BTCF는 별개다. PDF 원본은 작업 환경에서 확인하지 못했다. GP-4 v0.2.1의 예시 수치는 게임 규칙으로 적용하지 않는다.
+- GP-4의 기존 `periodOperating()`은 실제 운영 지급과 유지보수 지출만으로 잠정 지표를 표시한다. 게임 원장에는 공실·대손·기타수입, 전체 OPEX, 부채 상환을 공식 회계 지표에 대응시킬 필드가 없다. AC-4 수익률·회수율과 공식 EGI/OPEX/NOI 대응은 미확정이다. 기존 GP-4 표시는 이 단계에서 그대로 두며 GP-2·GP-3에는 NOI를 표시하지 않는다.
+- `python tests/gp23_browser.py`에서 일반 세로 및 개발자 세로·가로·PC의 양측 카드 너비와 팔레트를 확인한다.
+
+[GP-4 v0.2.1 명세](../design/gp-4/GP-4_design_spec_v0.2.1%281%29.md) · [통합 디자인 명세서](https://app.notion.com/p/42b677151f908151aeb9efa518351e2a)

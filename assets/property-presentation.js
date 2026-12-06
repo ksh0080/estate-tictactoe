@@ -42,7 +42,9 @@ function renderDeveloperCards() {
     const allowed=!Game.result && Game.actor===1 && !UIState.review;
     stats.insertAdjacentHTML('beforeend',`<div class="gp2-counts">
       ${deedLine('구입',Game.result?'종료':turn?.planUsed?'사용 완료':'미사용')}${deedLine('작업 재화',workToken(state.work))}</div>
-      ${lastEntry?deedLine('최근 현금 변동',`<span class="${lastEntry.delta<0?'neg':'pos'}">${fmt(lastEntry.delta)}</span> · ${ENTRY_NAMES[lastEntry.category]}`):''}
+      ${lastEntry?`<div class="line gp2-cash-change"><span>최근 현금 변동</span><strong>
+        <span class="${lastEntry.delta<0?'neg':'pos'}">${fmt(lastEntry.delta)}</span><span>${ENTRY_NAMES[lastEntry.category]}</span>
+      </strong></div>`:''}
       <details class="gp2-summary" ${summaryOpen?'open':''}><summary>경영 요약</summary>
       ${deedLine('턴 시작 대비 예상 수익 변화',compared)}
       ${deedLine('턴 시작 대비 토지·건물 변화',countBaseline(properties.length-buildings.length,report?.landCount)+' / '+countBaseline(buildings.length,report?.operatingBuildings.length))}
