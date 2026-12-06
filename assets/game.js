@@ -19,7 +19,6 @@ if (TestEconomy || lesson) {
   document.querySelector('#back').href=lesson ? lessonMenu : '../developer/';
   document.querySelector('#outcome a[href="../"]').href='../developer/';
   document.querySelector('#outcome a[href="./"]').href='../developer/view/';
-  GameView.applyDeveloperLayout(syncDocumentInteraction);
   window.addEventListener('pageshow',()=>{
     if (!DeveloperMode.unlocked()) location.replace('./');
   });
@@ -34,6 +33,9 @@ if (TestEconomy || lesson) {
     normal.searchParams.delete('view');
     history.replaceState(history.state,'',normal);
   }
+}
+if (document.body.hasAttribute('data-developer-game')) {
+  GameView.applyLayout(syncDocumentInteraction,{developer:Boolean(TestEconomy || lesson),tutorial:Boolean(lesson)});
 }
 const saveButton=document.querySelector('#gameSaveStatus');
 const saveDetails=document.querySelector('#gameSaveDetails');
@@ -77,13 +79,14 @@ function persistGame() {
   }
   showSaveStatus('saving');
   try {
+    const currentURL=new URL(location.href);
     saveSlot=GameSave.write(saveMode,saveSlot,saveId,Game,TestEconomy?Config.economy:null,
-      saveURL.searchParams.get('view'));
+      currentURL.searchParams.get('view'));
     lastSavedAt=saveSlot.state.savedAt;
-    saveURL.searchParams.set('run',saveId);
-    saveURL.searchParams.delete('save');
-    saveURL.searchParams.delete('new');
-    history.replaceState(history.state,'',saveURL);
+    currentURL.searchParams.set('run',saveId);
+    currentURL.searchParams.delete('save');
+    currentURL.searchParams.delete('new');
+    history.replaceState(history.state,'',currentURL);
     showSaveStatus('saved');
   } catch (error) {
     showSaveStatus('failed',GameSave.errorMessage(error)+' 현재 진행 상황이 사라질 수 있습니다.');

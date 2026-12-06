@@ -183,3 +183,41 @@ body:has(#play[data-view="desktop"]) > :is(#propertyConfirm,#notice,#outcome){
 #play:is([data-view="landscape"],[data-view="desktop"]) .boardwrap{min-inline-size:0}
 #play:is([data-view="landscape"],[data-view="desktop"]) .landscape-right > *{min-inline-size:0}
 #play[data-view="desktop"] .landscape-right > :is(#drawer,#managementPanel){overscroll-behavior:contain}
+
+/* LTB-2 moves live controls into the board column while preserving the portrait slots. */
+.board-turn-controls{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 8px;min-width:0
+}
+.board-turn-controls + #quickActions{grid-row:2}
+.board-turn-controls ~ .board-stage{grid-row:3}
+#play:is([data-view="landscape"],[data-view="desktop"]) .boardwrap:has(> .board-turn-controls){
+  grid-template-rows:max-content max-content minmax(100px,1fr)
+}
+.board-turn-controls .turn-buttons{width:auto}
+.board-turn-controls #gameSaveDetails{flex-basis:100%;overflow-wrap:anywhere;text-align:center}
+.board-turn-controls #gameSaveStatus{min-height:36px;width:36px;padding:0}
+
+/* LDE-3 uses the right column without changing the document panel placement. */
+body:has(#play[data-view="landscape"]:not([data-tutorial])){
+  --landscape-right:clamp(164px,34vw,330px)
+}
+#play[data-view="desktop"]:not([data-tutorial]) .landscape-right > #deed{
+  flex:1 1 160px;min-height:160px;overflow:auto;overscroll-behavior:contain
+}
+
+@media(min-width:721px){
+  body:has(#play[data-view="desktop"]:not([data-tutorial])){
+    --landscape-right:clamp(216px,35vw,460px)
+  }
+}
+
+@media(min-width:700px){
+  .board-turn-controls{
+    display:grid;grid-template-columns:auto minmax(0,1fr) max-content
+  }
+  .board-turn-controls #gameSaveDetails{grid-column:1/-1}
+  .board-turn-controls .turn-buttons{grid-template-columns:repeat(2,max-content)}
+}
+
+#play[data-view="desktop"] .board-turn-controls{width:min(100%,440px);justify-self:center}
+#play[data-view="landscape"]:not([data-tutorial]) #deed .gp3-tabs button{font-size:inherit;white-space:nowrap}

@@ -39,7 +39,14 @@ with sync_playwright() as playwright:
             assert board['x']+board['width'] <= right['x']+.1
             assert 0 < board['width'] <= 320 and abs(board['height']-board['width']*326/320) < .2, board
             assert board['y'] >= fast['y']+fast['height']-.1, (board,fast)
-            assert board['y']+board['height'] <= height+.1, (width,height,board)
+            if board['y']+board['height'] > height+.1:
+                # LTB-2 and an expanded quick confirmation can exceed a short viewport.
+                wrap = page.locator('.boardwrap')
+                before = wrap.evaluate('element=>element.scrollTop')
+                wrap.evaluate('element=>element.scrollTop=element.scrollHeight')
+                scrolled = bounds('#board')
+                assert scrolled['y']+scrolled['height'] <= height+.1, (width,height,scrolled)
+                wrap.evaluate('(element, value)=>element.scrollTop=value', before)
             assert page.evaluate('document.documentElement.scrollWidth===innerWidth')
 
         page.goto(urljoin(BASE,'settings/'))
