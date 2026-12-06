@@ -35,8 +35,13 @@ function renderDeveloperCards() {
     const evaluation=Game.evaluations.findLast(entry=>entry.actor===1);
     const maintenance=buildings.filter(tile=>!tile.maintainedThisTurn)
       .reduce((sum,tile)=>sum+(Config.economy.maintenance[tile.status] ?? 0),0);
-    const historyIncome=report?.operatingTotal;
-    const expectedAtStart=report?.operatingBuildings.reduce((sum,item)=>sum+item.amount,0);
+    const actual=periodOperating(turn,entriesFor(Game,turn,actor));
+    const expectedOpex=buildings.every(tile=>Number.isFinite(Config.economy.maintenance[tile.status]))
+      ? buildings.reduce((sum,tile)=>sum+Config.economy.maintenance[tile.status],0) : null;
+    const openTurn=Game.actor===actor && !Game.result && turn?.status!=='종료';
+    const endIncome=openTurn ? calculateEvaluation(Game).expectedIncome : turn?.evaluationId!=null ? turn.expectedIncomeAtEnd : null;
+    const accountingAmount=value=>Number.isFinite(value)?deedAmount(value):'미산정';
+    const expectedAtStart=report?.operatingBuildings?.reduce((sum,item)=>sum+item.amount,0);
     const compared=Number.isFinite(expectedAtStart)?fmt(expected-expectedAtStart):'기록 없음';
     const countBaseline=(current,initial)=>Number.isInteger(initial)?String(current-initial).replace(/^([1-9])/,'+$1'):'기록 없음';
     const allowed=!Game.result && Game.actor===1 && !UIState.review;
@@ -47,8 +52,13 @@ function renderDeveloperCards() {
       </strong></div>`:''}
       <details class="gp2-summary" ${summaryOpen?'open':''}><summary>경영 요약</summary>
       ${deedLine('턴 시작 대비 예상 수익 변화',compared)}
-      ${deedLine('턴 시작 대비 토지·건물 변화',countBaseline(properties.length-buildings.length,report?.landCount)+' / '+countBaseline(buildings.length,report?.operatingBuildings.length))}
-      ${deedLine('이번 턴 실제 운영 지급',deedAmount(historyIncome))}
+      ${deedLine('턴 시작 대비 토지·건물 변화',countBaseline(properties.length-buildings.length,report?.landCount)+' / '+countBaseline(buildings.length,report?.operatingBuildings?.length))}
+      ${deedLine('이번 턴 실제 운영 지급 (EGI)',accountingAmount(actual.egi))}
+      ${deedLine('실제 유지보수 지출 (OPEX)',accountingAmount(actual.opex))}
+      ${deedLine('실제 NOI',accountingAmount(actual.noi))}
+      ${deedLine('턴 종료 예상 EGI',accountingAmount(endIncome))}
+      ${deedLine('현재 조건 예상 OPEX · 전체 건물 1회',accountingAmount(expectedOpex))}
+      ${deedLine('현재 조건 예상 NOI',accountingAmount(expectedOpex===null?null:expected-expectedOpex))}
       ${deedLine('미이행 건물 유지보수 비용',deedAmount(maintenance))}
       ${deedLine('다음 자기 턴 예약 투자금',state.pendingEvaluationId!=null?deedAmount(state.pendingInvestment):'예약 없음')}
       ${deedLine('최근 확정 평가 등급',evaluation?.grade ?? '기록 없음')}
