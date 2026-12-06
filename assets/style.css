@@ -363,3 +363,47 @@ button[aria-disabled="true"]{opacity:.7}
 #play #actionPanel .action-with-reason > button{flex:0 1 auto;min-inline-size:0}
 #play ~ :where(#propertyConfirm,#managementConfirm,#notice,#outcome){max-block-size:calc(100dvh - 16px);overflow:auto;overscroll-behavior:contain}
 #play ~ :where(#propertyConfirm,#managementConfirm,#notice,#outcome) :is(.record,.line) > *{min-inline-size:0;overflow-wrap:anywhere}
+
+/* GP-2 v0.2, scoped to the two developer cards. */
+#play .gp2-card{--company-line:#658CA7;--company-tint:#E2EDF3;--company-owner:#B6D0E1;background:#F8F7EA;color:#304E3C;border-color:#B9A98B;border-inline-start-color:var(--company-line);border-inline-start-width:4px}
+#play .gp2-card.rival{--company-line:#B17D60;--company-tint:#F3E4D8;--company-owner:#E1BDA5}
+#play .gp2-card header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:3px;background:var(--company-owner)}
+.gp2-state{display:inline-flex;align-items:center;gap:4px}
+.gp2-card.active .gp2-state::before{content:"";inline-size:.7em;block-size:.7em;border-radius:50%;background:#41634D}
+.gp2-card .stats{display:grid;gap:5px;overflow-wrap:anywhere}
+.gp2-card :is(.gp2-kpis,.gp2-counts,.gp2-links){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+.gp2-card .line{display:flex;justify-content:space-between;align-items:center;gap:4px}
+.gp2-card .line strong{font-size:inherit;text-align:end;color:inherit}
+.gp2-kpis .line{padding:4px;background:var(--company-tint)}
+.gp2-summary{background:#E9ECDD;padding:4px}
+.gp2-links button{font:inherit;padding:5px}
+.gp2-work{display:inline-flex!important;align-items:center;gap:4px}
+.gp2-work svg{inline-size:1.75rem;block-size:auto}
+.gp2-work .work-face{fill:#A7B49B;stroke:#657D63;stroke-width:1.5}
+.gp2-work .work-tool{fill:#F8F7EA}
+.gp2-work[data-used="true"] .work-face{fill:#E9ECDD;stroke:#929E88;stroke-dasharray:3 2}
+
+/* GP-3 v0.2 retains the board's existing ownership palette. */
+#deed:has(.gp3-tabs){background:#F8F7EA;color:#304E3C;border-color:#B9A98B;overflow-wrap:anywhere}
+.gp3-tile{float:inline-end;inline-size:3.5rem;max-inline-size:25%;margin-inline-start:6px}
+.gp3-tabs{clear:both;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
+#deed .gp3-tabs button{margin:0;min-inline-size:0;padding-inline:2px}
+.gp3-tabs button[aria-pressed="true"]{background:#657D63;color:#fff}
+.gp3-detail{margin-block-start:6px}
+.gp3-detail .line{border-block-end:1px solid #929E88;padding:3px 0}
+.gp3-detail .line strong{text-align:end}
+.gp3-map{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));inline-size:min(100%,9rem);gap:3px}
+.gp3-map span{border:1px solid #929E88;background:#E9ECDD;text-align:center;padding:2px}
+.gp3-map [data-current="true"]{outline:2px solid #E9C45F;outline-offset:-2px}
+.gp3-map [data-direction="in"]{color:#237A78;border-color:#237A78}
+.gp3-map [data-direction="out"]{color:#AE7355;border-color:#AE7355}
+.gp3-donut{inline-size:4rem;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#F8F7EA 46%,transparent 48%),conic-gradient(#B6D0E1 var(--land),#658CA7 var(--land) var(--built),#657D63 var(--built))}
+#deed:has(.gp3-tabs){border-inline-start-width:4px}
+#deed[data-owner="1"]:has(.gp3-tabs){border-inline-start-color:#658CA7}
+#deed[data-owner="2"]:has(.gp3-tabs){border-inline-start-color:#B17D60}
+#deed h2 small{display:block;font-size:.75em;color:#304E3C}
+.gp3-expand{clear:both;margin-block-start:4px}
+#play[data-view="desktop"]:not([data-tutorial]) #deed{block-size:160px;overflow:auto;overscroll-behavior:contain}
+.gp3-trade-preview{display:flex;align-items:center;gap:6px}
+.gp3-trade-preview span{display:grid;text-align:center;gap:2px}
+.gp3-trade-preview svg{inline-size:2rem}
