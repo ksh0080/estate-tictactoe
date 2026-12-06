@@ -27,10 +27,42 @@ with sync_playwright() as playwright:
         expect(page.locator('.gp2-card.rival')).to_contain_text('Terra')
         assert '예상 운영수익' not in page.locator('#rivalStats').inner_text()
         page.click('.gp2-summary summary')
+        for actor in ('player','rival'):
+            card=page.locator(f'.gp2-card.{actor}')
+            widths=card.evaluate("""card => {
+              const width = element => element.getBoundingClientRect().width;
+              const stats = card.querySelector('.stats');
+              const padding = getComputedStyle(stats);
+              const kpis = card.querySelector('.gp2-kpis');
+              return {
+                content: width(stats) - parseFloat(padding.paddingLeft) - parseFloat(padding.paddingRight),
+                kpis: width(kpis), counts: width(card.querySelector('.gp2-counts')),
+                cells: [...kpis.children].map(width),
+                summary: card.querySelector('.gp2-summary')?.getBoundingClientRect().width,
+                fits: stats.scrollWidth === stats.clientWidth,
+                background: getComputedStyle(card).backgroundColor,
+                stripe: getComputedStyle(card).borderInlineStartColor
+              };
+            }""")
+            assert widths['fits'], (view,actor,widths)
+            assert abs(widths['kpis']-widths['content'])<1, (view,actor,widths)
+            assert abs(widths['counts']-widths['content'])<1, (view,actor,widths)
+            assert widths['background']=='rgb(248, 247, 234)', (view,actor,widths)
+            if actor=='player':
+                assert abs(widths['cells'][0]-widths['cells'][1])<1, (view,actor,widths)
+                assert abs(widths['summary']-widths['content'])<1, (view,actor,widths)
+                assert widths['stripe']=='rgb(101, 140, 167)', (view,actor,widths)
+            else:
+                assert abs(widths['cells'][0]-widths['content'])<1, (view,actor,widths)
+                assert widths['stripe']=='rgb(177, 125, 96)', (view,actor,widths)
+            print(view,actor,'GP-2 full-width layout and palette passed',flush=True)
         expect(page.locator('.gp2-summary')).to_contain_text('이번 턴 실제 운영 지급')
         expect(page.locator('#playerStats')).to_contain_text('예상 운영수익')
         expect(page.locator('.gp2-summary')).to_contain_text('미이행 건물 유지보수 비용')
-        expect(page.locator('.gp2-summary')).not_to_contain_text('NOI')
+        expect(page.locator('.gp2-summary')).to_contain_text('실제 NOI')
+        expect(page.locator('.gp2-summary')).to_contain_text('현재 조건 예상 NOI')
+        expect(page.locator('.gp2-summary')).to_contain_text('턴 종료 예상 EGI')
+        expect(page.locator('.gp2-summary')).not_to_contain_text('잠정 예상 NOI')
         page.click('[data-gp2-system="ledger"]')
         expect(page.locator('[data-ac="1"]')).to_have_attribute('aria-pressed','true')
         page.click('#drawerClose')
@@ -43,6 +75,21 @@ with sync_playwright() as playwright:
           developer(Game).work=0;
           renderPlay();
         }""")
+        page.evaluate("""()=>{
+          Game.board[4].maintainedThisTurn=true;
+          renderPlay();
+        }""")
+        summary=page.locator('.gp2-summary')
+        expect(summary.locator('.line').filter(has_text='예상 OPEX')).to_contain_text('10 G')
+        expect(summary.locator('.line').filter(has_text='미이행 건물 유지보수 비용')).to_contain_text('0 G')
+        page.evaluate("""()=>{
+          const report=Game.currentTurn.report;
+          Game.currentTurn.report=null;
+          renderDeveloperCards();
+          Game.currentTurn.report=report;
+        }""")
+        expect(summary.locator('.line').filter(has_text='실제 NOI')).to_contain_text('미산정')
+        page.evaluate('renderDeveloperCards()')
         expect(page.locator('.gp2-work')).to_have_text('0/1')
         page.click('[data-tile="4"]')
         page.click('.gp3-expand summary')

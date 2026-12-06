@@ -871,10 +871,13 @@ function chartTrack(value, max, height=9) {
   const width=max>0?Math.min(100,Math.abs(value)/max*100):0;
   return `<div class="track" aria-hidden="true" style="height:${height}px"><i class="${value<0?'negative':''}" style="width:${width}%"></i></div>`;
 }
-function periodOperating(entries) {
-  const egi=amountFor(entries,'operating_income');
-  const opex=-amountFor(entries,'maintenance_cost');
-  return {egi,opex,noi:egi-opex};
+function periodOperating(turn,entries) {
+  const complete=Array.isArray(turn?.entryIds) && turn.entryIds.length===entries.length
+    && entries.every(entry=>Number.isSafeInteger(entry.delta));
+  const recordedIncome=amountFor(entries,'operating_income');
+  const egi=complete && turn.report?.operatingTotal===recordedIncome ? recordedIncome : null;
+  const opex=complete ? -amountFor(entries,'maintenance_cost') : null;
+  return {egi,opex,noi:egi===null||opex===null ? null : egi-opex};
 }
 function ledgerContent(i) {
   const game = Game;
@@ -884,22 +887,24 @@ function ledgerContent(i) {
   const buildings = properties.filter(p=>p.type!==undefined);
   const periods=game.turnRecords.filter(turn=>turn.actor===owner);
   const paidBuildings=game.currentTurn.report?.operatingBuildings ?? [];
-  const {egi,opex,noi}=periodOperating(cash.entries);
+  const turn=periods.at(-1);
+  const {egi,opex,noi}=periodOperating(turn,cash.entries);
+  const actual=value=>value===null?'미산정':value+' G';
   const bookAssets=cash.closing+properties.reduce((sum,p)=>sum+propertyBasis(p),0);
   const line=(label,value,style='')=>`<div class="line ${style==='sum'?style:''}"><span>${label}</span><b class="${style==='sum'?'':style}">${value}</b></div>`;
   const note=text=>`<p class="note">${text}</p>`;
   const metric=(label,value)=>`<div class="metric"><small>${label}</small><strong>${value}</strong></div>`;
   const record=entry=>`<div class="line" data-entry-id="${entry.id}"><span>${ENTRY_NAMES[entry.category]}${entry.property===null?'':' · '+(entry.property+1)+'번'}</span><b class="${entry.delta<0?'neg':'pos'}">${fmt(entry.delta)}</b></div>`;
-  const operatingNote='잠정 기준 · EGI는 실제 운영 지급액, OPEX는 유지보수 지출, NOI는 두 값의 차이입니다.';
+  const operatingNote='실제 기준 · EGI는 지급 운영수익, OPEX는 유지보수 지출, NOI는 두 값의 차이입니다.';
   if (i===0) {
-    const recent=periods.slice(-6).map(turn=>({turn:turn.turn,...periodOperating(entriesFor(game,turn,owner))}));
+    const recent=periods.slice(-6).map(turn=>({turn:turn.turn,...periodOperating(turn,entriesFor(game,turn,owner))})).filter(entry=>entry.noi!==null);
     const highest=Math.max(0,...recent.map(entry=>Math.abs(entry.noi)));
     const trend=recent.map(({turn,noi:value})=>`<div><span>${value} G</span>
       <div class="noi-axis" aria-hidden="true"><i data-noi="${value}" class="${value<0?'negative':''}" style="height:${highest?Math.abs(value)/highest*50:0}%"></i></div>
       <span>제${turn}턴</span></div>`).join('');
-    return `<div class="metrics">${metric('보유 현금',cash.closing+' G')}${metric('장부 기준 총자산',bookAssets+' G')}${metric('턴당 NOI · 잠정',noi+' G')}${metric('현금 증감',fmt(cash.closing-cash.opening))}</div>
+    return `<div class="metrics">${metric('보유 현금',cash.closing+' G')}${metric('장부 기준 총자산',bookAssets+' G')}${metric('턴당 NOI · 실제',actual(noi))}${metric('현금 증감',fmt(cash.closing-cash.opening))}</div>
       <h3>NOI 추이</h3>${trend?`<div class="noi-plot">${trend}</div>`:note('기록 없음')}
-      <h3>운영 현황</h3>${line('추정 순자산','산식 미확정')}${line('운영 건물',buildings.filter(p=>p.status!=='D').length+'개')}${line('미개발 토지',(properties.length-buildings.length)+'개')}${line('이번 턴 실제 운영 수익',egi+' G')}${note(operatingNote)}`;
+      <h3>운영 현황</h3>${line('추정 순자산','산식 미확정')}${line('운영 건물',buildings.filter(p=>p.status!=='D').length+'개')}${line('미개발 토지',(properties.length-buildings.length)+'개')}${line('이번 턴 실제 운영 수익',actual(egi))}${note(operatingNote)}`;
   }
   if (i===1) {
     const operatingRows = new Map(paidBuildings.map(p=>[p.index,{...p,expense:0}]));
@@ -910,9 +915,9 @@ function ledgerContent(i) {
     }
     const details=[...operatingRows.values()].map(p=>`<tr><td>${p.index+1}번 ${names[p.type]??'건물'}</td><td>${p.amount} G</td><td>${p.expense} G</td><td>${p.amount-p.expense} G</td></tr>`).join('');
     return `<div class="section">건물별 실제 지급·유지보수</div><table><thead><tr><th>건물</th><th>EGI</th><th>OPEX</th><th>NOI</th></tr></thead>
-      <tbody>${details||'<tr><td colspan="4">기록 없음</td></tr>'}<tr class="total"><td>합계</td><td>${egi} G</td><td>${opex} G</td><td>${noi} G</td></tr></tbody></table>
-      <h3>운영수익 합계</h3>${line('실제 지급 운영 수익',egi+' G','sum')}${line('유효 총수입 (EGI) · 잠정',egi+' G')}
-      ${line('운영비용 (OPEX) · 잠정',opex+' G')}${line('순영업소득 (NOI) · 잠정',noi+' G')}
+      <tbody>${details||'<tr><td colspan="4">기록 없음</td></tr>'}<tr class="total"><td>합계</td><td>${actual(egi)}</td><td>${actual(opex)}</td><td>${actual(noi)}</td></tr></tbody></table>
+      <h3>운영수익 합계</h3>${line('실제 지급 운영 수익',actual(egi),'sum')}${line('유효 총수입 (EGI) · 실제',actual(egi))}
+      ${line('운영비용 (OPEX) · 실제',actual(opex))}${line('순영업소득 (NOI) · 실제',actual(noi))}
       ${line('다음 턴 예상 운영수익',income(game)+' G')}${note(operatingNote+' 예상액은 현재 상태 기준입니다.')}`;
   }
   if (i===2) {
