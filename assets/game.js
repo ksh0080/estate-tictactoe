@@ -399,11 +399,8 @@ const dialog = document.querySelector('#notice');
 document.querySelector('#close').onclick = () => dialog.close();
 const names=['일반','업무','상업','주거'];const owners=['미소유','플레이어','라이벌'];const statusColors={A:'#91B18A',B:'#E5CA82',C:'#DCA16E',D:'#B9766D'};
 function renderPlay(){
-  let count=o=>Game.board.filter(p=>p.owner===o&&p.type!==undefined).length;
-  let active=Game.actor,player=developer(Game,1),rival=developer(Game,2);
-  document.querySelector('#rivalStats').innerHTML=`<div><span>보유 자본</span><strong>${rival.cash} G</strong></div><div><span>예상 수익</span>${income(Game,2)} G</div><div><span>건물</span>${count(2)}개</div>`;
-  document.querySelector('#playerStats').innerHTML=`<div><span>보유 자본</span><strong>${player.cash} G</strong></div><div><span>예상 수익</span>${income(Game,1)} G</div><div><span>건물</span>${count(1)}개</div><div><span>작업 재화</span>${player.work}</div>`;
-  document.querySelector('.rival').classList.toggle('active',active===2);document.querySelector('.player').classList.toggle('active',active===1);
+  const active=Game.actor;
+  renderDeveloperCards();
   const activeTurn = Game.currentTurn;
   const allowed = canPlayerAct();
   document.querySelector('#turn').innerHTML = `<div>제 ${Game.turn}턴 · ${ACTOR_NAMES[active]} · ${Game.result?'게임 종료':activeTurn.status}</div>
@@ -490,13 +487,46 @@ function renderBoard(){
  });
 }
 function renderDeed(){let i=UIState.selected,p=Game.board[i],el=document.querySelector('#deed');
+  const scroll=el.scrollTop;
+  const openGroups=new Set([...el.querySelectorAll('.gp3-detail details')].flatMap((item,index)=>item.open?[index]:[]));
   el.classList.toggle('is-unselected',!p);
   if (!p) delete el.dataset.property;
-  else el.dataset.property=String(i);
+  else {el.dataset.property=String(i);el.dataset.owner=String(p.owner);}
   if(!p){el.innerHTML='<h2>부동산 정보</h2><p>게임판에서 부동산을 선택하세요. · 관리·평가는 후속 기능이 포함됩니다.</p>';return}
-  const {amount:currentRent,residents,demand}=operatingEconomy(Game.board)[i];
-  el.innerHTML=`<h2>부동산 증서 · ${i+1}번</h2><div class="line"><span>${owners[p.owner]} · ${names[p.type]||'미개발 토지'}</span><span>${p.status?'관리 '+p.status:'—'}</span></div><div class="line"><span>임대수익 ${currentRent} G/턴</span><span>토지 가격 ${Config.economy.landPrices[i]} G (임시)</span></div>`;
+  const economy=operatingEconomy(Game.board)[i];
+  const {amount:currentRent,residents,demand}=economy;
+  el.innerHTML=`<h2>부동산 증서 · ${i+1}번</h2><div class="line"><span>${owners[p.owner]} · ${names[p.type]||'미개발 토지'}</span><span>${p.status?'관리 '+p.status:'—'}</span></div><div class="line"><span>예상 운영수익 ${p.type===undefined?'적용 안 됨':p.status==='D'?'중단':currentRent+' G/턴'}</span><span>${!p.owner || lesson?'토지 가격 '+Config.economy.landPrices[i]+' G (임시)':p.type===undefined?'미개발':p.sale?'매물 '+p.sale.price+' G':p.maintainedThisTurn?'이번 턴 관리 완료':''}</span></div>`;
   el.innerHTML += p.type === 3 ? `<p>입주민 ${residents}명</p>` : p.type === 2 ? `<p>유효 수요 ${demand}</p>` : '';
+  if (!lesson) {
+    const propertyStatus=[
+      p.maintainedThisTurn && p.sale ? '이번 턴 관리 완료' : '',
+      p.level>0 ? '리모델링 '+p.level+'단계' : ''
+    ].filter(Boolean);
+    if (propertyStatus.length) el.insertAdjacentHTML('beforeend',`<p>${propertyStatus.join(' · ')}</p>`);
+    el.querySelector('h2').insertAdjacentHTML('afterbegin','<small>PROPERTY DEED</small> ');
+    el.querySelector('h2').insertAdjacentHTML('afterend',deedTileIllustration(p,'gp3-tile'));
+    el.insertAdjacentHTML('beforeend',deedDetails(i,p,economy));
+    el.querySelector('.gp3-expand').addEventListener('toggle',event=>{
+      if (event.currentTarget.isConnected) UIState.deedExpanded=event.currentTarget.open;
+    });
+    el.querySelectorAll('.gp3-detail details').forEach((item,index)=>{if (openGroups.has(index)) item.open=true;});
+    el.querySelectorAll('[data-deed-tab]').forEach(button=>button.onclick=event=>{
+      UIState.deedTab=Number(button.dataset.deedTab);
+      UIState.deedTarget=null;
+      renderDeed();
+      focusAfterKeyboard(event,el.querySelector(`[data-deed-tab="${UIState.deedTab}"]`));
+    });
+    el.querySelectorAll('[data-deed-preview]').forEach(button=>button.onclick=event=>{
+      UIState.deedTarget=Number(button.dataset.deedPreview);
+      renderDeed();
+      focusAfterKeyboard(event,el.querySelector(`[data-deed-move="${UIState.deedTarget}"]`));
+    });
+    el.querySelectorAll('[data-deed-move]').forEach(button=>button.onclick=()=>selectProperty(Number(button.dataset.deedMove)));
+    el.querySelector('[data-deed-action]')?.addEventListener('click',event=>{
+      const action=event.currentTarget.dataset.deedAction;
+      openPropertyAction(i,action,['unlist','purchase'].includes(action)?'GP-8':'GP-7');
+    });
+  }
   if (canPlayerAct() && UIState.system!=='status') {
     el.insertAdjacentHTML('beforeend','<button id="clearProperty">선택 해제</button>');
     document.querySelector('#clearProperty').onclick=event=>{
@@ -513,7 +543,7 @@ function renderDeed(){let i=UIState.selected,p=Game.board[i],el=document.querySe
       focusAfterKeyboard(event,document.querySelector('#showInfluence'));
     };
   }
-
+  el.scrollTop=scroll;
 }
 const menuActions = {
   plan:PURCHASE_ACTIONS,
@@ -732,7 +762,7 @@ quickActions.addEventListener('click',event=>{
 const propertyConfirm=document.querySelector('#propertyConfirm');
 const confirmProperty=document.querySelector('#confirmProperty');
 let proposedAction=null;
-function openPropertyAction(index,action) {
+function openPropertyAction(index,action,documentName) {
   if (!canPlayerAct() || propertyConfirm.open || managementConfirm.open) return;
   const error=propertyActionError(index,action);
   if (error) return explainPropertyAction(index,action);
@@ -747,7 +777,7 @@ function openPropertyAction(index,action) {
   const type=action==='convert'?availableConversion(index):undefined;
   proposedAction={index,action,turn:Game.currentTurn};
   document.querySelector('#propertyConfirmTitle').textContent=
-    `${['purchase','list','unlist','sell'].includes(action)?'GP-8':'GP-7'} · ${ACTION_NAMES[action]}`;
+    `${documentName ?? (['purchase','list','unlist','sell'].includes(action)?'GP-8':'GP-7')} · ${ACTION_NAMES[action]}`;
   document.querySelector('#conversionType').hidden=action!=='convert';
   if (action==='convert') document.querySelector('#conversionChoice').value=type;
   updatePropertyConfirmation();
@@ -1127,6 +1157,7 @@ function selectProperty(index) {
   if (!canPlayerAct() || !lessonTile(index) || ['ledger','invest'].includes(UIState.system)) return;
   UIState.quickAction=null;
   UIState.restriction=null;
+  UIState.deedTarget=null;
   UIState.selected = index;
   UIState.influence = false;
   const management = UIState.management;
@@ -1656,7 +1687,7 @@ function scheduleRivalStep() {
   if (Game.result || rivalTimer !== null || Game.actor !== RIVAL) return;
   if (rivalRun?.game !== Game || rivalRun.turn !== Game.currentTurn) {
     rivalRun = {game: Game, turn: Game.currentTurn, acted: Game.currentTurn.status==='자유 행동'};
-    rivalActivity.textContent = '라이벌 턴 시작 · 균형형 AI 판단 중';
+    rivalActivity.textContent = 'Terra · 라이벌 턴 진행 중';
   }
   const run = rivalRun;
   const delay = run.acted ? BalancedAI.config.delay.result : BalancedAI.config.delay.thinking;
