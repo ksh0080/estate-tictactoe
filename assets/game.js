@@ -422,7 +422,8 @@ function renderPlay(){
     const label=action==='endTurn'?'턴 종료':'관리';
     const reason=!allowed ? Game.result?'게임 종료':active!==1?'라이벌 턴':'보고서 확인'
       : tutorialLimited?'학습 제한':'';
-    button.innerHTML=`<span class="control-face">${label}${reason?` <small>${reason}</small>`:''}</span>`;
+    const content=label+(reason?` <small>${reason}</small>`:'');
+    button.innerHTML=action==='manage'?content:`<span class="control-face">${content}</span>`;
   }
   if (activeTurn.planUsed) {
     if (UIState.action==='plan') UIState.action=null;
@@ -572,10 +573,11 @@ function renderActionPanel() {
       : Number.isInteger(restriction.index) ? actionCost(restriction.index,restriction.action,Game,type) : null);
 
   const error=pending && property ? propertyActionError(index,pending) : '';
-  const targetOptions=property ? '' : (lesson ? menuActions[mode].filter(action=>lessonStep()?.allowed.includes(action)) : menuActions[mode]).map(action=>
+  const actions=menuActions[mode] ?? [];
+  const targetOptions=property ? '' : actions.filter(action=>!lesson || lessonStep()?.allowed.includes(action)).map(action=>
     `<button type="button" data-select-action="${action}" aria-pressed="${pending===action}">${ACTION_NAMES[action]}</button>`).join('');
   const selectedOptions=options?.length
-    ? `<div aria-label="${index+1}번 부동산 행동">${options.map(option=>propertyActionButton(index,option)).join('')}</div>`
+    ? `<div aria-label="${index+1}번 부동산 행동">${options.map(option=>propertyActionButton(index,option,Boolean(restrictionMarkup && restriction.index===index && restriction.action===option.action))).join('')}</div>`
     : '';
   document.querySelector('#actionBody').innerHTML=`
     ${restrictionMarkup ?? ''}
@@ -639,14 +641,14 @@ function explainPropertyAction(index,action) {
   renderActionPanel();
   document.querySelector('#actionPanel').scrollIntoView({block:'nearest'});
 }
-function propertyActionButton(index,{action}) {
+function propertyActionButton(index,{action},reasonInDetails) {
   const type=action==='convert'?availableConversion(index):undefined;
   const error=propertyActionError(index,action);
-  const cost=error?'':actionCost(index,action,Game,type);
+  const cost=actionCost(index,action,Game,type);
   const label=ACTION_NAMES[action];
   const suffix=action==='convert'?'용도별 비용 확인':cost?cost+' G':'';
-  const button=`<button class="propertyAction" data-property-action="${action}" data-property-index="${index}" ${error?'aria-disabled="true"':''}>${label}${error?` <small>${error}</small>`:''}${!error && suffix?' · '+suffix:''}</button>`;
-  return error ? `<span class="action-with-reason"><span class="action-reason">${error}</span>${button}</span>` : button;
+  const button=`<button class="propertyAction" data-property-action="${action}" data-property-index="${index}" ${error?'aria-disabled="true"':''}>${label}${suffix?' · '+suffix:''}</button>`;
+  return error && !reasonInDetails ? `<span class="action-with-reason"><span class="action-reason">${error}</span>${button}</span>` : button;
 }
 function currentQuickAction() {
   const pending=UIState.quickAction;
@@ -673,8 +675,8 @@ function renderQuickActions() {
     quick.innerHTML=quickActionOptions().map(({action})=>{
       const blocked=PURCHASE_ACTIONS.includes(action) && !canPlayerPlan();
       const reason=propertyActionError(UIState.selected,action);
-      const button=`<button type="button" data-quick-action="${action}" ${blocked?'aria-disabled="true" aria-describedby="quickActionReason"':''}><span class="control-face">${ACTION_NAMES[action]}${reason?` <small>${reason}</small>`:''}</span></button>`;
-      return blocked ? `<span class="action-with-reason"><span id="quickActionReason" class="action-reason" role="status">${propertyActionError(UIState.selected,action)}</span>${button}</span>` : button;
+      const button=`<button type="button" data-quick-action="${action}" ${blocked?'aria-disabled="true" aria-describedby="quickActionReason"':''}><span class="control-face">${ACTION_NAMES[action]}${reason && !blocked?` <small>${reason}</small>`:''}</span></button>`;
+      return blocked ? `<span class="action-with-reason"><span id="quickActionReason" class="action-reason" role="status">${reason}</span>${button}</span>` : button;
     }).join('');
     return;
   }
