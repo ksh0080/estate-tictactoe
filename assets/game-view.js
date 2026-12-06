@@ -54,11 +54,13 @@ const GameView = (() => {
     }
   }
 
-  function applyDeveloperLayout(onLayoutChange) {
+  function applyLayout(onLayoutChange, {developer, tutorial}) {
     const play = document.querySelector('#play');
     const board = play.querySelector('.boardwrap');
     const requested = new URLSearchParams(location.search).get('view');
-    play.querySelector('.top').append(play.querySelector('#developerGameBadge'));
+    if (developer) play.querySelector('.top').append(play.querySelector('#developerGameBadge'));
+    const turnControls = document.createElement('div');
+    turnControls.className = 'board-turn-controls';
     const left = document.createElement('div');
     const right = document.createElement('div');
     const dockSpace = matchMedia('(min-width: 1120px) and (min-height: 560px)');
@@ -73,7 +75,9 @@ const GameView = (() => {
     }
 
     const modules = [
-      ...['.rival','.player-property','#turn','#rivalActivity','.turn-buttons','.access'].map(selector=>place(selector,left)),
+      ...['.rival','.player-property',...(tutorial ? ['#turn','#rivalActivity','.turn-buttons'] : ['#rivalActivity']),'.access'].map(selector=>place(selector,left)),
+      ...(!tutorial ? ['#gameSaveStatus','#turn','.turn-buttons','#gameSaveDetails']
+        .map(selector=>place(selector,turnControls)) : []),
       ...['.actions','#deed','#actionPanel','#tutorialPanel'].filter(selector=>play.querySelector(selector)).map(selector=>place(selector,right))
     ];
 
@@ -93,6 +97,7 @@ const GameView = (() => {
       if (columns && !hadColumns) {
         board.before(left);
         board.after(right);
+        if (!tutorial) board.prepend(turnControls);
         for (const {node,column} of modules) column.append(node);
       } else if (hadColumns && !columns) {
         for (const {node,slot} of modules) slot.after(node);
@@ -101,6 +106,7 @@ const GameView = (() => {
       // Rehome live panels before detaching a column. Review keeps its borrowed panels.
       updatePanels();
       if (!columns) {
+        turnControls.remove();
         left.remove();
         right.remove();
       }
@@ -110,12 +116,13 @@ const GameView = (() => {
     dockSpace.addEventListener('change', () => {
       if (play.dataset.view==='desktop') updatePanels();
     });
-    applyView(isValid(requested) ? requested : 'portrait');
+    applyView(developer ? (isValid(requested) ? requested : 'portrait') : defaultView());
     if (isMobile()) {
       const orientation = matchMedia('(orientation: portrait)');
       orientation.addEventListener('change', () => {
         const view = mobileView(orientation);
         applyView(view);
+        if (!developer) return;
         const current = new URL(location.href);
         current.searchParams.set('view', view);
         history.replaceState(history.state, '', current);
@@ -123,5 +130,5 @@ const GameView = (() => {
     }
   }
 
-  return {defaultView, isValid, applyDeveloperLayout, placeSystemPanels};
+  return {defaultView, isValid, applyLayout, placeSystemPanels};
 })();

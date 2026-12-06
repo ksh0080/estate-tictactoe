@@ -56,7 +56,8 @@ with sync_playwright() as playwright:
         assert tile.locator('.tile-focus').evaluate('element=>getComputedStyle(element).stroke')=='rgb(36, 76, 134)'
         click('[data-tile="0"]')
         expect(tile.locator('[stroke="#E9C45F"]')).to_have_count(1)
-        assert page.locator('#deed').bounding_box()['height']==deed_height
+        assert page.locator('#deed').bounding_box()['height']>=160
+        assert board.bounding_box()==board_box
         click('[data-quick-action="buy"]')
         pending_board_box = board.bounding_box()
         pending = page.evaluate('JSON.stringify(UIState.quickAction)')

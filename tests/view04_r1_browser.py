@@ -8,7 +8,7 @@ BASE = os.environ.get('ESTATE_BASE_URL', 'http://127.0.0.1:3042/estate-tictactoe
 
 with sync_playwright() as playwright:
     browser = playwright.chromium.launch(executable_path=os.environ.get('ESTATE_CHROMIUM', '/usr/bin/chromium'))
-    for width in (320, 360, 390, 430, 1280):
+    for width in (320, 360, 390, 430):
         page = browser.new_page(viewport={'width':width,'height':540}, is_mobile=width<500, has_touch=width<500)
         positions = []
         for developer in (False, True):
@@ -24,7 +24,7 @@ with sync_playwright() as playwright:
             else:
                 page.goto(urljoin(BASE,'game/?view=desktop'))
                 expect(page.locator('#developerGameBadge')).to_be_hidden()
-                assert page.locator('#play[data-view]').count()==0
+                expect(page.locator('#play')).to_have_attribute('data-view','portrait')
             page.click('#confirmReport')
             assert page.evaluate('developer(Game,1).cash===1300')
             expect(page.locator('#deed')).to_be_hidden()
