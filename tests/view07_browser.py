@@ -42,9 +42,10 @@ with sync_playwright() as playwright:
         page.goto(urljoin(BASE,'developer/view/'))
         expect(page).to_have_url(urljoin(BASE,'settings/'))
         page.goto(urljoin(BASE,'game/?view=desktop&developer=123'))
+        inferred = ('portrait' if height > width else 'landscape') if mobile else 'desktop'
         expect(page.locator('#developerGameBadge')).to_be_hidden()
-        assert page.locator('#play[data-view]').count() == 0
-        assert page.locator('.boardwrap + #deed').count() == 1
+        expect(page.locator('#play')).to_have_attribute('data-view', inferred)
+        assert page.locator('.boardwrap + #deed' if inferred=='portrait' else '.landscape-right > #deed').count() == 1
         assert page.evaluate('Config===DefaultConfig')
         page.goto(urljoin(BASE,'settings/'))
         click('#launchDeveloper')

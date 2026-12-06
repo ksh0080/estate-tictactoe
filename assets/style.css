@@ -410,7 +410,7 @@ button[aria-disabled="true"]{opacity:.7}
 #deed[data-owner="2"]:has(.gp3-tabs){border-inline-start-color:#B17D60}
 #deed h2 small{display:block;font-size:.75em;color:#304E3C}
 .gp3-expand{clear:both;margin-block-start:4px}
-#play[data-view="desktop"]:not([data-tutorial]) #deed{block-size:160px;overflow:auto;overscroll-behavior:contain}
+
 .gp3-trade-preview{display:flex;align-items:center;gap:6px}
 .gp3-trade-preview span{display:grid;text-align:center;gap:2px}
 .gp3-trade-preview svg{inline-size:2rem}
