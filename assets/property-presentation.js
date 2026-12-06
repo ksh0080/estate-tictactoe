@@ -48,7 +48,6 @@ function renderDeveloperCards() {
       ${deedLine('턴 시작 대비 토지·건물 변화',countBaseline(properties.length-buildings.length,report?.landCount)+' / '+countBaseline(buildings.length,report?.operatingBuildings.length))}
       ${deedLine('이번 턴 실제 운영 지급',deedAmount(historyIncome))}
       ${deedLine('미이행 건물 유지보수 비용',deedAmount(maintenance))}
-      ${deedLine('잠정 예상 NOI',deedAmount(expected-maintenance))}
       ${deedLine('다음 자기 턴 예약 투자금',state.pendingEvaluationId!=null?deedAmount(state.pendingInvestment):'예약 없음')}
       ${deedLine('최근 확정 평가 등급',evaluation?.grade ?? '기록 없음')}
       <div class="gp2-links">${[['ledger','운영 수익 명세'],['invest','투자 평가서'],['status','관리 현황표']]
@@ -104,7 +103,7 @@ function deedOperation(index,tile,economy) {
     deedLine('기본 수익',deedAmount(base))+deedLine('특수 용도 수익',tile.type===0?'적용 안 됨':tile.status==='D'?'중단':deedAmount(economy.raw-base))+
     deedLine('등급 보정',Math.round(rules.gradeRevenue[tile.status]*100)+'%')+
     deedLine('정상 A 예상 운영수익',deedAmount(normal.amount))+deedLine('현재 예상 운영수익',deedAmount(economy.amount))+
-    deedLine('다음 유지보수 비용',deedAmount(cost))+deedLine('잠정 예상 NOI',deedAmount(economy.amount-cost))+
+    deedLine('다음 유지보수 비용',deedAmount(cost))+
     deedLine('최근 자기 턴 실제 지급',sameBuilding?deedAmount(paid?.delta ?? 0):'기록 없음')+
     deedLine('최근 자기 턴 실제 유지비',expenses?.length?deedAmount(-expenses.reduce((sum,entry)=>sum+entry.delta,0)):'기록 없음')+
     (tile.type===3?deedLine('입주민 / 수용량',economy.residents+' / '+rules.residential.capacity)
