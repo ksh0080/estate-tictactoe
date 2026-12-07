@@ -44,5 +44,64 @@ with sync_playwright() as runner:
     expect(page.locator('#propertyConfirm')).not_to_be_visible()
     assert page.evaluate('JSON.stringify(Game)') == original
     assert not errors, errors
-    browser.close()
+    page.close()
     print('GP-7 tile-first, action-first, invalid target, retarget, ledger return and rotation passed.')
+
+    page = browser.new_page(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True)
+    errors = []
+    page.on('pageerror', lambda error: errors.append(str(error)))
+    page.goto(urljoin(BASE, 'game/?new=1'))
+    page.click('#confirmReport')
+    page.evaluate("""() => {
+      const own = {owner:1,type:0,status:'A',landBasis:250,constructionBasis:300};
+      Game.board[1]={owner:1,landBasis:250};
+      Game.board[2]=own;
+      Game.board[3]={...own,type:1,sale:{price:450}};
+      Game.board[4]={...own,owner:2};
+      Game.board[5]={...own,owner:2,sale:{price:450}};
+      renderPlay();
+    }""")
+
+    def actions(selector, attribute):
+        return page.locator(selector).evaluate_all('(nodes,key)=>nodes.map(node=>node.getAttribute(key))', attribute)
+
+    for index, general, quick in [
+        (0, ['buy'], ['buy']), (1, ['build'], ['build']),
+        (2, ['maintain','convert','list'], ['maintain','convert']),
+        (3, ['maintain','remodel','unlist'], ['maintain','remodel']),
+        (4, [], []), (5, ['purchase'], ['purchase']),
+    ]:
+        page.click(f'[data-tile="{index}"]')
+        actual_general = [] if page.locator('#actionPanel').is_hidden() else actions(
+            '#actionBody [data-property-action]', 'data-property-action')
+        assert actual_general == general, (index, actual_general)
+        assert actions('#quickActions [data-quick-action]', 'data-quick-action') == quick
+        if general:
+            expect(page.locator('#actionBody [data-select-action]')).to_have_count(0)
+
+    for index, action, setup, reason in [
+        (0, 'buy', 'developer(Game).cash=0', '자본 부족 (250 G)'),
+        (2, 'convert', 'developer(Game).cash=1300;developer(Game).work=0', '작업 재화 부족'),
+        (1, 'build', 'Game.currentTurn.planUsed=true', '이번 턴 구입 완료'),
+    ]:
+        page.evaluate(setup)
+        page.click(f'[data-tile="{index}"]')
+        quick = page.locator(f'[data-quick-action="{action}"]')
+        expect(quick).to_be_disabled()
+        expect(page.locator('#quickActions')).to_contain_text(reason)
+        original = page.evaluate('JSON.stringify(Game)')
+        quick.press('Enter')
+        general = page.locator(f'#actionBody [data-property-action="{action}"]')
+        expect(general).to_be_disabled()
+        expect(page.locator('#actionBody')).to_contain_text(reason)
+        expect(page.locator('#propertyConfirm')).not_to_be_visible()
+        if action != 'build':
+            expect(page.locator('[data-quick-confirm]')).to_be_disabled()
+            page.click('[data-quick-cancel]')
+        general.press('Enter')
+        expect(page.locator('#propertyConfirm')).not_to_be_visible()
+        assert page.evaluate('JSON.stringify(Game)') == original
+
+    assert not errors, errors
+    browser.close()
+    print('GP-7 eligible/hidden lists and cash, work and spent purchase restrictions passed on both routes.')

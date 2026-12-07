@@ -598,7 +598,7 @@ function renderActionPanel() {
 function makePurchaseOptions(property) {
   if (!property.owner) return [{action:'buy'}];
   if (property.owner===Game.actor && property.type===undefined) return [{action:'build'}];
-  if (property.owner!==Game.actor && property.sale) return [{action:'purchase'}];
+  if (property.owner!==Game.actor && property.type!==undefined && property.sale) return [{action:'purchase'}];
   return [];
 }
 function makeManagementOptions(property) {
@@ -682,7 +682,8 @@ function renderQuickActions() {
     quick.innerHTML=quickActionOptions().map(({action})=>{
       const blocked=PURCHASE_ACTIONS.includes(action) && !canPlayerPlan();
       const reason=propertyActionError(UIState.selected,action);
-      const button=`<button type="button" data-quick-action="${action}" ${blocked?'aria-disabled="true" aria-describedby="quickActionReason"':''}><span class="control-face">${ACTION_NAMES[action]}${reason && !blocked?` <small>${reason}</small>`:''}</span></button>`;
+      const unavailable=blocked || (!lesson && Boolean(reason));
+      const button=`<button type="button" data-quick-action="${action}" ${unavailable?'aria-disabled="true"':''} ${blocked?'aria-describedby="quickActionReason"':''}><span class="control-face">${ACTION_NAMES[action]}${reason && !blocked?` <small>${reason}</small>`:''}</span></button>`;
       return blocked ? `<span class="action-with-reason"><span id="quickActionReason" class="action-reason" role="status">${reason}</span>${button}</span>` : button;
     }).join('');
     return;
@@ -727,7 +728,9 @@ quickActions.addEventListener('click',event=>{
     const action=button.dataset.quickAction;
     if (!quickActionOptions().some(option=>option.action===action)) return;
     const index=UIState.selected;
-    if (button.getAttribute('aria-disabled')==='true') return explainPropertyAction(index,action);
+    // A blocked action may still reveal its existing reason and cost. Only a
+    // spent purchase uses the general restriction panel instead of inline details.
+    if (PURCHASE_ACTIONS.includes(action) && !canPlayerPlan()) return explainPropertyAction(index,action);
     UIState.restriction=null;
     const type=action==='convert'?availableConversion(index):undefined;
     UIState.quickAction={turn:Game.currentTurn,index,action,type};
