@@ -73,6 +73,49 @@ with sync_playwright() as runner:
     expect(page.locator('#outcomeTitle')).to_have_text('승리')
     expect(page.locator('#deed [role="status"]')).to_have_count(0)
     assert page.evaluate("Game.journal.filter(e=>e.category==='building_construction').length===1")
+
+    start()
+    page.evaluate("""() => {
+      Game.board[4]={owner:1,type:0,status:'B',landBasis:250,constructionBasis:300};
+      renderPlay();
+    }""")
+    page.click('[data-tile="4"]')
+    page.click('#actionBody [data-property-action="list"]')
+    quote = page.evaluate('listingPrice(Game.board[4])')
+    before = state()
+    page.click('#cancelProperty')
+    page.locator('#confirmProperty').evaluate('button=>button.click()')
+    assert state() == before
+    page.click('#actionBody [data-property-action="list"]')
+    page.locator('#confirmProperty').evaluate('button=>{button.click();button.click()}')
+    result = page.locator('#deed [role="status"]')
+    expect(result).to_have_text(f'5번 · 매물 등록 완료 · 매물가 {quote} G')
+    assert page.evaluate("""price=>Game.board[4].sale.price===price &&
+      Game.board[4].owner===1 && developer(Game).cash===1300 &&
+      Game.currentTurn.actions.length===1 && Game.journal.length===1""", quote)
+
+    page.click('#actionBody [data-property-action="maintain"]')
+    page.evaluate('developer(Game).cash=0')
+    blocked = state()
+    page.click('#executeMaintenance')
+    expect(page.locator('#notice')).to_contain_text('자본 부족')
+    expect(result).to_have_count(0)
+    assert state() == blocked
+    page.click('#close')
+    expect(result).to_have_count(0)
+
+    start()
+    page.evaluate("""price => {
+      Game.board[4]={owner:1,type:0,status:'B',landBasis:250,constructionBasis:300,sale:{price}};
+      renderPlay();
+    }""", quote)
+    page.click('[data-tile="4"]')
+    page.click('#actionBody [data-property-action="unlist"]')
+    page.locator('#confirmProperty').evaluate('button=>{button.click();button.click()}')
+    expect(result).to_have_text('5번 · 매물 취소 완료 · 매물 등록 해제')
+    assert page.evaluate("""Game.board[4].sale===null && Game.board[4].owner===1 &&
+      developer(Game).cash===1300 && Game.currentTurn.actions.length===1 && Game.journal.length===1""")
+    print('GP-7 listing/unlisting, actual price, no payment, duplicate guard and stale-result removal pass.')
     assert not errors, errors
     print('GP-7 cost, cancel/stale click, final validation, duplicate confirmation, context return and victory priority pass.')
     browser.close()

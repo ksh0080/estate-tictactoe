@@ -387,14 +387,28 @@ function executePropertyAction(index, action, type) {
   return result;
 }
 const gp7Actions=['buy','build','maintain','convert','remodel'];
+function clearPropertyResult(index) {
+  if (UIState.propertyResult?.index===index) {
+    UIState.propertyResult=null;
+    if (UIState.selected===index) renderDeed();
+  }
+}
 function recordPropertyResult(index,action,result) {
-  if (lesson || !result.ok || Game.result || !gp7Actions.includes(action)) return;
+  if (lesson) return;
+  if (!result.ok) {
+    clearPropertyResult(index);
+    return;
+  }
+  const listing=action==='list' || action==='unlist';
+  if (Game.result || (!listing && !gp7Actions.includes(action))) return;
   const property=Game.board[index];
-  const outcome=action==='buy'?'토지 소유권 취득'
+  const outcome=action==='list'?`매물가 ${property.sale.price} G`
+    : action==='unlist'?'매물 등록 해제'
+    : action==='buy'?'토지 소유권 취득'
     : action==='remodel'?`리모델링 ${property.level}단계 · 관리 ${property.status}`
     : `${names[property.type]} 건물 · 관리 ${property.status}`;
   UIState.propertyResult={index,turn:Game.currentTurn,
-    text:`${index+1}번 · ${ACTION_NAMES[action]} 완료 · ${outcome} · 지출 ${result.cost} G`};
+    text:`${index+1}번 · ${ACTION_NAMES[action]} 완료 · ${outcome}${listing?'':` · 지출 ${result.cost} G`}`};
 }
 function focusAfterKeyboard(event, target) {
   if (event.detail===0 || event.type==='cancel') target?.focus({preventScroll:true});
@@ -660,6 +674,7 @@ function restrictionExplanation(action,reasons,cost) {
     ${Number.isFinite(cost)&&cost>0?`<p>필요 비용 ${cost} G · 보유 현금 ${cash} G${cost>cash?' · 부족 '+(cost-cash)+' G':''}</p>`:''}</div>`;
 }
 function explainPropertyAction(index,action) {
+  if (!lesson) clearPropertyResult(index);
   UIState.restriction={index,action};
   UIState.action=PURCHASE_ACTIONS.includes(action)?'plan':'manage';
   if (UIState.system) closeDrawer();
@@ -753,6 +768,7 @@ quickActions.addEventListener('click',event=>{
     const type=action==='convert'?availableConversion(index):undefined;
     UIState.quickAction={turn:Game.currentTurn,index,action,type};
     if (propertyActionRestrictions(index,action,type).length) {
+      if (!lesson) clearPropertyResult(index);
       UIState.restriction={index,action,type};
       UIState.action=PURCHASE_ACTIONS.includes(action)?'plan':'manage';
       renderActionPanel();
@@ -767,6 +783,7 @@ quickActions.addEventListener('click',event=>{
   const {index,action,type}=pending;
   if (button.hasAttribute('data-quick-confirm')) {
     if (lessonActionError(index,action,type) || check(Game,index,action,type,1)) {
+      if (!lesson) clearPropertyResult(index);
       UIState.restriction={index,action,type};
       UIState.action=PURCHASE_ACTIONS.includes(action)?'plan':'manage';
       renderActionPanel();
