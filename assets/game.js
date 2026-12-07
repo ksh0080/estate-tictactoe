@@ -749,6 +749,9 @@ function renderQuickActions() {
       const button=`<button type="button" data-quick-action="${action}" ${unavailable?'aria-disabled="true"':''} ${blocked?'aria-describedby="quickActionReason"':''}><span class="control-face">${ACTION_NAMES[action]}${reason && !blocked?` <small>${reason}</small>`:''}</span></button>`;
       return blocked ? `<span class="action-with-reason"><span id="quickActionReason" class="action-reason" role="status">${reason}</span>${button}</span>` : button;
     }).join('');
+    if (!lesson && !quick.firstElementChild) {
+      quick.innerHTML='<p class="turnHint">현재 가능한 빠른 행동이 없습니다.</p>';
+    }
     return;
   }
   const {index,action,type}=pending;

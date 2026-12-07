@@ -14,6 +14,9 @@ with sync_playwright() as runner:
     page.goto(urljoin(BASE, 'game/?new=1'))
     page.click('#confirmReport')
     original = page.evaluate('JSON.stringify(Game)')
+    no_quick_action = page.get_by_text('현재 가능한 빠른 행동이 없습니다.', exact=True)
+    expect(no_quick_action).to_be_visible()
+    expect(page.locator('#quickActions button')).to_have_count(0)
 
     page.click('#plan')
     page.click('[data-select-action="build"]')
@@ -76,6 +79,11 @@ with sync_playwright() as runner:
             '#actionBody [data-property-action]', 'data-property-action')
         assert actual_general == general, (index, actual_general)
         assert actions('#quickActions [data-quick-action]', 'data-quick-action') == quick
+        notice=page.get_by_text('현재 가능한 빠른 행동이 없습니다.', exact=True)
+        if quick:
+            expect(notice).to_have_count(0)
+        else:
+            expect(notice).to_be_visible()
         if general:
             expect(page.locator('#actionBody [data-select-action]')).to_have_count(0)
 
