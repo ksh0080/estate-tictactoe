@@ -116,5 +116,81 @@ with sync_playwright() as runner:
     print('GP-7 multi-reason summary and existing detailed restrictions passed.')
 
     assert not errors, errors
+    page.close()
+    for developer in (False, True):
+        page = browser.new_page(viewport={'width':390,'height':844}, is_mobile=True, has_touch=True)
+        errors = []
+        page.on('pageerror', lambda error: errors.append(str(error)))
+        if developer:
+            page.goto(urljoin(BASE, 'settings/'))
+            page.click('#launchDeveloper')
+            page.fill('#developerCode','DMTEST')
+            page.click('#developerAccessForm [type=submit]')
+            page.click('#startTest')
+            page.click('label:has(input[value="portrait"])')
+            page.click('#viewForm button[type=submit]')
+            expect(page.locator('#developerGameBadge')).to_be_visible()
+        else:
+            page.goto(urljoin(BASE,'game/?new=1'))
+        page.click('#confirmReport')
+        page.evaluate("""()=>{
+            Game.board[2]={owner:1,type:0,status:'A',landBasis:250,constructionBasis:300};
+            developer(Game).work=0;
+            developer(Game).cash=0;
+            renderPlay();
+        }""")
+        page.click('[data-tile="2"]')
+        general = page.locator('#actionBody [data-property-action="convert"]')
+        quick = page.locator('[data-quick-action="convert"]')
+        disclosure = page.locator('#actionBody details.restriction-details')
+        summary = disclosure.locator('summary')
+        for trigger in (general, quick):
+            expect(trigger).to_be_disabled()
+            initial = page.evaluate('JSON.stringify(Game)')
+            trigger.press('Enter')
+            expect(disclosure).to_have_attribute('open','')
+            expect(disclosure.locator('li')).to_have_count(2)
+            expect(disclosure).to_contain_text('다음 자기 턴')
+            expect(disclosure).to_contain_text('필요 금액 이상')
+            cost = page.evaluate("actionCost(2,'convert',Game,3)")
+            expect(disclosure).to_contain_text(f'필요 비용 {cost} G · 보유 현금 0 G · 부족 {cost} G')
+            summary.press('Enter')
+            expect(disclosure).not_to_have_attribute('open','')
+            expect(disclosure.locator('ul')).not_to_be_visible()
+            summary.press('Space')
+            expect(disclosure.locator('ul')).to_be_visible()
+            if page.locator('[data-quick-cancel]').count():
+                expect(page.locator('[data-quick-confirm]')).to_be_disabled()
+                page.click('[data-quick-cancel]')
+            else:
+                expect(page.locator('#propertyConfirm')).not_to_be_visible()
+            assert page.evaluate('JSON.stringify(Game)')==initial
+        general.press('Enter')
+        summary.press('Enter')
+        expect(disclosure.locator('ul')).not_to_be_visible()
+        page.evaluate('developer(Game).work=1;renderPlay()')
+        expect(disclosure.locator('ul')).not_to_be_visible()
+        summary.press('Space')
+        expect(disclosure.locator('li')).to_have_count(1)
+        expect(disclosure.locator('li')).to_contain_text('자본 부족')
+        page.evaluate('developer(Game).cash=1300;renderPlay()')
+        expect(disclosure).to_have_count(0)
+        expect(general).to_be_enabled()
+        expect(quick).to_be_enabled()
+
+        page.evaluate('developer(Game).work=0;developer(Game).cash=0;renderPlay()')
+        quick.press('Enter')
+        expect(disclosure.locator('li')).to_have_count(2)
+        page.evaluate('developer(Game).work=1;renderPlay()')
+        expect(disclosure.locator('li')).to_have_count(1)
+        expect(page.locator('[data-quick-confirm]')).to_be_disabled()
+        page.evaluate('developer(Game).cash=1300;renderPlay()')
+        expect(disclosure).to_have_count(0)
+        expect(page.locator('[data-quick-confirm]')).to_be_enabled()
+        page.click('[data-quick-cancel]')
+        assert not errors, errors
+        print('developer' if developer else 'normal',
+              'GP-7 keyboard disclosure, actual costs, per-reason guidance and recovery passed.')
+        page.close()
     browser.close()
     print('GP-7 eligible/hidden lists and cash, work and spent purchase restrictions passed on both routes.')

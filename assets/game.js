@@ -593,6 +593,7 @@ const menuActions = {
   manage:['maintain','convert','remodel','sell','list','unlist']
 };
 
+let renderedRestriction=null;
 function renderActionPanel() {
   const panel=document.querySelector('#actionPanel');
   const mode=UIState.action;
@@ -606,8 +607,12 @@ function renderActionPanel() {
   const options=property && (mode==='plan'?makePurchaseOptions(property):makeManagementOptions(property)).filter(({action})=>!lesson || lessonStep()?.allowed.includes(action));
   const pending=UIState.actionTarget;
   const restriction=UIState.restriction;
+  const body=document.querySelector('#actionBody');
+  const disclosure=body.querySelector('details.restriction-details');
+  if (restriction && restriction===renderedRestriction && disclosure) restriction.expanded=disclosure.open;
+  renderedRestriction=restriction;
   const type=restriction?.action==='convert'?restriction.type ?? availableConversion(restriction.index):undefined;
-  const restrictionMarkup=restriction && restrictionExplanation(restriction.action,
+  const restrictionMarkup=restriction && restrictionExplanation(restriction,
     restriction.reasons ?? (restriction.batch ? batchRestrictions() : restriction.action==='구입' ? [{code:'RE-02',message:'이번 턴 구입 완료'}]
       : propertyActionRestrictions(restriction.index,restriction.action,type)),
     restriction.batch ? managementTargets().reduce((sum,index)=>sum+actionCost(index,'maintain',Game),0)
@@ -622,7 +627,7 @@ function renderActionPanel() {
   const selectedOptions=visibleOptions?.length
     ? `<div aria-label="${index+1}번 부동산 행동">${visibleOptions.map(option=>propertyActionButton(index,option,Boolean(pending && !lesson || restrictionMarkup && restriction.index===index && restriction.action===option.action))).join('')}</div>`
     : '';
-  document.querySelector('#actionBody').innerHTML=`
+  body.innerHTML=`
     ${restrictionMarkup ?? ''}
     ${targetOptions? `<div class="action-choices" role="group" aria-label="대상 선택 전 행동">${targetOptions}</div>` : ''}
     ${pending ? `<p role="status">${ACTION_NAMES[pending]}: ${property && !lesson
@@ -667,7 +672,7 @@ function restrictionSummary(reasons) {
   const message=reasons[0]?.message ?? '';
   return !lesson && reasons.length>1 ? `${message} · 외 ${reasons.length-1}건` : message;
 }
-function restrictionExplanation(action,reasons,cost) {
+function restrictionExplanation({action,index,batch,expanded},reasons,cost) {
   if (!reasons.length) return '';
   const representative=reasons[0];
   const guidance={
@@ -682,10 +687,21 @@ function restrictionExplanation(action,reasons,cost) {
     'RE-11':'게임판이나 현황표에서 대상을 선택하세요.'
   };
   const cash=developer(Game,1).cash;
-  return `<div class="restriction-details" role="status"><strong>${ACTION_NAMES[action] ?? action} · 현재 실행 불가</strong>
+  const title=`${ACTION_NAMES[action] ?? action} · 현재 실행 불가`;
+  const comparison=Number.isFinite(cost)&&cost>0
+    ? `<p>필요 비용 ${cost} G · 보유 현금 ${cash} G${cost>cash?' · 부족 '+(cost-cash)+' G':''}</p>` : '';
+  const defaultGuidance='이 행동에 필요한 소유권과 부동산 상태를 확인하세요.';
+  if (!lesson && Number.isInteger(index) && !batch && action!=='purchase') {
+    return `<details class="restriction-details" ${expanded===false?'':'open'}>
+      <summary>${title} · ${restrictionSummary(reasons)}</summary>
+      <ul>${reasons.map(reason=>`<li data-reason-code="${reason.code}">${reason.message}
+        <p>${guidance[reason.code] ?? defaultGuidance}</p></li>`).join('')}</ul>
+      ${comparison}</details>`;
+  }
+  return `<div class="restriction-details" role="status"><strong>${title}</strong>
     <ul>${reasons.map(reason=>`<li data-reason-code="${reason.code}">${reason.message}</li>`).join('')}</ul>
-    <p>${guidance[representative.code] ?? '이 행동에 필요한 소유권과 부동산 상태를 확인하세요.'}</p>
-    ${Number.isFinite(cost)&&cost>0?`<p>필요 비용 ${cost} G · 보유 현금 ${cash} G${cost>cash?' · 부족 '+(cost-cash)+' G':''}</p>`:''}</div>`;
+    <p>${guidance[representative.code] ?? defaultGuidance}</p>
+    ${comparison}</div>`;
 }
 function explainPropertyAction(index,action) {
   if (!lesson) clearPropertyResult(index);
