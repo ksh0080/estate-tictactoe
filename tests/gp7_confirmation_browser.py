@@ -1,0 +1,78 @@
+"""Check GP-7 confirmation, state preservation and outcome priority."""
+import os
+from urllib.parse import urljoin
+
+from playwright.sync_api import expect, sync_playwright
+
+BASE = os.getenv('ESTATE_BASE_URL', 'http://127.0.0.1:3042/estate-tictactoe/')
+with sync_playwright() as runner:
+    browser = runner.chromium.launch(executable_path=os.getenv('ESTATE_CHROMIUM', '/usr/bin/chromium'))
+    page = browser.new_page(viewport={'width':390,'height':844}, is_mobile=True, has_touch=True)
+    errors = []
+    page.on('pageerror', lambda error: errors.append(str(error)))
+
+    def start():
+        page.goto(urljoin(BASE, 'game/?new=1'))
+        page.click('#confirmReport')
+
+    def state():
+        return page.evaluate("""JSON.stringify({
+          Game, saved:localStorage.getItem('estate-tictactoe.play.normal')
+        })""")
+
+    start()
+    page.click('#plan')
+    page.click('[data-select-action="buy"]')
+    page.click('[data-tile="4"]')
+    buy = page.locator('#actionBody [data-property-action="buy"]')
+    cost = page.evaluate("actionCost(4,'buy',Game)")
+    before = state()
+    buy.click()
+    expect(page.locator('#confirmProperty')).to_have_text(f'토지 매입 · {cost} G')
+    page.click('#cancelProperty')
+    # Try a stale click before the dialog close event clears the proposal.
+    page.locator('#confirmProperty').evaluate('button=>button.click()')
+    assert state() == before
+    expect(page.locator('#actionBody')).to_contain_text('토지 매입: 5번 부동산 선택')
+
+    buy.click()
+    page.evaluate('developer(Game).cash=0')
+    blocked = state()
+    page.click('#confirmProperty')
+    expect(page.locator('#notice')).to_contain_text('자본 부족')
+    assert state() == blocked
+    expect(page.locator('#deed')).to_have_attribute('data-property','4')
+    page.click('#close')
+    page.evaluate('developer(Game).cash=1300;renderPlay()')
+
+    page.click('[data-quick-action="buy"]')
+    confirm = page.locator('[data-quick-confirm]')
+    expect(confirm).to_have_text(f'토지 매입 · {cost} G')
+    confirm.evaluate('button=>{button.click();button.click()}')
+    assert page.evaluate("""cost=>Game.board[4].owner===1 &&
+      developer(Game).cash===1300-cost && Game.currentTurn.actions.length===1 &&
+      Game.journal.filter(e=>e.category==='land_purchase').length===1""", cost)
+    expect(page.locator('#deed')).to_have_attribute('data-property','4')
+    expect(page.locator('#deed [role="status"]')).to_contain_text(f'토지 매입 완료 · 토지 소유권 취득 · 지출 {cost} G')
+    page.click('[data-system="ledger"]')
+    page.click('#drawerClose')
+    expect(page.locator('#deed [role="status"]')).to_contain_text('토지 매입 완료')
+
+    start()
+    page.evaluate("""() => {
+      const building={owner:1,type:0,status:'A',landBasis:250,constructionBasis:300};
+      Game.board[0]={...building};
+      Game.board[1]={...building};
+      Game.board[2]={owner:1,landBasis:250};
+      renderPlay();
+    }""")
+    page.click('[data-tile="2"]')
+    page.click('#actionBody [data-property-action="build"]')
+    page.locator('#confirmProperty').evaluate('button=>{button.click();button.click()}')
+    expect(page.locator('#outcome')).to_be_visible()
+    expect(page.locator('#outcomeTitle')).to_have_text('승리')
+    expect(page.locator('#deed [role="status"]')).to_have_count(0)
+    assert page.evaluate("Game.journal.filter(e=>e.category==='building_construction').length===1")
+    assert not errors, errors
+    print('GP-7 cost, cancel/stale click, final validation, duplicate confirmation, context return and victory priority pass.')
+    browser.close()

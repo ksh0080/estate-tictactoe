@@ -6,6 +6,7 @@ document.addEventListener('dragstart',e=>e.preventDefault());
 function createUIState() {
   return {
     review: null, selected: null, system: null, action: null, actionTarget: null, quickAction: null, restriction: null, ac: 0, iv: 0, influence: false,
+    propertyResult: null,
     management: {mode: 'single', targets: []}
   };
 }
@@ -385,6 +386,16 @@ function executePropertyAction(index, action, type) {
   }
   return result;
 }
+const gp7Actions=['buy','build','maintain','convert','remodel'];
+function recordPropertyResult(index,action,result) {
+  if (lesson || !result.ok || Game.result || !gp7Actions.includes(action)) return;
+  const property=Game.board[index];
+  const outcome=action==='buy'?'토지 소유권 취득'
+    : action==='remodel'?`리모델링 ${property.level}단계 · 관리 ${property.status}`
+    : `${names[property.type]} 건물 · 관리 ${property.status}`;
+  UIState.propertyResult={index,turn:Game.currentTurn,
+    text:`${index+1}번 · ${ACTION_NAMES[action]} 완료 · ${outcome} · 지출 ${result.cost} G`};
+}
 function focusAfterKeyboard(event, target) {
   if (event.detail===0 || event.type==='cancel') target?.focus({preventScroll:true});
 }
@@ -547,6 +558,13 @@ function renderDeed(){let i=UIState.selected,p=Game.board[i],el=document.querySe
       focusAfterKeyboard(event,document.querySelector('#showInfluence'));
     };
   }
+  const outcome=UIState.propertyResult;
+  if (!Game.result && outcome?.index===i && outcome.turn===Game.currentTurn) {
+    const status=document.createElement('p');
+    status.setAttribute('role','status');
+    status.textContent=outcome.text;
+    el.append(status);
+  }
   el.scrollTop=scroll;
 }
 const menuActions = {
@@ -702,7 +720,7 @@ function renderQuickActions() {
     <p>${action==='purchase'?'거래대금':'비용'} ${price===null?'—':price+' G'} · 예상 자본 ${after==='—'?'—':after+' G'}</p>
      ${reason?`<p class="action-reason" role="status">${reason}</p>`:''}
     <div class="quick-controls">
-      <button type="button" data-quick-confirm ${reason?'disabled':''}><span class="control-face">확정</span></button>
+      <button type="button" data-quick-confirm ${reason?'disabled':''}><span class="control-face">${!lesson && gp7Actions.includes(action) && price!==null ? `${ACTION_NAMES[action]} · ${price} G` : '확정'}</span></button>
       <button type="button" data-quick-cancel><span class="control-face">취소</span></button>
     </div>
   </fieldset>`;
@@ -760,6 +778,7 @@ quickActions.addEventListener('click',event=>{
     UIState.quickAction=null;
     UIState.actionTarget=null;
     const result=executePropertyAction(index,action,type);
+    recordPropertyResult(index,action,result);
     if (!result.ok) showNotice('행동 불가',result.error);
     renderPlay();
   } else if (button.hasAttribute('data-quick-cancel')) {
@@ -779,7 +798,7 @@ function openPropertyAction(index,action,documentName) {
   const error=propertyActionError(index,action);
   if (error) return explainPropertyAction(index,action);
   UIState.restriction=null;
-  if (UIState.actionTarget) {
+  if (UIState.actionTarget && (lesson || !gp7Actions.includes(action))) {
     UIState.actionTarget=null;
     renderActionPanel();
   }
@@ -800,23 +819,27 @@ function updatePropertyConfirmation() {
   const type=Number(document.querySelector('#conversionChoice').value);
   const error=lessonActionError(index,action,type) || check(Game,index,action,type);
   const property=Game.board[index];
-  const amount=error?0:actionCost(index,action,Game,type);
+  const gp7=!lesson && gp7Actions.includes(action);
+  const amount=error && !gp7?0:actionCost(index,action,Game,type);
   const detail=action==='sell'?`시스템 매각대금 ${Math.floor(property.landBasis*Config.economy.trade.landRefund)} G`
     :action==='list'?`등록 가격 ${listingPrice(property)} G · 등록 중 운영 유지`
     :action==='purchase'?`거래대금 ${amount} G · 토지와 건물 함께 이전`
     :`비용 ${amount} G`;
-  document.querySelector('#propertyConfirmText').textContent=`${index+1}번 부동산 · ${error || detail}`;
+  document.querySelector('#propertyConfirmText').textContent=`${index+1}번 부동산 · ${error && gp7 && Number.isFinite(amount) ? error+' · '+detail : error || detail}`;
+  confirmProperty.textContent=gp7 && Number.isFinite(amount)?`${ACTION_NAMES[action]} · ${amount} G`:'확정';
   confirmProperty.disabled=Boolean(error);
 }
 document.querySelector('#conversionChoice').onchange=updatePropertyConfirmation;
 document.querySelector('#cancelProperty').onclick=()=>propertyConfirm.close();
 propertyConfirm.addEventListener('close',()=>{if (!propertyConfirm.open) proposedAction=null;});
 confirmProperty.onclick=()=>{
-  if (!proposedAction || proposedAction.turn!==Game.currentTurn || !canPlayerAct()) return;
+  if (!propertyConfirm.open || !proposedAction || proposedAction.turn!==Game.currentTurn || !canPlayerAct()) return;
   const {index,action}=proposedAction;
   proposedAction=null;
   propertyConfirm.close();
   const result=executePropertyAction(index,action,Number(document.querySelector('#conversionChoice').value));
+  if (result.ok && gp7Actions.includes(action)) UIState.actionTarget=null;
+  recordPropertyResult(index,action,result);
   if (result.ok && UIState.system==='trade') closeDrawer();
   if (!result.ok) showNotice('행동 불가',result.error);
   renderPlay();
@@ -1294,6 +1317,8 @@ function openMaintenanceConfirmation(indices) {
   pendingMaintenance={turn:Game.currentTurn,indices:[...indices]};
   document.querySelector('#maintenanceTotal').textContent=cost+' G';
   document.querySelector('#maintenanceRemaining').textContent=(developer(Game).cash-cost)+' G';
+  document.querySelector('#executeMaintenance').textContent=!lesson && indices.length===1
+    ? `${ACTION_NAMES.maintain} · ${cost} G` : '실행';
   managementConfirm.showModal();
 }
 managementPanel.addEventListener('click', event => {
@@ -1332,12 +1357,16 @@ managementPanel.addEventListener('click', event => {
 });
 document.querySelector('#executeMaintenance').onclick=()=>{
   const pending=pendingMaintenance;
-  if (!pending || pending.turn!==Game.currentTurn || !canPlayerAct()) return;
+  if (!managementConfirm.open || !pending || pending.turn!==Game.currentTurn || !canPlayerAct()) return;
   pendingMaintenance=null;
   managementConfirm.close();
   const cashBefore=developer(Game).cash;
   const result=lesson && pending.indices.length===1 ? executePropertyAction(pending.indices[0],'maintain')
     : maintainBatch(Game,pending.indices);
+  if (pending.indices.length===1) {
+    if (result.ok) UIState.actionTarget=null;
+    recordPropertyResult(pending.indices[0],'maintain',result);
+  }
   if (!result.ok) showNotice('행동 불가',result.error);
   else if (!lesson) persistGame();
   else if (lesson) {
