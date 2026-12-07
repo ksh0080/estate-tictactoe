@@ -1,3 +1,4 @@
+from gp7_controls import expand_action
 """Check GP-7 confirmation, state preservation and outcome priority."""
 import os
 from urllib.parse import urljoin
@@ -67,6 +68,7 @@ with sync_playwright() as runner:
       renderPlay();
     }""")
     page.click('[data-tile="2"]')
+    expand_action(page,'#actionBody [data-property-action="build"]')
     page.click('#actionBody [data-property-action="build"]')
     page.locator('#confirmProperty').evaluate('button=>{button.click();button.click()}')
     expect(page.locator('#outcome')).to_be_visible()
@@ -80,6 +82,7 @@ with sync_playwright() as runner:
       renderPlay();
     }""")
     page.click('[data-tile="4"]')
+    expand_action(page,'#actionBody [data-property-action="list"]')
     page.click('#actionBody [data-property-action="list"]')
     quote = page.evaluate('listingPrice(Game.board[4])')
     expect(page.locator('#confirmProperty')).to_have_text('매물 등록')
@@ -88,6 +91,7 @@ with sync_playwright() as runner:
     page.click('#cancelProperty')
     page.locator('#confirmProperty').evaluate('button=>button.click()')
     assert state() == before
+    expand_action(page,'#actionBody [data-property-action="list"]')
     page.click('#actionBody [data-property-action="list"]')
     page.locator('#confirmProperty').evaluate('button=>{button.click();button.click()}')
     result = page.locator('#deed [role="status"]')
@@ -95,6 +99,8 @@ with sync_playwright() as runner:
     assert page.evaluate("""price=>Game.board[4].sale.price===price &&
       Game.board[4].owner===1 && developer(Game).cash===1300 &&
       Game.currentTurn.actions.length===1 && Game.journal.length===1""", quote)
+
+    expand_action(page,'#actionBody [data-property-action="maintain"]')
 
     page.click('#actionBody [data-property-action="maintain"]')
     page.evaluate('developer(Game).cash=0')
@@ -112,10 +118,14 @@ with sync_playwright() as runner:
       renderPlay();
     }""", quote)
     page.click('[data-tile="4"]')
+    expand_action(page,'#actionBody [data-property-action="unlist"]')
     page.click('#actionBody [data-property-action="unlist"]')
-    expect(page.locator('#confirmProperty')).to_have_text('매물 취소')
-    expect(page.locator('#propertyConfirmText')).to_contain_text('매물 등록 해제')
-    page.locator('#confirmProperty').evaluate('button=>{button.click();button.click()}')
+    expect(page.locator('#drawerBody')).to_contain_text('매물 취소 명세서')
+    expect(page.locator('#drawerBody')).to_contain_text('현재 소유권과 현금을 변경하지 않습니다')
+    page.click('[data-trade-review]')
+    page.locator('[data-trade-confirm]').evaluate('button=>{button.click();button.click()}')
+    expect(page.locator('#drawerBody')).to_contain_text('매물 취소 완료')
+    page.click('[data-trade-return="board"]')
     expect(result).to_have_text('5번 · 매물 취소 완료 · 매물 등록 해제')
     assert page.evaluate("""Game.board[4].sale===null && Game.board[4].owner===1 &&
       developer(Game).cash===1300 && Game.currentTurn.actions.length===1 && Game.journal.length===1""")
@@ -128,6 +138,7 @@ with sync_playwright() as runner:
     }""")
     page.click('[data-tile="4"]')
     page.click('#manage')
+    expand_action(page,'#actionBody [data-property-action="sell"]')
     page.click('#actionBody [data-property-action="sell"]')
     sale_label = page.locator('#confirmProperty').inner_text()
     expect(page.locator('#propertyConfirmText')).to_contain_text(sale_label.replace('토지 매각 · ', '시스템 매각대금 '))

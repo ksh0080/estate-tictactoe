@@ -1,3 +1,4 @@
+from gp7_controls import expand_action
 import os
 
 from playwright.sync_api import sync_playwright, expect
@@ -61,10 +62,27 @@ with sync_playwright() as p:
           expect(page.locator('#quickActions fieldset')).to_contain_text(f'예상 증감 −{cost} G')
         assert snapshot()==start
         click('[data-quick-confirm]')
+        if action=='purchase':
+          expect(page.locator('#drawerBody')).to_contain_text('건물 매입 명세서')
+          assert snapshot()==start
+          click('[data-trade-review]')
+          click('[data-trade-confirm]')
+          click('[data-trade-return="board"]')
         if menu=='plan': assert_purchase_spent()
         return None,outcome()
       expect(page.locator('#propertyConfirm[open], #managementConfirm[open]')).to_have_count(0)
+      expand_action(page,f'#actionBody [data-property-action="{action}"]')
       click(f'#actionBody [data-property-action="{action}"]')
+      if action=='purchase':
+        detail=page.locator('#drawerBody').inner_text()
+        expect(page.locator('#drawerBody')).to_contain_text('건물 매입 명세서')
+        assert snapshot()==start
+        click('[data-trade-review]')
+        click('[data-trade-confirm]')
+        click('[data-trade-return="board"]')
+        assert snapshot()!=start
+        assert_purchase_spent()
+        return detail,outcome()
       dialog='#managementConfirm' if action=='maintain' else '#propertyConfirm'
       expect(page.locator(dialog)).to_be_visible()
       if action=='convert': page.select_option('#conversionChoice','3')
@@ -83,6 +101,7 @@ with sync_playwright() as p:
     expect(page.locator('#actionBody [role=status]')).to_contain_text('자기 미개발 토지')
     expect(page.locator('#propertyConfirm')).to_be_hidden()
     click('[data-tile="0"]')
+    expand_action(page,'#actionBody [data-property-action="build"]')
     click('#actionBody [data-property-action="build"]')
     before=snapshot();click('#cancelProperty');assert snapshot()==before
     expect(page.locator('#plan')).to_be_enabled()
@@ -179,6 +198,7 @@ with sync_playwright() as p:
     click('#manage')
     page.evaluate('Game.currentTurn.planUsed=true;renderPlay()')
     expect(page.locator('#manage')).to_have_attribute('aria-expanded','true')
+    expand_action(page,'#actionBody [data-property-action="sell"]')
     click('#actionBody [data-property-action="sell"]')
     click('#confirmProperty')
     assert page.evaluate('Game.board[1].owner===0 && Game.currentTurn.planUsed')

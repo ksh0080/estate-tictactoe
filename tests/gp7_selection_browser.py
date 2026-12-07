@@ -1,3 +1,4 @@
+from gp7_controls import expand_action
 """Verify GP-7 selection without executing an action."""
 import os
 from urllib.parse import urljoin
@@ -106,13 +107,14 @@ with sync_playwright() as runner:
         if action != 'build':
             expect(page.locator('[data-quick-confirm]')).to_be_disabled()
             page.click('[data-quick-cancel]')
+        expand_action(page,f'#actionBody [data-property-action={general.get_attribute("data-property-action")}]')
         general.press('Enter')
         expect(page.locator('#propertyConfirm')).not_to_be_visible()
         assert page.evaluate('JSON.stringify(Game)') == original
 
     page.evaluate('Game.currentTurn.planUsed=false;developer(Game).work=0;developer(Game).cash=0')
     page.click('[data-tile="2"]')
-    expect(page.locator('#actionBody .action-with-reason').filter(
+    expect(page.locator('#actionBody .gp7-action-card').filter(
         has=page.locator('[data-property-action="convert"]'))).to_contain_text('작업 재화 부족 · 외 1건')
     quick = page.locator('[data-quick-action="convert"]')
     expect(quick).to_contain_text('작업 재화 부족 · 외 1건')
@@ -153,6 +155,8 @@ with sync_playwright() as runner:
         disclosure = page.locator('#actionBody details.restriction-details')
         summary = disclosure.locator('summary')
         for trigger in (general, quick):
+            if trigger==general:
+                expand_action(page,'#actionBody [data-property-action="convert"]')
             expect(trigger).to_be_disabled()
             initial = page.evaluate('JSON.stringify(Game)')
             trigger.press('Enter')
@@ -173,6 +177,7 @@ with sync_playwright() as runner:
             else:
                 expect(page.locator('#propertyConfirm')).not_to_be_visible()
             assert page.evaluate('JSON.stringify(Game)')==initial
+        expand_action(page,'#actionBody [data-property-action="convert"]')
         general.press('Enter')
         summary.press('Enter')
         expect(disclosure.locator('ul')).not_to_be_visible()

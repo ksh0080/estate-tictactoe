@@ -414,3 +414,35 @@ button[aria-disabled="true"]{opacity:.7}
 .gp3-trade-preview{display:flex;align-items:center;gap:6px}
 .gp3-trade-preview span{display:grid;text-align:center;gap:2px}
 .gp3-trade-preview svg{inline-size:2rem}
+
+/* GP-7 approved action cards and partial saturation. */
+.gp7-action-card{border:1px solid var(--shell-border);border-radius:6px;background:var(--shell-card);color:#304E3C;padding:6px;margin-block:5px;min-width:0}
+.gp7-card-toggle{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;width:100%;text-align:start;min-height:44px;padding:5px;color:#304E3C}
+.gp7-action-card .action-reason,#quickActions [data-gp7-quick] small,#quickActions[data-r4] .action-reason{color:#AE7355}
+.action-icon{width:1em;height:1em;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#quickActions [data-gp7-quick] .control-face{display:flex;justify-content:center;gap:4px;color:#304E3C}
+.gp7-action-card[data-restricted=true] .gp7-action-name,#quickActions [data-gp7-quick][aria-disabled=true] .gp7-action-name{color:#707B67}
+.gp7-action-card[data-restricted=true] .action-icon,#quickActions [data-gp7-quick][aria-disabled=true] .action-icon{color:#929E88}
+#quickActions [data-gp7-quick][aria-disabled=true],.gp7-action-card .propertyAction[aria-disabled=true]{opacity:1}
+.gp7-action-card .propertyAction[aria-disabled=true],#quickActions[data-r4] [data-quick-confirm]:disabled .control-face{
+  color:#707B67;background:#E9ECDD;border-color:#929E88
+}
+#quickActions[data-r4] [data-quick-confirm]:disabled{opacity:1}
+.action-analysis .line{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px}
+#quickActions[data-r4] .quick-controls{flex-wrap:wrap}
+
+/* GP-8 TR-8 on the existing document surface. */
+.trade-sheet{min-height:0;display:grid;gap:8px}
+.trade-sheet h2,.trade-sheet h3{margin:0}
+.trade-list{display:grid;gap:6px}
+.trade-card{border:1px solid #B9A98B;border-radius:6px;padding:8px;background:#F8F7EA}
+.trade-card button,.trade-sheet [data-trade-extra] button{display:block;min-height:36px;margin-top:5px}
+.trade-sheet select{font:inherit;min-height:36px}
+.trade-reason{color:#AE7355}
+.trade-sheet .line{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px}
+.trade-bars{display:grid;gap:2px;margin:4px 0}
+.trade-bars i{display:block;height:3px;background:#929E88}
+.trade-bars i+i{background:#41634D}
+.trade-buttons{display:flex;flex-wrap:wrap;gap:5px}
+.trade-buttons p{flex-basis:100%}
+.trade-tiles{display:flex;gap:6px}

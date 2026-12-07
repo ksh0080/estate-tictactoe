@@ -123,8 +123,10 @@ with sync_playwright() as playwright:
         expect(page.locator('.gp3-detail')).to_contain_text('530 G')
         model=page.evaluate('JSON.stringify(Game)')
         page.click('[data-deed-action="purchase"]')
-        expect(page.locator('#propertyConfirmTitle')).to_contain_text('GP-8')
-        page.click('#cancelProperty')
+        expect(page.locator('#drawerBody')).to_contain_text('GP-8 · 건물 매입 명세서')
+        page.click('[data-trade-review]')
+        page.click('[data-trade-cancel]')
+        page.click('#drawerLegacyClose')
         assert page.evaluate('JSON.stringify(Game)')==model
         page.evaluate("""()=>{
           const building={owner:1,type:0,status:'A',landBasis:200,constructionBasis:300};
@@ -137,8 +139,14 @@ with sync_playwright() as playwright:
             page.click(f'[data-tile="{index}"]')
             before=page.evaluate('JSON.stringify(Game)')
             page.click(f'[data-deed-action="{action}"]')
-            expect(page.locator('#propertyConfirmTitle')).to_contain_text(system)
-            page.click('#cancelProperty')
+            if system=='GP-8':
+                expect(page.locator('#drawerBody')).to_contain_text('GP-8 · 매물 취소 명세서')
+                page.click('[data-trade-review]')
+                page.click('[data-trade-cancel]')
+                page.click('#drawerLegacyClose')
+            else:
+                expect(page.locator('#propertyConfirmTitle')).to_contain_text(system)
+                page.click('#cancelProperty')
             assert page.evaluate('JSON.stringify(Game)')==before
         assert page.evaluate('document.documentElement.scrollWidth===innerWidth')
         assert not errors,errors

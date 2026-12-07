@@ -1,3 +1,4 @@
+from gp7_controls import expand_action
 import os
 from urllib.parse import urljoin
 
@@ -58,6 +59,7 @@ with sync_playwright() as playwright:
             expect(page.locator('[data-quick-confirm]')).not_to_be_focused()
             click('[data-quick-cancel]')
             expect(page.locator('[data-quick-action="buy"]')).not_to_be_focused()
+            expand_action(page,'#actionBody [data-property-action="buy"]')
             click('#actionBody [data-property-action="buy"]')
             expect(page.locator('#propertyConfirmTitle')).to_be_focused()
             click('#cancelProperty')
