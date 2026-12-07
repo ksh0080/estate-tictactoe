@@ -614,7 +614,7 @@ function renderActionPanel() {
       : restriction.action==='purchase' && !Game.board[restriction.index]?.sale ? null
       : Number.isInteger(restriction.index) ? actionCost(restriction.index,restriction.action,Game,type) : null);
 
-  const error=pending && property ? propertyActionError(index,pending) : '';
+  const error=pending && property ? restrictionSummary(propertyActionReasons(index,pending)) : '';
   const actions=menuActions[mode] ?? [];
   const targetOptions=property ? '' : actions.filter(action=>!lesson || lessonStep()?.allowed.includes(action)).map(action=>
     `<button type="button" data-select-action="${action}" aria-pressed="${pending===action}">${ACTION_NAMES[action]}</button>`).join('');
@@ -658,7 +658,14 @@ function propertyActionRestrictions(index,action,type) {
   return restrictions.sort((a,b)=>a.priority-b.priority);
 }
 function propertyActionError(index,action) {
-  return propertyActionRestrictions(index,action,action==='convert'?availableConversion(index):undefined)[0]?.message ?? '';
+  return propertyActionReasons(index,action)[0]?.message ?? '';
+}
+function propertyActionReasons(index,action) {
+  return propertyActionRestrictions(index,action,action==='convert'?availableConversion(index):undefined);
+}
+function restrictionSummary(reasons) {
+  const message=reasons[0]?.message ?? '';
+  return !lesson && reasons.length>1 ? `${message} · 외 ${reasons.length-1}건` : message;
 }
 function restrictionExplanation(action,reasons,cost) {
   if (!reasons.length) return '';
@@ -690,7 +697,7 @@ function explainPropertyAction(index,action) {
 }
 function propertyActionButton(index,{action},reasonInDetails) {
   const type=action==='convert'?availableConversion(index):undefined;
-  const error=propertyActionError(index,action);
+  const error=restrictionSummary(propertyActionRestrictions(index,action,type));
   const cost=actionCost(index,action,Game,type);
   const label=ACTION_NAMES[action];
   const suffix=action==='convert'?'용도별 비용 확인':cost?cost+' G':'';
@@ -721,7 +728,7 @@ function renderQuickActions() {
     UIState.quickAction=null;
     quick.innerHTML=quickActionOptions().map(({action})=>{
       const blocked=PURCHASE_ACTIONS.includes(action) && !canPlayerPlan();
-      const reason=propertyActionError(UIState.selected,action);
+      const reason=restrictionSummary(propertyActionReasons(UIState.selected,action));
       const unavailable=blocked || (!lesson && Boolean(reason));
       const button=`<button type="button" data-quick-action="${action}" ${unavailable?'aria-disabled="true"':''} ${blocked?'aria-describedby="quickActionReason"':''}><span class="control-face">${ACTION_NAMES[action]}${reason && !blocked?` <small>${reason}</small>`:''}</span></button>`;
       return blocked ? `<span class="action-with-reason"><span id="quickActionReason" class="action-reason" role="status">${reason}</span>${button}</span>` : button;
@@ -731,7 +738,7 @@ function renderQuickActions() {
   const {index,action,type}=pending;
   const property=Game.board[index];
   const reasons=propertyActionRestrictions(index,action,type);
-  const reason=reasons[0]?.message;
+  const reason=restrictionSummary(reasons);
   const amount=action==='purchase' && !property.sale ? null : actionCost(index,action,Game,type);
   const price=Number.isFinite(amount)?amount:null;
   const after=price===null ? '—' : developer(Game).cash-price;

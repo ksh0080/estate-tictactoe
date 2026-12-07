@@ -102,6 +102,19 @@ with sync_playwright() as runner:
         expect(page.locator('#propertyConfirm')).not_to_be_visible()
         assert page.evaluate('JSON.stringify(Game)') == original
 
+    page.evaluate('Game.currentTurn.planUsed=false;developer(Game).work=0;developer(Game).cash=0')
+    page.click('[data-tile="2"]')
+    expect(page.locator('#actionBody .action-with-reason').filter(
+        has=page.locator('[data-property-action="convert"]'))).to_contain_text('작업 재화 부족 · 외 1건')
+    quick = page.locator('[data-quick-action="convert"]')
+    expect(quick).to_contain_text('작업 재화 부족 · 외 1건')
+    quick.press('Enter')
+    expect(page.locator('#quickActions [role="status"]')).to_have_text('작업 재화 부족 · 외 1건')
+    expect(page.locator('#actionBody .restriction-details li')).to_have_count(2)
+    expect(page.locator('#actionBody .restriction-details')).to_contain_text('자본 부족')
+    expect(page.locator('[data-quick-confirm]')).to_be_disabled()
+    print('GP-7 multi-reason summary and existing detailed restrictions passed.')
+
     assert not errors, errors
     browser.close()
     print('GP-7 eligible/hidden lists and cash, work and spent purchase restrictions passed on both routes.')
