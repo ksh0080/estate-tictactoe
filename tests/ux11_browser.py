@@ -56,6 +56,9 @@ with sync_playwright() as p:
         cost=page.evaluate('action=>actionCost(0,action,Game,3)',action)
         expect(page.locator('#quickActions fieldset')).to_contain_text(f'{cost} G')
         expect(page.locator('#quickActions fieldset')).to_contain_text(f'예상 자본 {1300-cost} G')
+        if action!='purchase':
+          expect(page.locator('#quickActions fieldset')).to_contain_text('현재 자본 1300 G')
+          expect(page.locator('#quickActions fieldset')).to_contain_text(f'예상 증감 −{cost} G')
         assert snapshot()==start
         click('[data-quick-confirm]')
         if menu=='plan': assert_purchase_spent()

@@ -760,12 +760,15 @@ function renderQuickActions() {
   const reason=restrictionSummary(reasons);
   const amount=action==='purchase' && !property.sale ? null : actionCost(index,action,Game,type);
   const price=Number.isFinite(amount)?amount:null;
-  const after=price===null ? '—' : developer(Game).cash-price;
+  const cash=developer(Game).cash;
+  const after=price===null ? '—' : cash-price;
+  const comparison=!lesson && gp7Actions.includes(action) && price!==null
+    ? `현재 자본 ${cash} G · ` : '';
   quick.innerHTML=`<fieldset><legend>${index+1}번 부동산 · ${ACTION_NAMES[action]}</legend>
     ${action==='convert'?`<label>전환 용도 <select data-quick-type>
       ${[3,2,1].map(option=>`<option value="${option}" ${type===option?'selected':''}>${names[option]}용</option>`).join('')}
     </select></label>`:''}
-    <p>${action==='purchase'?'거래대금':'비용'} ${price===null?'—':price+' G'} · 예상 자본 ${after==='—'?'—':after+' G'}</p>
+    <p>${action==='purchase'?'거래대금':'비용'} ${price===null?'—':price+' G'} · ${comparison}예상 자본 ${after==='—'?'—':after+' G'}${comparison?` · 예상 증감 ${fmt(-price)}`:''}</p>
      ${reason?`<p class="action-reason" role="status">${reason}</p>`:''}
     <div class="quick-controls">
       <button type="button" data-quick-confirm ${reason?'disabled':''}><span class="control-face">${!lesson && gp7Actions.includes(action) && price!==null ? `${ACTION_NAMES[action]} · ${price} G` : '확정'}</span></button>
