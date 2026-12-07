@@ -579,15 +579,19 @@ function renderActionPanel() {
   const actions=menuActions[mode] ?? [];
   const targetOptions=property ? '' : actions.filter(action=>!lesson || lessonStep()?.allowed.includes(action)).map(action=>
     `<button type="button" data-select-action="${action}" aria-pressed="${pending===action}">${ACTION_NAMES[action]}</button>`).join('');
-  const selectedOptions=options?.length
-    ? `<div aria-label="${index+1}번 부동산 행동">${options.map(option=>propertyActionButton(index,option,Boolean(restrictionMarkup && restriction.index===index && restriction.action===option.action))).join('')}</div>`
+  const visibleOptions=pending && !lesson ? options?.filter(option=>option.action===pending) : options;
+  const selectedOptions=visibleOptions?.length
+    ? `<div aria-label="${index+1}번 부동산 행동">${visibleOptions.map(option=>propertyActionButton(index,option,Boolean(pending && !lesson || restrictionMarkup && restriction.index===index && restriction.action===option.action))).join('')}</div>`
     : '';
   document.querySelector('#actionBody').innerHTML=`
     ${restrictionMarkup ?? ''}
     ${targetOptions? `<div class="action-choices" role="group" aria-label="대상 선택 전 행동">${targetOptions}</div>` : ''}
-    ${pending ? `<p role="status">${ACTION_NAMES[pending]}: 게임판에서 대상을 선택하세요.${error?' '+error:''}</p>`
+    ${pending ? `<p role="status">${ACTION_NAMES[pending]}: ${property && !lesson
+      ? `${index+1}번 부동산 선택${error?' · '+error:''}`
+      : `게임판에서 대상을 선택하세요.${error?' '+error:''}`}</p>`
       : !property ? '<p role="status">행동을 먼저 고르거나 게임판에서 부동산을 선택하세요.</p>' : ''}
-    ${pending ? '<button type="button" data-cancel-target>대상 선택 취소</button>' : selectedOptions}
+    ${pending ? '<button type="button" data-cancel-target>대상 선택 취소</button>' : ''}
+    ${!pending || !lesson ? selectedOptions : ''}
     ${mode==='manage'?'<button type="button" data-open-management>관리 현황표</button>':''}`;
 }
 
@@ -1197,7 +1201,7 @@ function selectProperty(index) {
   renderActionPanel();
   renderQuickActions();
   if (UIState.system === 'status') renderStatus();
-  else if (UIState.actionTarget && !propertyActionError(index,UIState.actionTarget)) {
+  else if (lesson && UIState.actionTarget && !propertyActionError(index,UIState.actionTarget)) {
     openPropertyAction(index,UIState.actionTarget);
   }
 }
@@ -1380,8 +1384,10 @@ function openSystem(k,event){
   if(UIState.system===k){dismissDrawer(event);return}
   closeDrawer();
   if (!isDesktopView()) {
-    UIState.action = null;
-    UIState.actionTarget = null;
+    if (lesson) {
+      UIState.action = null;
+      UIState.actionTarget = null;
+    }
     UIState.quickAction = null;
     renderActionPanel();
   }

@@ -60,7 +60,8 @@ with sync_playwright() as p:
         click('[data-quick-confirm]')
         if menu=='plan': assert_purchase_spent()
         return None,outcome()
-      if route=='target-first': click(f'#actionBody [data-property-action="{action}"]')
+      expect(page.locator('#propertyConfirm[open], #managementConfirm[open]')).to_have_count(0)
+      click(f'#actionBody [data-property-action="{action}"]')
       dialog='#managementConfirm' if action=='maintain' else '#propertyConfirm'
       expect(page.locator(dialog)).to_be_visible()
       if action=='convert': page.select_option('#conversionChoice','3')
@@ -79,6 +80,7 @@ with sync_playwright() as p:
     expect(page.locator('#actionBody [role=status]')).to_contain_text('자기 미개발 토지')
     expect(page.locator('#propertyConfirm')).to_be_hidden()
     click('[data-tile="0"]')
+    click('#actionBody [data-property-action="build"]')
     before=snapshot();click('#cancelProperty');assert snapshot()==before
     expect(page.locator('#plan')).to_be_enabled()
     for mode in ['single','multi','all']:
@@ -115,6 +117,11 @@ with sync_playwright() as p:
       click('[data-tile="0"]')
       click('[data-quick-action="buy"]')
       click(exit_control)
+      if width==1280 and exit_control=='[data-system="ledger"]':
+        expect(page.locator('#quickActions[inert] fieldset')).to_have_count(1)
+        click('#drawerClose')
+        expect(page.locator('[data-quick-confirm]')).to_be_enabled()
+        click('[data-quick-cancel]')
       expect(page.locator('#quickActions fieldset')).to_have_count(0)
       assert snapshot()==initial
     setup('buy')
