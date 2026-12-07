@@ -1407,6 +1407,7 @@ managementConfirm.addEventListener('close',()=>{if (!managementConfirm.open) pen
 managementConfirm.addEventListener('cancel', event=>event.preventDefault());
 managementConfirm.querySelectorAll('[data-confirm-close]').forEach(button=>button.onclick=()=>managementConfirm.close());
 const systems={ledger:'DEVELOPMENT LEDGER',invest:'INVESTOR REVIEW',status:'현황표 · MS-4',trade:'거래 · GP-8'};
+let documentReturnScroll=null;
 function isDesktopView() {
   return document.querySelector('#play').dataset.view==='desktop';
 }
@@ -1427,6 +1428,7 @@ function syncDocumentInteraction() {
 function closeDrawer() {
   const wasManagement = UIState.system === 'status';
   UIState.system = null;
+  documentReturnScroll = null;
   managementPanel.hidden = true;
   if (wasManagement) renderBoard();
   document.querySelector('#drawer').hidden = true;
@@ -1439,7 +1441,14 @@ function refreshOpenSystem(){if(UIState.system==='ledger')renderLedger();else if
 function openSystem(k,event){
   if (!lessonSystem(k) || UIState.review || Game.actor !== 1 || Game.result) return;
   if(UIState.system===k){dismissDrawer(event);return}
+  const returnScroll=!lesson && ['ledger','invest','status'].includes(k)
+    ? documentReturnScroll ?? [
+      document.scrollingElement,
+      ...document.querySelectorAll('#play :is(.landscape-left,.landscape-right,.boardwrap,#deed)')
+    ].map(element=>[element,element.scrollTop])
+    : null;
   closeDrawer();
+  documentReturnScroll=returnScroll;
   if (!isDesktopView()) {
     if (lesson) {
       UIState.action = null;
@@ -1489,6 +1498,7 @@ document.querySelectorAll('[data-system]').forEach(b=>b.onclick=event=>openSyste
 function dismissDrawer(event) {
   const system = UIState.system;
   if (!system) return;
+  const returnScroll=documentReturnScroll;
   closeDrawer();
   if (lesson) {
     delete lesson.system;
@@ -1496,6 +1506,9 @@ function dismissDrawer(event) {
     renderPlay();
   }
   renderQuickActions();
+  for (const [element,position] of returnScroll ?? []) {
+    if (element.isConnected) element.scrollTop=position;
+  }
   focusAfterKeyboard(event,document.querySelector(`[data-system="${system}"]`));
 }
 const systemDrawer = document.querySelector('#drawer');
