@@ -874,12 +874,16 @@ function updatePropertyConfirmation() {
   const property=Game.board[index];
   const gp7=!lesson && gp7Actions.includes(action);
   const amount=error && !gp7?0:actionCost(index,action,Game,type);
-  const detail=action==='sell'?`시스템 매각대금 ${Math.floor(property.landBasis*Config.economy.trade.landRefund)} G`
+  const saleProceeds=action==='sell'?Math.floor(property.landBasis*Config.economy.trade.landRefund):null;
+  const detail=action==='sell'?`시스템 매각대금 ${saleProceeds} G`
     :action==='list'?`등록 가격 ${listingPrice(property)} G · 등록 중 운영 유지`
+    :!lesson && action==='unlist'?'매물 등록 해제'
     :action==='purchase'?`거래대금 ${amount} G · 토지와 건물 함께 이전`
     :`비용 ${amount} G`;
   document.querySelector('#propertyConfirmText').textContent=`${index+1}번 부동산 · ${error && gp7 && Number.isFinite(amount) ? error+' · '+detail : error || detail}`;
-  confirmProperty.textContent=gp7 && Number.isFinite(amount)?`${ACTION_NAMES[action]} · ${amount} G`:'확정';
+  confirmProperty.textContent=gp7 && Number.isFinite(amount)?`${ACTION_NAMES[action]} · ${amount} G`
+    :!lesson && action==='sell' && Number.isFinite(saleProceeds)?`${ACTION_NAMES[action]} · ${saleProceeds} G`
+    :!lesson && ['sell','list','unlist'].includes(action)?ACTION_NAMES[action]:'확정';
   confirmProperty.disabled=Boolean(error);
 }
 document.querySelector('#conversionChoice').onchange=updatePropertyConfirmation;
