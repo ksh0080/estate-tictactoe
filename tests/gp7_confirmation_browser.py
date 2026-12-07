@@ -116,6 +116,29 @@ with sync_playwright() as runner:
     assert page.evaluate("""Game.board[4].sale===null && Game.board[4].owner===1 &&
       developer(Game).cash===1300 && Game.currentTurn.actions.length===1 && Game.journal.length===1""")
     print('GP-7 listing/unlisting, actual price, no payment, duplicate guard and stale-result removal pass.')
+
+    start()
+    page.evaluate("""() => {
+      Game.board[4]={owner:1,landBasis:250};
+      renderPlay();
+    }""")
+    page.click('[data-tile="4"]')
+    page.click('#manage')
+    page.click('#actionBody [data-property-action="sell"]')
+    before_sale = page.evaluate('({cash:developer(Game).cash, entries:Game.journal.length})')
+    page.locator('#confirmProperty').evaluate('button=>{button.click();button.click()}')
+    after_sale = page.evaluate("""start=>({
+      cash:developer(Game).cash, entries:Game.journal.slice(start), property:Game.board[4],
+      actions:Game.currentTurn.actions.map(({action,index})=>({action,index}))
+    })""", before_sale['entries'])
+    assert after_sale['property'] == {'owner':0}
+    assert after_sale['actions'] == [{'action':'sell','index':4}]
+    assert len(after_sale['entries']) == 1
+    receipt = after_sale['entries'][0]
+    assert (receipt['category'], receipt['property'], receipt['actor']) == ('sale_proceeds', 4, 1)
+    assert after_sale['cash'] == before_sale['cash'] + receipt['delta']
+    expect(result).to_have_text(f'5번 · 토지 매각 완료 · 미소유 토지 · 매각대금 {receipt["delta"]} G')
+    print(f'GP-7 land sale: result matches one sale_proceeds entry ({receipt["delta"]} G).')
     assert not errors, errors
     print('GP-7 cost, cancel/stale click, final validation, duplicate confirmation, context return and victory priority pass.')
     browser.close()

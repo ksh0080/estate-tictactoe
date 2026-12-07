@@ -393,22 +393,29 @@ function clearPropertyResult(index) {
     if (UIState.selected===index) renderDeed();
   }
 }
-function recordPropertyResult(index,action,result) {
+function recordPropertyResult(index,action,result,journalStart) {
   if (lesson) return;
   if (!result.ok) {
     clearPropertyResult(index);
     return;
   }
   const listing=action==='list' || action==='unlist';
-  if (Game.result || (!listing && !gp7Actions.includes(action))) return;
+  const sale=action==='sell';
+  if (Game.result || (!sale && !listing && !gp7Actions.includes(action))) return;
   const property=Game.board[index];
+  const receipts=sale && Number.isInteger(journalStart)
+    ? Game.journal.slice(journalStart).filter(entry=>entry.category==='sale_proceeds' &&
+      entry.property===index && entry.actor===1) : [];
+  const proceeds=receipts.length===1 && Number.isSafeInteger(receipts[0].delta)
+    ? ` · 매각대금 ${receipts[0].delta} G` : '';
   const outcome=action==='list'?`매물가 ${property.sale.price} G`
     : action==='unlist'?'매물 등록 해제'
+    : sale?`미소유 토지${proceeds}`
     : action==='buy'?'토지 소유권 취득'
     : action==='remodel'?`리모델링 ${property.level}단계 · 관리 ${property.status}`
     : `${names[property.type]} 건물 · 관리 ${property.status}`;
   UIState.propertyResult={index,turn:Game.currentTurn,
-    text:`${index+1}번 · ${ACTION_NAMES[action]} 완료 · ${outcome}${listing?'':` · 지출 ${result.cost} G`}`};
+    text:`${index+1}번 · ${ACTION_NAMES[action]} 완료 · ${outcome}${listing || sale?'':` · 지출 ${result.cost} G`}`};
 }
 function focusAfterKeyboard(event, target) {
   if (event.detail===0 || event.type==='cancel') target?.focus({preventScroll:true});
@@ -854,9 +861,10 @@ confirmProperty.onclick=()=>{
   const {index,action}=proposedAction;
   proposedAction=null;
   propertyConfirm.close();
+  const journalStart=Game.journal.length;
   const result=executePropertyAction(index,action,Number(document.querySelector('#conversionChoice').value));
   if (result.ok && gp7Actions.includes(action)) UIState.actionTarget=null;
-  recordPropertyResult(index,action,result);
+  recordPropertyResult(index,action,result,journalStart);
   if (result.ok && UIState.system==='trade') closeDrawer();
   if (!result.ok) showNotice('행동 불가',result.error);
   renderPlay();
