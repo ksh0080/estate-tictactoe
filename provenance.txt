@@ -1,0 +1,6 @@
+validated preflight: PR #34 open, local and remote head 4d01018b51520a55890f2462fc519a60d62f0ca8, main cfafe648bec13f7b41ed1d79ffe58aac2806c0c5, clean worktree
+Public repository. Main-only legacy GitHub Pages deployment. No tracked .github workflow under main and only dynamic Pages workflow returned by the API. Repository webhook inventory was unavailable (HTTP 403). The previously recorded external automation was paused; no settings were changed.
+2026-12-08 KST. Rechecks used http://127.0.0.1:3046/estate-tictactoe/ in isolated Playwright Chromium contexts, with no existing user saves. Commands in logs preserve original absolute paths.
+Python 3.12.14
+Chromium 156.0.8078.79 built on Debian GNU/Linux 13 (trixie)
+Playwright 1.62.0

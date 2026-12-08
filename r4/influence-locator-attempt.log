@@ -1,0 +1,106 @@
+4d01018b51520a55890f2462fc519a60d62f0ca8
+2026-12-08T08:48:10+09:00
+python /tmp/r4-influence.py
+Traceback (most recent call last):
+  File "/tmp/r4-influence.py", line 29, in <module>
+    expect(detail.locator('svg')).to_be_visible()
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/sync_api/_generated.py", line 23332, in to_be_visible
+    self._sync(
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_sync_base.py", line 115, in _sync
+    return task.result()
+           ^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_assertions.py", line 852, in to_be_visible
+    await self._expect_impl(
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_assertions.py", line 128, in _expect_impl
+    _record_soft_or_raise(
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_assertions.py", line 60, in _record_soft_or_raise
+    raise error
+AssertionError: Locator expected to be visible
+Actual value: None
+Error: element(s) not found 
+Call log:
+  - Expect "to_be_visible" with timeout 5000ms
+  - waiting for locator("#gp7-detail-remodel").locator("svg")
+
+Aria snapshot:
+- main:
+  - heading "부동산 틱택토" [level=1]
+  - link "메인 메뉴":
+    - /url: ../
+  - text: Terra · 라이벌 대기 보유 현금
+  - strong: 1000 G
+  - text: 미개발 토지
+  - strong: 0개
+  - text: 건물
+  - strong: 2개
+  - text: Atlas · 플레이어 현재 차례 보유 현금
+  - strong: 1300 G
+  - text: 예상 운영수익
+  - strong: 50 G/턴
+  - text: 미개발 토지
+  - strong: 0개
+  - text: 건물
+  - strong: 1개
+  - text: 구입
+  - strong: 미사용
+  - text: 작업 재화
+  - strong: 1/1
+  - text: 최근 현금 변동
+  - strong: +300 G 초기 투자금
+  - group: 경영 요약
+  - navigation "시스템 접근":
+    - button "회계 장부"
+    - button "투자"
+    - button "현황표"
+    - button "거래"
+  - button "저장 완료": ✓
+  - text: 제 1턴 · 플레이어 · 자유 행동 구입 행동 1/1 · 작업 재화 1/1
+  - button "턴 시작 보고서"
+  - button "턴 종료"
+  - group "1번 부동산 · 리모델링":
+    - text: 1번 부동산 · 리모델링
+    - paragraph: 비용 110 G · 현재 자본 1300 G · 예상 자본 1190 G · 예상 증감 −110 G
+    - button "리모델링 · 110 G"
+    - button "취소"
+    - button "행동 상세"
+  - group "3×3 부동산 게임판":
+    - button "1번 플레이어 업무" [pressed]
+    - button "2번 라이벌 주거"
+    - button "3번 라이벌 상업"
+    - button "4번 미소유 토지": +
+    - button "5번 미소유 토지": +
+    - button "6번 미소유 토지": +
+    - button "7번 미소유 토지": +
+    - button "8번 미소유 토지": +
+    - button "9번 미소유 토지": +
+  - navigation "턴 행동":
+    - button "구입"
+    - button "관리" [expanded]
+  - heading "PROPERTY DEED 부동산 증서 · 1번" [level=2]
+  - text: 플레이어 · 업무 관리 A 예상 운영수익 50 G/턴
+  - group: 상세 증서
+  - button "선택 해제"
+  - button "영향력 보기"
+  - region "관리":
+    - heading "관리" [level=2]
+    - button "닫기"
+    - button "유지보수 비용 10 G 실행 가능"
+    - button "리모델링 비용 110 G 실행 가능" [expanded]
+    - paragraph: 1번 부동산 · 실행 조건 충족
+    - text: 현재 → 예상 자본
+    - strong: 1300 G → 1190 G · −110 G
+    - text: 강화 단계
+    - strong: 0 → 1
+    - text: 현재 조건 → 행동 후 예상 운영수익
+    - strong: 50 G → 50 G · 0 G
+    - text: 예상 NOI
+    - strong: 40 G → 40 G · 0 G
+    - img "3×3 지도 · 1번 부동산"
+    - paragraph: 2번 · 100% · 입주민 10 → 12 · 예상 운영수익 100 → 110
+    - paragraph: 3번 · 50% · 수요 10 → 12 · 예상 운영수익 90 → 98
+    - button "리모델링 · 110 G"
+    - button "매물 등록 등록 가격 550 G 실행 가능"
+    - button "관리 현황표"
+  - text: v0.6.2
+2026-12-08T08:48:19+09:00
+exit=1

@@ -1,0 +1,12 @@
+4d01018b51520a55890f2462fc519a60d62f0ca8
+2026-12-08T14:34:56+09:00
+python /workspace/shared/ui-imp-03-evidence/helpers/capture.py gp8 
+normal portrait ledger, filters, details, cancel, final validation, receipt and return PASS
+normal landscape ledger, filters, details, cancel, final validation, receipt and return PASS
+normal desktop ledger, filters, details, cancel, final validation, receipt and return PASS
+developer portrait ledger, filters, details, cancel, final validation, receipt and return PASS
+developer landscape ledger, filters, details, cancel, final validation, receipt and return PASS
+developer desktop ledger, filters, details, cancel, final validation, receipt and return PASS
+GP-8 victory before receipt and single payment PASS
+2026-12-08T14:35:08+09:00
+exit=0

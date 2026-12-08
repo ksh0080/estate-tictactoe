@@ -1,0 +1,17 @@
+4d01018b51520a55890f2462fc519a60d62f0ca8
+2026-12-08T08:47:22+09:00
+python tests/gp23_browser.py 
+normal player GP-2 full-width layout and palette passed
+normal rival GP-2 full-width layout and palette passed
+normal GP-2 data disclosure, GP-3 tabs, relationship travel and transaction confirmation passed
+portrait player GP-2 full-width layout and palette passed
+portrait rival GP-2 full-width layout and palette passed
+portrait GP-2 data disclosure, GP-3 tabs, relationship travel and transaction confirmation passed
+landscape player GP-2 full-width layout and palette passed
+landscape rival GP-2 full-width layout and palette passed
+landscape GP-2 data disclosure, GP-3 tabs, relationship travel and transaction confirmation passed
+desktop player GP-2 full-width layout and palette passed
+desktop rival GP-2 full-width layout and palette passed
+desktop GP-2 data disclosure, GP-3 tabs, relationship travel and transaction confirmation passed
+2026-12-08T08:47:43+09:00
+exit=0

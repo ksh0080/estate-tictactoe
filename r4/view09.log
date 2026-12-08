@@ -1,0 +1,11 @@
+4d01018b51520a55890f2462fc519a60d62f0ca8
+2026-12-08T08:47:43+09:00
+python tests/view09_browser.py 
+1024x768: PC-1, PS-3a, fallback, inputs, maintenance and AI pass
+1280x720: PC-1, PS-3a, fallback, inputs, maintenance and AI pass
+1366x768: PC-1, PS-3a, fallback, inputs, maintenance and AI pass
+1920x1080: PC-1, PS-3a, fallback, inputs, maintenance and AI pass
+2560x1440: PC-1, PS-3a, fallback, inputs, maintenance and AI pass
+Mobile desktop selection, document, snapshot and pending action survive rotation
+2026-12-08T08:48:16+09:00
+exit=0
