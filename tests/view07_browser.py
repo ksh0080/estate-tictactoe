@@ -1,3 +1,4 @@
+from gp7_controls import expand_action
 import os
 from urllib.parse import parse_qs, urljoin, urlparse
 
@@ -139,6 +140,7 @@ with sync_playwright() as playwright:
                 ('#endTurn','#turnReview','#cancelEnd')
             ]:
                 click('[data-tile="0"]')
+                expand_action(page,opener)
                 click(opener)
                 snapshot = page.evaluate('JSON.stringify({Game,UIState,Config})')
                 page.set_viewport_size(rotated)

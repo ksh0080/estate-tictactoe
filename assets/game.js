@@ -6,6 +6,7 @@ document.addEventListener('dragstart',e=>e.preventDefault());
 function createUIState() {
   return {
     review: null, selected: null, system: null, action: null, actionTarget: null, quickAction: null, restriction: null, ac: 0, iv: 0, influence: false,
+    propertyResult: null, actionCard: null,
     management: {mode: 'single', targets: []}
   };
 }
@@ -385,6 +386,37 @@ function executePropertyAction(index, action, type) {
   }
   return result;
 }
+const gp7Actions=['buy','build','maintain','convert','remodel'];
+function clearPropertyResult(index) {
+  if (UIState.propertyResult?.index===index) {
+    UIState.propertyResult=null;
+    if (UIState.selected===index) renderDeed();
+  }
+}
+function recordPropertyResult(index,action,result,journalStart) {
+  if (lesson) return;
+  if (!result.ok) {
+    clearPropertyResult(index);
+    return;
+  }
+  const listing=action==='list' || action==='unlist';
+  const sale=action==='sell';
+  if (Game.result || (!sale && !listing && !gp7Actions.includes(action))) return;
+  const property=Game.board[index];
+  const receipts=sale && Number.isInteger(journalStart)
+    ? Game.journal.slice(journalStart).filter(entry=>entry.category==='sale_proceeds' &&
+      entry.property===index && entry.actor===1) : [];
+  const proceeds=receipts.length===1 && Number.isSafeInteger(receipts[0].delta)
+    ? ` · 매각대금 ${receipts[0].delta} G` : '';
+  const outcome=action==='list'?`매물가 ${property.sale.price} G`
+    : action==='unlist'?'매물 등록 해제'
+    : sale?`미소유 토지${proceeds}`
+    : action==='buy'?'토지 소유권 취득'
+    : action==='remodel'?`리모델링 ${property.level}단계 · 관리 ${property.status}`
+    : `${names[property.type]} 건물 · 관리 ${property.status}`;
+  UIState.propertyResult={index,turn:Game.currentTurn,
+    text:`${index+1}번 · ${ACTION_NAMES[action]} 완료 · ${outcome}${listing || sale?'':` · 지출 ${result.cost} G`}`};
+}
 function focusAfterKeyboard(event, target) {
   if (event.detail===0 || event.type==='cancel') target?.focus({preventScroll:true});
 }
@@ -466,6 +498,7 @@ function renderBoard(){
     `<text x="78" y="91.5" text-anchor="middle" font-size="10" font-weight="700" fill="white">${Math.round(effect*100)}%</text>`;
   if(Game.result?.lines?.some(line=>line.includes(i))) out+=rect(3,3,94,94,4,'none','#41634D',4);
   if(targets.includes(i))out+='<g class="management-target"><rect x="7" y="7" width="86" height="82" rx="2" fill="none" stroke="#41634D" stroke-width="2.5"/><rect x="75" y="72" width="17" height="17" rx="2" fill="#41634D"/><path d="M79 80L83 84L89 76" fill="none" stroke="white" stroke-width="2"/></g>';
+  if (UIState.tradeHighlight===i && !Game.result) out+=rect(4,4,92,92,4,'none','#41634D',3);
   if(UIState.selected===i)out+=managementOpen?rect(1.5,1.5,97,97,4,'none','#E9C45F',3):rect(-1,-1,102,102,5,'none','#E9C45F',3);
   if (lesson) {
     out+=`<g class="lesson-tile-marker" aria-hidden="true">
@@ -547,6 +580,13 @@ function renderDeed(){let i=UIState.selected,p=Game.board[i],el=document.querySe
       focusAfterKeyboard(event,document.querySelector('#showInfluence'));
     };
   }
+  const outcome=UIState.propertyResult;
+  if (!Game.result && outcome?.index===i && outcome.turn===Game.currentTurn) {
+    const status=document.createElement('p');
+    status.setAttribute('role','status');
+    status.textContent=outcome.text;
+    el.append(status);
+  }
   el.scrollTop=scroll;
 }
 const menuActions = {
@@ -554,6 +594,7 @@ const menuActions = {
   manage:['maintain','convert','remodel','sell','list','unlist']
 };
 
+let renderedRestriction=null;
 function renderActionPanel() {
   const panel=document.querySelector('#actionPanel');
   const mode=UIState.action;
@@ -567,34 +608,45 @@ function renderActionPanel() {
   const options=property && (mode==='plan'?makePurchaseOptions(property):makeManagementOptions(property)).filter(({action})=>!lesson || lessonStep()?.allowed.includes(action));
   const pending=UIState.actionTarget;
   const restriction=UIState.restriction;
+  const body=document.querySelector('#actionBody');
+  const disclosure=body.querySelector('details.restriction-details');
+  if (restriction && restriction===renderedRestriction && disclosure) restriction.expanded=disclosure.open;
+  renderedRestriction=restriction;
   const type=restriction?.action==='convert'?restriction.type ?? availableConversion(restriction.index):undefined;
-  const restrictionMarkup=restriction && restrictionExplanation(restriction.action,
+  const restrictionMarkup=restriction && restrictionExplanation(restriction,
     restriction.reasons ?? (restriction.batch ? batchRestrictions() : restriction.action==='구입' ? [{code:'RE-02',message:'이번 턴 구입 완료'}]
       : propertyActionRestrictions(restriction.index,restriction.action,type)),
     restriction.batch ? managementTargets().reduce((sum,index)=>sum+actionCost(index,'maintain',Game),0)
       : restriction.action==='purchase' && !Game.board[restriction.index]?.sale ? null
       : Number.isInteger(restriction.index) ? actionCost(restriction.index,restriction.action,Game,type) : null);
 
-  const error=pending && property ? propertyActionError(index,pending) : '';
+  const error=pending && property ? restrictionSummary(propertyActionReasons(index,pending)) : '';
   const actions=menuActions[mode] ?? [];
   const targetOptions=property ? '' : actions.filter(action=>!lesson || lessonStep()?.allowed.includes(action)).map(action=>
     `<button type="button" data-select-action="${action}" aria-pressed="${pending===action}">${ACTION_NAMES[action]}</button>`).join('');
-  const selectedOptions=options?.length
-    ? `<div aria-label="${index+1}번 부동산 행동">${options.map(option=>propertyActionButton(index,option,Boolean(restrictionMarkup && restriction.index===index && restriction.action===option.action))).join('')}</div>`
+  const visibleOptions=pending && !lesson ? options?.filter(option=>option.action===pending) : options;
+  if (!lesson && UIState.actionCard!==false && !visibleOptions?.some(option=>option.action===UIState.actionCard)) {
+    UIState.actionCard=visibleOptions?.find(option=>option.action===pending)?.action ?? visibleOptions?.[0]?.action;
+  }
+  const selectedOptions=visibleOptions?.length
+    ? `<div aria-label="${index+1}번 부동산 행동">${visibleOptions.map(option=>lesson?propertyActionButton(index,option):propertyActionCard(index,option)).join('')}</div>`
     : '';
-  document.querySelector('#actionBody').innerHTML=`
+  body.innerHTML=`
     ${restrictionMarkup ?? ''}
     ${targetOptions? `<div class="action-choices" role="group" aria-label="대상 선택 전 행동">${targetOptions}</div>` : ''}
-    ${pending ? `<p role="status">${ACTION_NAMES[pending]}: 게임판에서 대상을 선택하세요.${error?' '+error:''}</p>`
+    ${pending ? `<p role="status">${ACTION_NAMES[pending]}: ${property && !lesson
+      ? `${index+1}번 부동산 선택${error?' · '+error:''}`
+      : `게임판에서 대상을 선택하세요.${error?' '+error:''}`}</p>`
       : !property ? '<p role="status">행동을 먼저 고르거나 게임판에서 부동산을 선택하세요.</p>' : ''}
-    ${pending ? '<button type="button" data-cancel-target>대상 선택 취소</button>' : selectedOptions}
+    ${pending ? '<button type="button" data-cancel-target>대상 선택 취소</button>' : ''}
+    ${!pending || !lesson ? selectedOptions : ''}
     ${mode==='manage'?'<button type="button" data-open-management>관리 현황표</button>':''}`;
 }
 
 function makePurchaseOptions(property) {
   if (!property.owner) return [{action:'buy'}];
   if (property.owner===Game.actor && property.type===undefined) return [{action:'build'}];
-  if (property.owner!==Game.actor && property.sale) return [{action:'purchase'}];
+  if (property.owner!==Game.actor && property.type!==undefined && property.sale) return [{action:'purchase'}];
   return [];
 }
 function makeManagementOptions(property) {
@@ -615,9 +667,16 @@ function propertyActionRestrictions(index,action,type) {
   return restrictions.sort((a,b)=>a.priority-b.priority);
 }
 function propertyActionError(index,action) {
-  return propertyActionRestrictions(index,action,action==='convert'?availableConversion(index):undefined)[0]?.message ?? '';
+  return propertyActionReasons(index,action)[0]?.message ?? '';
 }
-function restrictionExplanation(action,reasons,cost) {
+function propertyActionReasons(index,action) {
+  return propertyActionRestrictions(index,action,action==='convert'?availableConversion(index):undefined);
+}
+function restrictionSummary(reasons) {
+  const message=reasons[0]?.message ?? '';
+  return !lesson && reasons.length>1 ? `${message} · 외 ${reasons.length-1}건` : message;
+}
+function restrictionExplanation({action,index,batch,expanded},reasons,cost) {
   if (!reasons.length) return '';
   const representative=reasons[0];
   const guidance={
@@ -632,26 +691,62 @@ function restrictionExplanation(action,reasons,cost) {
     'RE-11':'게임판이나 현황표에서 대상을 선택하세요.'
   };
   const cash=developer(Game,1).cash;
-  return `<div class="restriction-details" role="status"><strong>${ACTION_NAMES[action] ?? action} · 현재 실행 불가</strong>
+  const title=`${ACTION_NAMES[action] ?? action} · 현재 실행 불가`;
+  const comparison=Number.isFinite(cost)&&cost>0
+    ? `<p>필요 비용 ${cost} G · 보유 현금 ${cash} G${cost>cash?' · 부족 '+(cost-cash)+' G':''}</p>` : '';
+  const defaultGuidance='이 행동에 필요한 소유권과 부동산 상태를 확인하세요.';
+  if (!lesson && Number.isInteger(index) && !batch && action!=='purchase') {
+    return `<details class="restriction-details" ${expanded===false?'':'open'}>
+      <summary>${title} · ${restrictionSummary(reasons)}</summary>
+      <ul>${reasons.map(reason=>`<li data-reason-code="${reason.code}">${reason.message}
+        <p>${guidance[reason.code] ?? defaultGuidance}</p></li>`).join('')}</ul>
+      ${comparison}</details>`;
+  }
+  return `<div class="restriction-details" role="status"><strong>${title}</strong>
     <ul>${reasons.map(reason=>`<li data-reason-code="${reason.code}">${reason.message}</li>`).join('')}</ul>
-    <p>${guidance[representative.code] ?? '이 행동에 필요한 소유권과 부동산 상태를 확인하세요.'}</p>
-    ${Number.isFinite(cost)&&cost>0?`<p>필요 비용 ${cost} G · 보유 현금 ${cash} G${cost>cash?' · 부족 '+(cost-cash)+' G':''}</p>`:''}</div>`;
+    <p>${guidance[representative.code] ?? defaultGuidance}</p>
+    ${comparison}</div>`;
 }
 function explainPropertyAction(index,action) {
+  if (!lesson) clearPropertyResult(index);
   UIState.restriction={index,action};
   UIState.action=PURCHASE_ACTIONS.includes(action)?'plan':'manage';
   if (UIState.system) closeDrawer();
   renderActionPanel();
   document.querySelector('#actionPanel').scrollIntoView({block:'nearest'});
 }
-function propertyActionButton(index,{action},reasonInDetails) {
-  const type=action==='convert'?availableConversion(index):undefined;
-  const error=propertyActionError(index,action);
+function propertyActionButton(index,{action,type=action==='convert'?availableConversion(index):undefined},reasonInDetails) {
+  const error=restrictionSummary(propertyActionRestrictions(index,action,type));
   const cost=actionCost(index,action,Game,type);
   const label=ACTION_NAMES[action];
   const suffix=action==='convert'?'용도별 비용 확인':cost?cost+' G':'';
-  const button=`<button class="propertyAction" data-property-action="${action}" data-property-index="${index}" ${error?'aria-disabled="true"':''}>${label}${suffix?' · '+suffix:''}</button>`;
+  const button=`<button class="propertyAction" data-property-action="${action}" data-property-index="${index}" ${type===undefined?'':`data-property-type="${type}"`} ${error?'aria-disabled="true"':''}>${label}${suffix?' · '+suffix:''}</button>`;
   return error && !reasonInDetails ? `<span class="action-with-reason"><span class="action-reason">${error}</span>${button}</span>` : button;
+}
+function propertyActionCard(index,option) {
+  const {action}=option;
+  const pending=currentQuickAction();
+  const type=action==='convert'
+    ? (pending?.action===action && pending.index===index ? pending.type : availableConversion(index))
+    : undefined;
+  const reasons=propertyActionRestrictions(index,action,type);
+  const [label,price]=actionQuote(index,action,type);
+  const expanded=UIState.actionCard===action;
+  return `<section class="gp7-action-card" data-restricted="${Boolean(reasons.length)}">
+    <button type="button" class="gp7-card-toggle" data-action-card="${action}"
+      aria-expanded="${expanded}" aria-controls="gp7-detail-${action}">
+      ${actionIcon(action)}<span class="gp7-action-name">${ACTION_NAMES[action]}</span>
+      <span>${price===null?'':label+' '+price+' G'}</span>
+      ${reasons.length
+        ? (expanded?'<span>실행 제한</span>':`<span class="action-reason">${restrictionSummary(reasons)}</span>`)
+        : '<span class="gp7-available">실행 가능</span>'}
+    </button>
+    <div id="gp7-detail-${action}" ${expanded?'':'hidden'}>
+      ${expanded?`<p>${index+1}번 부동산 · ${reasons.length?'실행 조건 미충족':'실행 조건 충족'}</p>
+      ${actionAnalysis(index,action,type)}`:''}
+      ${propertyActionButton(index,{action,type},!expanded)}
+    </div>
+  </section>`;
 }
 function currentQuickAction() {
   const pending=UIState.quickAction;
@@ -670,6 +765,7 @@ function quickActionOptions() {
 
 function renderQuickActions() {
   const quick=document.querySelector('#quickActions');
+  quick.toggleAttribute('data-r4',!lesson);
   quick.inert=Boolean(UIState.system && (isDesktopView() || UIState.quickAction));
   if (UIState.system && UIState.quickAction) return;
   const pending=currentQuickAction();
@@ -677,28 +773,36 @@ function renderQuickActions() {
     UIState.quickAction=null;
     quick.innerHTML=quickActionOptions().map(({action})=>{
       const blocked=PURCHASE_ACTIONS.includes(action) && !canPlayerPlan();
-      const reason=propertyActionError(UIState.selected,action);
-      const button=`<button type="button" data-quick-action="${action}" ${blocked?'aria-disabled="true" aria-describedby="quickActionReason"':''}><span class="control-face">${ACTION_NAMES[action]}${reason && !blocked?` <small>${reason}</small>`:''}</span></button>`;
+      const reason=restrictionSummary(propertyActionReasons(UIState.selected,action));
+      const unavailable=blocked || (!lesson && Boolean(reason));
+      const button=`<button type="button" data-quick-action="${action}" ${lesson?'':'data-gp7-quick'} ${unavailable?'aria-disabled="true"':''} ${blocked?'aria-describedby="quickActionReason"':''}><span class="control-face">${lesson?ACTION_NAMES[action]:`${actionIcon(action)}<span class="gp7-action-name">${ACTION_NAMES[action]}</span>`}${reason && !blocked?` <small>${reason}</small>`:''}</span></button>`;
       return blocked ? `<span class="action-with-reason"><span id="quickActionReason" class="action-reason" role="status">${reason}</span>${button}</span>` : button;
     }).join('');
+    if (!lesson && !quick.firstElementChild) {
+      quick.innerHTML='<p class="turnHint">현재 가능한 빠른 행동이 없습니다.</p>';
+    }
     return;
   }
   const {index,action,type}=pending;
   const property=Game.board[index];
   const reasons=propertyActionRestrictions(index,action,type);
-  const reason=reasons[0]?.message;
+  const reason=restrictionSummary(reasons);
   const amount=action==='purchase' && !property.sale ? null : actionCost(index,action,Game,type);
   const price=Number.isFinite(amount)?amount:null;
-  const after=price===null ? '—' : developer(Game).cash-price;
+  const cash=developer(Game).cash;
+  const after=price===null ? '—' : cash-price;
+  const comparison=!lesson && gp7Actions.includes(action) && price!==null
+    ? `현재 자본 ${cash} G · ` : '';
   quick.innerHTML=`<fieldset><legend>${index+1}번 부동산 · ${ACTION_NAMES[action]}</legend>
     ${action==='convert'?`<label>전환 용도 <select data-quick-type>
       ${[3,2,1].map(option=>`<option value="${option}" ${type===option?'selected':''}>${names[option]}용</option>`).join('')}
     </select></label>`:''}
-    <p>${action==='purchase'?'거래대금':'비용'} ${price===null?'—':price+' G'} · 예상 자본 ${after==='—'?'—':after+' G'}</p>
+    <p>${action==='purchase'?'거래대금':'비용'} ${price===null?'—':price+' G'} · ${comparison}예상 자본 ${after==='—'?'—':after+' G'}${comparison?` · 예상 증감 ${fmt(-price)}`:''}</p>
      ${reason?`<p class="action-reason" role="status">${reason}</p>`:''}
     <div class="quick-controls">
-      <button type="button" data-quick-confirm ${reason?'disabled':''}><span class="control-face">확정</span></button>
+      <button type="button" data-quick-confirm ${reason?'disabled':''}><span class="control-face">${!lesson && gp7Actions.includes(action) && price!==null ? `${ACTION_NAMES[action]} · ${price} G` : '확정'}</span></button>
       <button type="button" data-quick-cancel><span class="control-face">취소</span></button>
+      ${!lesson?`<button type="button" data-quick-details><span class="control-face">행동 상세</span></button>`:''}
     </div>
   </fieldset>`;
 }
@@ -711,8 +815,8 @@ quickActions.addEventListener('change',event=>{
   pending.type=Number(event.target.value);
   if (UIState.restriction) {
     UIState.restriction.type=pending.type;
-    renderActionPanel();
   }
+  if (UIState.restriction || UIState.actionCard==='convert') renderActionPanel();
   renderQuickActions();
   if (hadFocus) quickActions.querySelector('[data-quick-type]').focus({preventScroll:true});
 });
@@ -723,11 +827,14 @@ quickActions.addEventListener('click',event=>{
     const action=button.dataset.quickAction;
     if (!quickActionOptions().some(option=>option.action===action)) return;
     const index=UIState.selected;
-    if (button.getAttribute('aria-disabled')==='true') return explainPropertyAction(index,action);
+    // A blocked action may still reveal its existing reason and cost. Only a
+    // spent purchase uses the general restriction panel instead of inline details.
+    if (PURCHASE_ACTIONS.includes(action) && !canPlayerPlan()) return explainPropertyAction(index,action);
     UIState.restriction=null;
     const type=action==='convert'?availableConversion(index):undefined;
     UIState.quickAction={turn:Game.currentTurn,index,action,type};
     if (propertyActionRestrictions(index,action,type).length) {
+      if (!lesson) clearPropertyResult(index);
       UIState.restriction={index,action,type};
       UIState.action=PURCHASE_ACTIONS.includes(action)?'plan':'manage';
       renderActionPanel();
@@ -740,8 +847,23 @@ quickActions.addEventListener('click',event=>{
   const pending=currentQuickAction();
   if (!pending) return;
   const {index,action,type}=pending;
+  if (button.hasAttribute('data-quick-details')) {
+    UIState.action=PURCHASE_ACTIONS.includes(action)?'plan':'manage';
+    UIState.actionCard=action;
+    if (UIState.actionTarget!==action) UIState.actionTarget=null;
+    renderActionPanel();
+    const card=document.querySelector(`[data-action-card="${action}"]`);
+    card?.scrollIntoView({block:'nearest'});
+    focusAfterKeyboard(event,card);
+    return;
+  }
   if (button.hasAttribute('data-quick-confirm')) {
+    if (!lesson && action==='purchase') {
+      UIState.quickAction=null;
+      return openTradeDetail(index,action);
+    }
     if (lessonActionError(index,action,type) || check(Game,index,action,type,1)) {
+      if (!lesson) clearPropertyResult(index);
       UIState.restriction={index,action,type};
       UIState.action=PURCHASE_ACTIONS.includes(action)?'plan':'manage';
       renderActionPanel();
@@ -753,6 +875,7 @@ quickActions.addEventListener('click',event=>{
     UIState.quickAction=null;
     UIState.actionTarget=null;
     const result=executePropertyAction(index,action,type);
+    recordPropertyResult(index,action,result);
     if (!result.ok) showNotice('행동 불가',result.error);
     renderPlay();
   } else if (button.hasAttribute('data-quick-cancel')) {
@@ -767,19 +890,19 @@ quickActions.addEventListener('click',event=>{
 const propertyConfirm=document.querySelector('#propertyConfirm');
 const confirmProperty=document.querySelector('#confirmProperty');
 let proposedAction=null;
-function openPropertyAction(index,action,documentName) {
+function openPropertyAction(index,action,documentName,type=action==='convert'?availableConversion(index):undefined) {
   if (!canPlayerAct() || propertyConfirm.open || managementConfirm.open) return;
-  const error=propertyActionError(index,action);
+  if (!lesson && ['purchase','unlist'].includes(action)) return openTradeDetail(index,action);
+  const error=lessonActionError(index,action,type) || check(Game,index,action,type);
   if (error) return explainPropertyAction(index,action);
   UIState.restriction=null;
-  if (UIState.actionTarget) {
+  if (UIState.actionTarget && (lesson || !gp7Actions.includes(action))) {
     UIState.actionTarget=null;
     renderActionPanel();
   }
   UIState.quickAction=null;
   renderQuickActions();
   if (action==='maintain') return openMaintenanceConfirmation([index]);
-  const type=action==='convert'?availableConversion(index):undefined;
   proposedAction={index,action,turn:Game.currentTurn};
   document.querySelector('#propertyConfirmTitle').textContent=
     `${documentName ?? (['purchase','list','unlist','sell'].includes(action)?'GP-8':'GP-7')} · ${ACTION_NAMES[action]}`;
@@ -793,23 +916,32 @@ function updatePropertyConfirmation() {
   const type=Number(document.querySelector('#conversionChoice').value);
   const error=lessonActionError(index,action,type) || check(Game,index,action,type);
   const property=Game.board[index];
-  const amount=error?0:actionCost(index,action,Game,type);
-  const detail=action==='sell'?`시스템 매각대금 ${Math.floor(property.landBasis*Config.economy.trade.landRefund)} G`
+  const gp7=!lesson && gp7Actions.includes(action);
+  const amount=error && !gp7?0:actionCost(index,action,Game,type);
+  const saleProceeds=action==='sell'?actionQuote(index,action)[1]:null;
+  const detail=action==='sell'?`시스템 매각대금 ${saleProceeds} G`
     :action==='list'?`등록 가격 ${listingPrice(property)} G · 등록 중 운영 유지`
+    :!lesson && action==='unlist'?'매물 등록 해제'
     :action==='purchase'?`거래대금 ${amount} G · 토지와 건물 함께 이전`
     :`비용 ${amount} G`;
-  document.querySelector('#propertyConfirmText').textContent=`${index+1}번 부동산 · ${error || detail}`;
+  document.querySelector('#propertyConfirmText').textContent=`${index+1}번 부동산 · ${error && gp7 && Number.isFinite(amount) ? error+' · '+detail : error || detail}`;
+  confirmProperty.textContent=gp7 && Number.isFinite(amount)?`${ACTION_NAMES[action]} · ${amount} G`
+    :!lesson && action==='sell' && Number.isFinite(saleProceeds)?`${ACTION_NAMES[action]} · ${saleProceeds} G`
+    :!lesson && ['sell','list','unlist'].includes(action)?ACTION_NAMES[action]:'확정';
   confirmProperty.disabled=Boolean(error);
 }
 document.querySelector('#conversionChoice').onchange=updatePropertyConfirmation;
 document.querySelector('#cancelProperty').onclick=()=>propertyConfirm.close();
 propertyConfirm.addEventListener('close',()=>{if (!propertyConfirm.open) proposedAction=null;});
 confirmProperty.onclick=()=>{
-  if (!proposedAction || proposedAction.turn!==Game.currentTurn || !canPlayerAct()) return;
+  if (!propertyConfirm.open || !proposedAction || proposedAction.turn!==Game.currentTurn || !canPlayerAct()) return;
   const {index,action}=proposedAction;
   proposedAction=null;
   propertyConfirm.close();
+  const journalStart=Game.journal.length;
   const result=executePropertyAction(index,action,Number(document.querySelector('#conversionChoice').value));
+  if (result.ok && gp7Actions.includes(action)) UIState.actionTarget=null;
+  recordPropertyResult(index,action,result,journalStart);
   if (result.ok && UIState.system==='trade') closeDrawer();
   if (!result.ok) showNotice('행동 불가',result.error);
   renderPlay();
@@ -817,6 +949,12 @@ confirmProperty.onclick=()=>{
 document.querySelector('#actionBody').addEventListener('click',event=>{
   const button=event.target.closest('button');
   if (!button || !canPlayerAct()) return;
+  if (button.dataset.actionCard) {
+    UIState.actionCard=UIState.actionCard===button.dataset.actionCard?false:button.dataset.actionCard;
+    renderActionPanel();
+    focusAfterKeyboard(event,document.querySelector(`[data-action-card="${button.dataset.actionCard}"]`));
+    return;
+  }
   if (button.hasAttribute('data-open-management')) return openSystem('status',event);
   if (button.hasAttribute('data-select-action')) {
     UIState.restriction=null;
@@ -835,9 +973,9 @@ document.querySelector('#actionBody').addEventListener('click',event=>{
 });
 document.querySelector('#play').addEventListener('click',event=>{
   const button=event.target.closest('[data-property-action]');
-  if (button && !button.disabled && !button.closest('#drawer')) openPropertyAction(Number(button.dataset.propertyIndex),button.dataset.propertyAction);
+  if (button && !button.disabled && !button.closest('#drawer')) openPropertyAction(Number(button.dataset.propertyIndex),button.dataset.propertyAction,undefined,button.dataset.propertyType===undefined?undefined:Number(button.dataset.propertyType));
 });
-function renderTrade() {
+function renderLegacyTrade() {
   const listings=Game.board.flatMap((property,index)=>property.sale?
     [`<li>${index+1}번 · ${owners[property.owner]} · ${buildingLabel(index)} · ${property.sale.price} G
       ${propertyActionButton(index,{action:property.owner===Game.actor?'unlist':'purchase'})}</li>`]:[]);
@@ -1169,6 +1307,7 @@ function selectProperty(index) {
   UIState.restriction=null;
   UIState.deedTarget=null;
   UIState.selected = index;
+  if (UIState.tradeHighlight!==index) UIState.tradeHighlight=null;
   UIState.influence = false;
   const management = UIState.management;
   if (UIState.system === 'status' && management.mode === 'multi' && eligibleBuildings().includes(index)) {
@@ -1197,7 +1336,7 @@ function selectProperty(index) {
   renderActionPanel();
   renderQuickActions();
   if (UIState.system === 'status') renderStatus();
-  else if (UIState.actionTarget && !propertyActionError(index,UIState.actionTarget)) {
+  else if (lesson && UIState.actionTarget && !propertyActionError(index,UIState.actionTarget)) {
     openPropertyAction(index,UIState.actionTarget);
   }
 }
@@ -1287,6 +1426,8 @@ function openMaintenanceConfirmation(indices) {
   pendingMaintenance={turn:Game.currentTurn,indices:[...indices]};
   document.querySelector('#maintenanceTotal').textContent=cost+' G';
   document.querySelector('#maintenanceRemaining').textContent=(developer(Game).cash-cost)+' G';
+  document.querySelector('#executeMaintenance').textContent=!lesson && indices.length===1
+    ? `${ACTION_NAMES.maintain} · ${cost} G` : '실행';
   managementConfirm.showModal();
 }
 managementPanel.addEventListener('click', event => {
@@ -1325,12 +1466,16 @@ managementPanel.addEventListener('click', event => {
 });
 document.querySelector('#executeMaintenance').onclick=()=>{
   const pending=pendingMaintenance;
-  if (!pending || pending.turn!==Game.currentTurn || !canPlayerAct()) return;
+  if (!managementConfirm.open || !pending || pending.turn!==Game.currentTurn || !canPlayerAct()) return;
   pendingMaintenance=null;
   managementConfirm.close();
   const cashBefore=developer(Game).cash;
   const result=lesson && pending.indices.length===1 ? executePropertyAction(pending.indices[0],'maintain')
     : maintainBatch(Game,pending.indices);
+  if (pending.indices.length===1) {
+    if (result.ok) UIState.actionTarget=null;
+    recordPropertyResult(pending.indices[0],'maintain',result);
+  }
   if (!result.ok) showNotice('행동 불가',result.error);
   else if (!lesson) persistGame();
   else if (lesson) {
@@ -1346,6 +1491,7 @@ managementConfirm.addEventListener('close',()=>{if (!managementConfirm.open) pen
 managementConfirm.addEventListener('cancel', event=>event.preventDefault());
 managementConfirm.querySelectorAll('[data-confirm-close]').forEach(button=>button.onclick=()=>managementConfirm.close());
 const systems={ledger:'DEVELOPMENT LEDGER',invest:'INVESTOR REVIEW',status:'현황표 · MS-4',trade:'거래 · GP-8'};
+let documentReturnScroll=null;
 function isDesktopView() {
   return document.querySelector('#play').dataset.view==='desktop';
 }
@@ -1366,6 +1512,7 @@ function syncDocumentInteraction() {
 function closeDrawer() {
   const wasManagement = UIState.system === 'status';
   UIState.system = null;
+  documentReturnScroll = null;
   managementPanel.hidden = true;
   if (wasManagement) renderBoard();
   document.querySelector('#drawer').hidden = true;
@@ -1378,10 +1525,19 @@ function refreshOpenSystem(){if(UIState.system==='ledger')renderLedger();else if
 function openSystem(k,event){
   if (!lessonSystem(k) || UIState.review || Game.actor !== 1 || Game.result) return;
   if(UIState.system===k){dismissDrawer(event);return}
+  const returnScroll=!lesson && ['ledger','invest','status','trade'].includes(k)
+    ? documentReturnScroll ?? [
+      document.scrollingElement,
+      ...document.querySelectorAll('#play :is(.landscape-left,.landscape-right,.boardwrap,#deed)')
+    ].map(element=>[element,element.scrollTop])
+    : null;
   closeDrawer();
+  documentReturnScroll=returnScroll;
   if (!isDesktopView()) {
-    UIState.action = null;
-    UIState.actionTarget = null;
+    if (lesson) {
+      UIState.action = null;
+      UIState.actionTarget = null;
+    }
     UIState.quickAction = null;
     renderActionPanel();
   }
@@ -1411,13 +1567,13 @@ function openSystem(k,event){
   drawer.setAttribute('aria-label',systems[k]);
   document.querySelector('#drawerLegacyTitle').textContent=systems[k];
   drawer.hidden=false;
-  const isDocument = k === 'ledger' || k === 'invest';
+  const isDocument = k === 'ledger' || k === 'invest' || !lesson && k === 'trade';
   drawer.setAttribute('role','region');
   document.querySelector('#play').classList.toggle('document-open',isDocument);
   if (isDesktopView()) GameView.placeSystemPanels();
   syncDocumentInteraction();
   document.querySelectorAll('[data-system]').forEach(b=>b.setAttribute('aria-expanded',String(b.dataset.system===k)));
-  if(k==='ledger'){renderLedger()}else if(k==='invest'){renderInvestor()}else renderTrade();
+  if(k==='ledger'){renderLedger()}else if(k==='invest'){renderInvestor()}else { resetTrade(); renderTrade(); }
   document.querySelector('#systemFoot').textContent=k==='trade'?'거래 가격은 MVP 잠정 기준입니다.':'실제 게임 데이터 · —는 공식 산식 미확정';
   drawer.scrollTop=0;
   focusAfterKeyboard(event,drawer);
@@ -1426,6 +1582,7 @@ document.querySelectorAll('[data-system]').forEach(b=>b.onclick=event=>openSyste
 function dismissDrawer(event) {
   const system = UIState.system;
   if (!system) return;
+  const returnScroll=documentReturnScroll;
   closeDrawer();
   if (lesson) {
     delete lesson.system;
@@ -1433,6 +1590,9 @@ function dismissDrawer(event) {
     renderPlay();
   }
   renderQuickActions();
+  for (const [element,position] of returnScroll ?? []) {
+    if (element.isConnected) element.scrollTop=position;
+  }
   focusAfterKeyboard(event,document.querySelector(`[data-system="${system}"]`));
 }
 const systemDrawer = document.querySelector('#drawer');
@@ -1846,3 +2006,50 @@ else if (lesson?.system && lessonSystem(lesson.system)) {
 } else if (lesson?.comparing && lesson.step==='05-06') {
   document.querySelector('#tutorialConcept').click();
 }
+
+document.querySelector('#drawerBody').addEventListener('change',event=>{
+  if (lesson || UIState.system!=='trade' || !event.target.matches('[data-trade-filter]')) return;
+  tradeView.filter=event.target.value;
+  renderTrade();
+  document.querySelector('[data-trade-filter]').focus({preventScroll:true});
+});
+document.querySelector('#drawerBody').addEventListener('click',event=>{
+  const button=event.target.closest('button');
+  if (lesson || UIState.system!=='trade' || !button || button.disabled) return;
+  const {tradeIndex,tradeAction,tradeReturn}=button.dataset;
+  if (tradeIndex!==undefined) return openTradeDetail(Number(tradeIndex),tradeAction);
+  if (tradeReturn==='board') {
+    const index=tradeView.index;
+    dismissDrawer(event);
+    selectProperty(index);
+    return;
+  }
+  if (tradeReturn==='list') {
+    tradeView.stage='list';
+    renderTrade(true);
+    document.querySelector('#drawer').scrollTop=tradeView.listScroll ?? 0;
+    return;
+  }
+  if (button.hasAttribute('data-trade-review') && tradeView.stage==='detail') {
+    tradeView.stage='confirm';
+    renderTrade();
+    focusAfterKeyboard(event,document.querySelector('[data-trade-confirm]'));
+  } else if (button.hasAttribute('data-trade-cancel') && tradeView.stage==='confirm') {
+    tradeView.stage='detail';
+    renderTrade();
+    focusAfterKeyboard(event,document.querySelector('[data-trade-review]'));
+  } else if (button.hasAttribute('data-trade-confirm') && tradeView.stage==='confirm') {
+    const {index,action,turn}=tradeView;
+    tradeView.stage='detail';
+    const before=structuredClone(Game);
+    const result=turn===Game.currentTurn && canPlayerAct()
+      ? executePropertyAction(index,action) : {ok:false,error:'현재 턴에 실행할 수 없습니다.'};
+    recordPropertyResult(index,action,result);
+    if (result.ok) {
+      tradeView.stage='receipt';
+      tradeView.receipt={before,after:structuredClone(Game),entries:Game.journal.slice(before.journal.length)};
+      UIState.tradeHighlight=index;
+    } else tradeView.error=result.error;
+    renderPlay();
+  }
+});

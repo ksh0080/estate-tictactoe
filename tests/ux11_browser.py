@@ -1,3 +1,4 @@
+from gp7_controls import expand_action
 import os
 
 from playwright.sync_api import sync_playwright, expect
@@ -56,11 +57,32 @@ with sync_playwright() as p:
         cost=page.evaluate('action=>actionCost(0,action,Game,3)',action)
         expect(page.locator('#quickActions fieldset')).to_contain_text(f'{cost} G')
         expect(page.locator('#quickActions fieldset')).to_contain_text(f'예상 자본 {1300-cost} G')
+        if action!='purchase':
+          expect(page.locator('#quickActions fieldset')).to_contain_text('현재 자본 1300 G')
+          expect(page.locator('#quickActions fieldset')).to_contain_text(f'예상 증감 −{cost} G')
         assert snapshot()==start
         click('[data-quick-confirm]')
+        if action=='purchase':
+          expect(page.locator('#drawerBody')).to_contain_text('건물 매입 명세서')
+          assert snapshot()==start
+          click('[data-trade-review]')
+          click('[data-trade-confirm]')
+          click('[data-trade-return="board"]')
         if menu=='plan': assert_purchase_spent()
         return None,outcome()
-      if route=='target-first': click(f'#actionBody [data-property-action="{action}"]')
+      expect(page.locator('#propertyConfirm[open], #managementConfirm[open]')).to_have_count(0)
+      expand_action(page,f'#actionBody [data-property-action="{action}"]')
+      click(f'#actionBody [data-property-action="{action}"]')
+      if action=='purchase':
+        detail=page.locator('#drawerBody').inner_text()
+        expect(page.locator('#drawerBody')).to_contain_text('건물 매입 명세서')
+        assert snapshot()==start
+        click('[data-trade-review]')
+        click('[data-trade-confirm]')
+        click('[data-trade-return="board"]')
+        assert snapshot()!=start
+        assert_purchase_spent()
+        return detail,outcome()
       dialog='#managementConfirm' if action=='maintain' else '#propertyConfirm'
       expect(page.locator(dialog)).to_be_visible()
       if action=='convert': page.select_option('#conversionChoice','3')
@@ -79,6 +101,8 @@ with sync_playwright() as p:
     expect(page.locator('#actionBody [role=status]')).to_contain_text('자기 미개발 토지')
     expect(page.locator('#propertyConfirm')).to_be_hidden()
     click('[data-tile="0"]')
+    expand_action(page,'#actionBody [data-property-action="build"]')
+    click('#actionBody [data-property-action="build"]')
     before=snapshot();click('#cancelProperty');assert snapshot()==before
     expect(page.locator('#plan')).to_be_enabled()
     for mode in ['single','multi','all']:
@@ -98,7 +122,9 @@ with sync_playwright() as p:
     page.evaluate('developer(Game).cash=0;renderPlay()')
     click('#plan');click('[data-select-action="buy"]');click('[data-tile="0"]')
     expect(page.locator('#actionBody [role=status]')).to_contain_text('자본 부족 (250 G)')
-    click('[data-quick-action="buy"]')
+    blocked_buy=page.locator('[data-quick-action="buy"]')
+    expect(blocked_buy).to_be_disabled()
+    blocked_buy.press('Enter')
     expect(page.locator('#quickActions fieldset')).to_contain_text('자본 부족 (250 G)')
     expect(page.locator('[data-quick-confirm]')).to_be_disabled()
     expect(page.locator('#plan')).to_be_enabled()
@@ -115,6 +141,11 @@ with sync_playwright() as p:
       click('[data-tile="0"]')
       click('[data-quick-action="buy"]')
       click(exit_control)
+      if width==1280 and exit_control=='[data-system="ledger"]':
+        expect(page.locator('#quickActions[inert] fieldset')).to_have_count(1)
+        click('#drawerClose')
+        expect(page.locator('[data-quick-confirm]')).to_be_enabled()
+        click('[data-quick-cancel]')
       expect(page.locator('#quickActions fieldset')).to_have_count(0)
       assert snapshot()==initial
     setup('buy')
@@ -167,6 +198,7 @@ with sync_playwright() as p:
     click('#manage')
     page.evaluate('Game.currentTurn.planUsed=true;renderPlay()')
     expect(page.locator('#manage')).to_have_attribute('aria-expanded','true')
+    expand_action(page,'#actionBody [data-property-action="sell"]')
     click('#actionBody [data-property-action="sell"]')
     click('#confirmProperty')
     assert page.evaluate('Game.board[1].owner===0 && Game.currentTurn.planUsed')

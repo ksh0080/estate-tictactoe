@@ -52,6 +52,10 @@ with sync_playwright() as playwright:
             click(f'[data-quick-action="{action}"]')
             expect(page.locator('#quickActions fieldset')).to_contain_text(f'{amount} G')
             click('[data-quick-confirm]')
+            if action=='purchase':
+                click('[data-trade-review]')
+                click('[data-trade-confirm]')
+                click('[data-trade-return="board"]')
 
         for path in ('developer/', 'developer/guide/', 'developer/settings/'):
             page.goto(urljoin(BASE, path))

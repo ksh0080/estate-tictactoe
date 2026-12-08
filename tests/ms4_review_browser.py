@@ -1,3 +1,4 @@
+from gp7_controls import expand_action
 import os
 from pathlib import Path
 
@@ -90,6 +91,7 @@ with sync_playwright() as playwright:
         page.click('[data-tile="2"]')
         if page.get_attribute('#plan', 'aria-expanded') == 'false':
             page.click('#plan')
+        expand_action(page,'#actionBody [data-property-action="buy"]')
         page.click('#actionBody [data-property-action="buy"]')
         expect(page.locator('#propertyConfirm')).to_be_visible()
         assert page.locator('#cancelProperty').evaluate('e=>getComputedStyle(e).marginTop==="20px"')
