@@ -5,11 +5,6 @@ const deedTabs=['기본','운영','가치','영향','거래'];
 const deedAmount=value=>Number.isFinite(value)?value+' G':'기록 없음';
 const deedLine=(label,value)=>`<div class="line"><span>${label}</span><strong>${value}</strong></div>`;
 
-function workToken(amount) {
-  return `<span class="gp2-work" data-used="${!amount}"><svg viewBox="0 0 28 32" aria-hidden="true"><path class="work-face" d="M14 1 27 8.5v15L14 31 1 23.5v-15Z"/>
-    ${amount?'<path class="work-tool" d="M22 6a6 6 0 0 0-7 7L6 22a2 2 0 0 0 3 3l9-9a6 6 0 0 0 7-7l-4 4-3-3Z"/>':''}</svg>${amount}/1</span>`;
-}
-
 function renderDeveloperCards() {
   for (const actor of [1,2]) {
     const state=developer(Game,actor);
