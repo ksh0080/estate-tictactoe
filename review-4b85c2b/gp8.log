@@ -1,0 +1,12 @@
+4b85c2bb0219a65b9be21e5aa26a13149ecc3b7c
+2026-12-08T16:09:48+09:00
+python tests/gp8_browser.py 
+normal portrait ledger, filters, details, cancel, final validation, receipt and return PASS
+normal landscape ledger, filters, details, cancel, final validation, receipt and return PASS
+normal desktop ledger, filters, details, cancel, final validation, receipt and return PASS
+developer portrait ledger, filters, details, cancel, final validation, receipt and return PASS
+developer landscape ledger, filters, details, cancel, final validation, receipt and return PASS
+developer desktop ledger, filters, details, cancel, final validation, receipt and return PASS
+GP-8 victory before receipt and single payment PASS
+2026-12-08T16:10:15+09:00
+exit=0

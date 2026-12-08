@@ -1,0 +1,5 @@
+4b85c2bb0219a65b9be21e5aa26a13149ecc3b7c
+2026-12-08T16:10:04+09:00
+bash -c for\ src\ in\ assets/game.js\ assets/game-graphics.js\ assets/property-presentation.js\ assets/rulebook.js\;\ do\ node\ --check\ \"\$src\"\ \|\|\ exit\ 1\;\ done 
+2026-12-08T16:10:05+09:00
+exit=0

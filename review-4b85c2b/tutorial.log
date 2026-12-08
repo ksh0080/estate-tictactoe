@@ -1,0 +1,8 @@
+4b85c2bb0219a65b9be21e5aa26a13149ecc3b7c
+2026-12-08T16:09:48+09:00
+python tests/tutorial_browser.py 
+portrait: 39 stages, real section B engine actions and checkpoints pass
+landscape: 39 stages, real section B engine actions and checkpoints pass
+desktop: 39 stages, real section B engine actions and checkpoints pass
+2026-12-08T16:10:48+09:00
+exit=0

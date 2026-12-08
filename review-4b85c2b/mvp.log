@@ -1,0 +1,92 @@
+4b85c2bb0219a65b9be21e5aa26a13149ecc3b7c
+2026-12-08T16:09:47+09:00
+node tests/mvp.cjs 
+MVP rules: economy, maintenance, conversion, remodeling, influence, trade, victory/draw and AI repair pass
+[
+  {
+    "first": 1,
+    "opening": 0,
+    "winner": 1,
+    "round": 9,
+    "plies": 17,
+    "reason": "건물 3개 연결",
+    "firstBuild": 2,
+    "peakCash": 1334,
+    "maintenance": 21,
+    "conversions": 5,
+    "remodels": 2,
+    "trades": 2
+  },
+  {
+    "first": 1,
+    "opening": 1,
+    "winner": 1,
+    "round": 11,
+    "plies": 21,
+    "reason": "건물 3개 연결",
+    "firstBuild": 2,
+    "peakCash": 1476,
+    "maintenance": 29,
+    "conversions": 6,
+    "remodels": 1,
+    "trades": 4
+  },
+  {
+    "first": 1,
+    "opening": 4,
+    "winner": 2,
+    "round": 8,
+    "plies": 16,
+    "reason": "건물 3개 연결",
+    "firstBuild": 2,
+    "peakCash": 1300,
+    "maintenance": 20,
+    "conversions": 5,
+    "remodels": 0,
+    "trades": 1
+  },
+  {
+    "first": 2,
+    "opening": 0,
+    "winner": 2,
+    "round": 9,
+    "plies": 17,
+    "reason": "건물 3개 연결",
+    "firstBuild": 2,
+    "peakCash": 1334,
+    "maintenance": 21,
+    "conversions": 5,
+    "remodels": 2,
+    "trades": 2
+  },
+  {
+    "first": 2,
+    "opening": 1,
+    "winner": 2,
+    "round": 11,
+    "plies": 21,
+    "reason": "건물 3개 연결",
+    "firstBuild": 2,
+    "peakCash": 1476,
+    "maintenance": 29,
+    "conversions": 6,
+    "remodels": 1,
+    "trades": 4
+  },
+  {
+    "first": 2,
+    "opening": 4,
+    "winner": 1,
+    "round": 9,
+    "plies": 16,
+    "reason": "건물 3개 연결",
+    "firstBuild": 2,
+    "peakCash": 1300,
+    "maintenance": 20,
+    "conversions": 5,
+    "remodels": 0,
+    "trades": 1
+  }
+]
+2026-12-08T16:09:48+09:00
+exit=0
