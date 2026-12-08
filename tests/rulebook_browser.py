@@ -79,6 +79,10 @@ with sync_playwright() as playwright:
             assert reader.locator('.reader-page').count() == 16
             reader.get_by_role('link', name='목차', exact=True).click()
             expect(reader.locator('#contents')).to_be_visible()
+            reader.locator('#contents a[href="#turns"]').click()
+            expect(reader.locator('#turns').get_by_text(
+                '플레이어 한 명이 AI 라이벌과 번갈아 진행합니다.', exact=False
+            )).to_be_visible()
             reader.locator('.reader-tools').get_by_role('link', name='빠른 시작', exact=True).click()
             expect(reader.locator('#quick-start')).to_be_visible()
             expect(reader.locator('.reader-page:visible')).to_have_count(visible_sheets)
