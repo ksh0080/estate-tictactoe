@@ -83,6 +83,10 @@ with sync_playwright() as playwright:
             expect(reader.locator('#turns').get_by_text(
                 '플레이어 한 명이 AI 라이벌과 번갈아 진행합니다.', exact=False
             )).to_be_visible()
+            reader.get_by_role('link', name='목차', exact=True).click()
+            reader.locator('#contents a[href="#ending"]').click()
+            expect(reader.locator('#ending')).to_contain_text('결과 화면에서 게임 결과를 확인합니다.')
+            expect(reader.locator('#ending')).not_to_contain_text('무승부')
             reader.locator('.reader-tools').get_by_role('link', name='빠른 시작', exact=True).click()
             expect(reader.locator('#quick-start')).to_be_visible()
             expect(reader.locator('.reader-page:visible')).to_have_count(visible_sheets)
