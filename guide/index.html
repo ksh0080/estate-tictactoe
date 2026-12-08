@@ -4,14 +4,173 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>게임 안내 · 부동산 틱택토</title>
-  <link rel="stylesheet" href="../assets/style.css">
+  <link rel="stylesheet" href="../assets/rulebook.css">
+  <script src="../assets/game-graphics.js" defer></script>
+  <script src="../assets/rulebook.js" defer></script>
 </head>
 <body>
-  <main class="aux-page">
-    <h1>게임 안내</h1>
-    <p data-guide-intro>상세 게임 안내 화면은 준비 중입니다. 현재 게임은 턴 시작 보고서를 확인한 뒤 구입과 관리를 선택하고, 턴 종료 화면에서 확정하는 방식으로 진행합니다.</p>
-    <nav aria-label="페이지 이동">
-      <a class="button" href="../">시작 화면</a>
+  <main class="rulebook">
+    <header class="reader-header">
+      <p>게임 안내</p>
+      <a id="guideClose" href="../" aria-label="닫기 · 시작 화면">닫기 · 시작 화면</a>
+    </header>
+    <nav class="reader-tools" aria-label="안내 바로가기">
+      <a href="#contents" data-page-link>목차</a>
+      <a href="#quick-start" data-page-link>빠른 시작</a>
+      <a href="#action-reference" data-page-link>참조표</a>
+    </nav>
+    <div class="reader-pages" id="readerPages">
+      <section class="reader-page cover" id="cover">
+        <h1 tabindex="-1">부동산 틱택토</h1>
+        <svg data-diagram="cover" role="img" aria-label="건물이 놓인 부동산 틱택토 게임판"></svg>
+        <p data-guide-intro>토지를 매입하고 건물을 개발하며 자신만의 부동산을 운영하세요. 부동산 개발과 투자, 회계 및 자산관리 개념을 틱택토에 결합한 경영 전략 보드게임입니다.</p>
+      </section>
+      <section class="reader-page" id="contents">
+        <h2 tabindex="-1">목차</h2>
+        <ol>
+          <li><a data-page-link href="#quick-start">빠른 시작</a></li>
+          <li><a data-page-link href="#board">게임판과 소유권</a></li>
+          <li><a data-page-link href="#symbols">코인과 상태 표식</a></li>
+          <li><a data-page-link href="#turns">게임 준비와 턴</a></li>
+          <li><a data-page-link href="#purchase">구입과 건설</a></li>
+          <li><a data-page-link href="#buildings">네 가지 건물</a></li>
+          <li><a data-page-link href="#maintenance">유지보수와 관리 상태</a></li>
+          <li><a data-page-link href="#work">용도 전환과 리모델링</a></li>
+          <li><a data-page-link href="#influence">건물 영향력</a></li>
+          <li><a data-page-link href="#income">운영수익과 투자금</a></li>
+          <li><a data-page-link href="#trade">매물과 거래</a></li>
+          <li><a data-page-link href="#ending">승리와 게임 종료</a></li>
+          <li><a data-page-link href="#action-reference">행동 참조표</a></li>
+          <li><a data-page-link href="#building-reference">건물·관리 참조표</a></li>
+        </ol>
+      </section>
+      <section class="reader-page" id="quick-start">
+        <h2 tabindex="-1">빠른 시작</h2>
+        <ol>
+          <li><strong>턴 시작 보고서를 확인하세요.</strong> 지금 쓸 수 있는 현금과 이번 턴에 받은 금액을 확인합니다.</li>
+          <li><strong>구입에서 토지를 매입하세요.</strong> 빈 타일의 가격을 확인하고 확정합니다. 구입 행동은 한 턴에 한 번입니다.</li>
+          <li><strong>다음 자기 턴에 건설하세요.</strong> 소유한 미개발 토지를 선택하고 건설 비용을 확인한 뒤 일반 건물을 짓습니다.</li>
+          <li><strong>건물을 관리하고 한 줄을 만드세요.</strong> 소유 건물 세 개를 가로·세로·대각선 중 한 줄로 연결하는 것이 목표입니다.</li>
+        </ol>
+        <figure><svg data-diagram="sequence" role="img" aria-label="미소유 토지, 매입한 토지, 일반 건물 순서"></svg><figcaption>미소유 토지 → 매입한 토지 → 일반 건물</figcaption></figure>
+      </section>
+      <section class="reader-page" id="board">
+        <h2 tabindex="-1">게임판과 소유권</h2>
+        <p>3×3 게임판의 각 칸은 부동산 하나입니다. 플레이어와 라이벌이 번갈아 개발합니다.</p>
+        <figure><svg data-diagram="ownership" role="img" aria-label="미소유 목재색, 플레이어 파란색, 라이벌 갈색 타일"></svg><figcaption>미소유 · 플레이어 · 라이벌</figcaption></figure>
+        <p>타일의 색으로 소유권을 구분합니다. 건물 코인이 없는 소유 타일은 미개발 토지입니다. 부동산을 선택하면 증서에서 종류, 소유권과 해당 정보를 확인할 수 있습니다.</p>
+      </section>
+      <section class="reader-page" id="symbols">
+        <h2 tabindex="-1">코인과 상태 표식</h2>
+        <figure><svg data-diagram="coins" role="img" aria-label="일반, 주거, 상업, 업무 건물 코인"></svg><figcaption>일반 · 주거 · 상업 · 업무</figcaption></figure>
+        <figure><svg data-diagram="status" role="img" aria-label="등급과 유지보수 체크, 매물 표시, 운영 중단 기호"></svg><figcaption>관리 완료 · 매물 · 운영 중단</figcaption></figure>
+        <p>로마 숫자는 특수 건물의 강화 단계를 나타냅니다. A~D는 관리 등급이고 체크는 이번 턴 관리 완료를 뜻합니다. 매물은 종이 표식, 선택은 금색 외곽선, 영향력은 청록색으로 표시됩니다.</p>
+      </section>
+      <section class="reader-page" id="turns">
+        <h2 tabindex="-1">게임 준비와 턴</h2>
+        <p>새 게임은 미소유 토지로 시작합니다. 플레이어 한 명이 AI 라이벌과 번갈아 진행합니다. 플레이어가 먼저 행동하고 라이벌이 이어서 행동합니다.</p>
+        <ol>
+          <li>자기 턴 시작에 운영수익과 투자금이 지급됩니다. 시작 보고서에서 실제 지급 내역을 읽을 수 있습니다.</li>
+          <li>구입과 관리는 원하는 순서로 진행할 수 있고, 행동을 건너뛸 수도 있습니다.</li>
+          <li>턴 종료에서 관련 정보를 검토한 뒤 종료를 확정합니다. 라이벌 턴을 마치면 다음 자기 턴이 시작됩니다.</li>
+        </ol>
+      </section>
+      <section class="reader-page" id="purchase">
+        <h2 tabindex="-1">구입과 건설</h2>
+        <p>토지 매입, 일반 건물 건설, 라이벌 매물 매입은 <strong>성공 기준 합산 한 번</strong>입니다. 실행 실패나 취소는 구입을 소모하지 않습니다.</p>
+        <dl>
+          <dt>토지 매입</dt><dd>미소유 토지를 선택합니다. 가격은 위치에 따라 다르므로 선택한 부동산에서 확인합니다.</dd>
+          <dt>건물 건설</dt><dd>자기 미개발 토지에 일반 건물을 짓습니다. 같은 턴에 매입과 건설을 모두 할 수는 없습니다.</dd>
+          <dt>건물 매입</dt><dd>라이벌이 등록한 매물을 확인하고 토지와 건물을 함께 인수합니다.</dd>
+        </dl>
+      </section>
+      <section class="reader-page" id="buildings">
+        <h2 tabindex="-1">네 가지 건물</h2>
+        <figure><svg data-diagram="coins" role="img" aria-label="일반부터 업무까지 네 종류의 실제 건물 코인"></svg><figcaption>일반 · 주거 · 상업 · 업무</figcaption></figure>
+        <dl>
+          <dt>일반</dt><dd>건설하면 처음 생기는 건물입니다. 기본 임대수익을 얻습니다.</dd>
+          <dt>주거</dt><dd>입주민을 받아 운영수익을 얻습니다. 주거 수용량에는 한도가 있습니다.</dd>
+          <dt>상업</dt><dd>주변 주거의 수요를 받아 운영수익을 얻습니다. 수용할 수 있는 수요에는 한도가 있습니다.</dd>
+          <dt>업무</dt><dd>자체 운영수익을 내고 주변 주거의 입주민 수를 늘리는 효과가 있습니다.</dd>
+        </dl>
+      </section>
+      <section class="reader-page" id="maintenance">
+        <h2 tabindex="-1">유지보수와 관리 상태</h2>
+        <p>유지보수는 자기 건물에 적용합니다. 관리 현황표에서 한 건 또는 여러 건의 대상과 비용을 검토할 수 있습니다. 일반 유지보수는 작업 재화를 쓰지 않습니다.</p>
+        <p>관리를 미루면 상태가 나빠져 운영수익과 투자 평가에 영향을 줍니다. D는 운영 중단입니다. 중단 중에는 운영수익과 영향력이 발생하지 않으며, 유지보수로 운영을 재개할 수 있습니다.</p>
+        <p>현재 등급과 이번 턴의 유지보수 완료 여부는 별도로 확인합니다.</p>
+      </section>
+      <section class="reader-page" id="work">
+        <h2 tabindex="-1">용도 전환과 리모델링</h2>
+        <p>자기 턴마다 작업 재화 한 개를 사용 가능하며 다음 턴으로 이월되지 않습니다. <strong>용도 전환과 리모델링은 합산 한 번</strong>입니다.</p>
+        <dl>
+          <dt>용도 전환</dt><dd>자기 일반 건물을 주거·상업·업무 중 하나로 전환합니다.</dd>
+          <dt>리모델링</dt><dd>자기 특수 건물이 가진 고유 효과를 강화합니다.</dd>
+        </dl>
+        <figure data-work-example><figcaption>사용 가능 · 사용 완료</figcaption></figure>
+        <p>두 행동에는 유지보수가 포함됩니다. 비용과 실행 제한은 행동 상세에서 확인합니다.</p>
+      </section>
+      <section class="reader-page" id="influence">
+        <h2 tabindex="-1">건물 영향력</h2>
+        <figure><svg data-diagram="influence" role="img" aria-label="업무에서 주거로, 주거에서 상업으로 이어지는 영향"></svg><figcaption>업무 → 주거 → 상업</figcaption></figure>
+        <p>업무는 가까운 주거의 입주민 수에 영향을 주고, 주거는 가까운 상업에 수요를 만듭니다. 업무 효과는 매 턴 누적되는 보너스가 아닙니다.</p>
+        <p>거리에 따라 효과가 달라지고 라이벌 건물에도 영향을 줄 수 있습니다. 부동산 증서의 영향 정보에서 실제 관계를 확인합니다.</p>
+      </section>
+      <section class="reader-page" id="income">
+        <h2 tabindex="-1">운영수익과 투자금</h2>
+        <dl>
+          <dt>운영수익</dt><dd>건물이 운영되어 발생합니다. 건물 종류와 상태, 주변 영향에 따라 달라지며 미개발 토지에는 운영수익이 없습니다.</dd>
+          <dt>투자금</dt><dd>운영수익과 별도로 지급됩니다. 첫 자기 턴의 초기 투자금과 이후 평가를 바탕으로 지급되는 금액을 구분합니다.</dd>
+          <dt>현금과 예상값</dt><dd>보유 현금은 지금 쓸 수 있는 금액입니다. 예상 운영수익과 예상 자본은 현재 조건에서 계산한 값이며 이미 지급된 돈과 구분됩니다.</dd>
+        </dl>
+        <p>턴 시작 보고서와 회계 장부에서 실제 지급액을 확인합니다. 투자금과 매각대금은 운영수익과 별도입니다.</p>
+      </section>
+      <section class="reader-page" id="trade">
+        <h2 tabindex="-1">매물과 거래</h2>
+        <ul>
+          <li>자기 미개발 토지는 시스템에 매각할 수 있습니다. 라이벌에게 직접 넘길 수는 없습니다.</li>
+          <li>자기 건물을 매물로 등록하거나 등록을 취소할 수 있습니다. 등록·취소만으로 현금이나 소유권이 바뀌지 않습니다.</li>
+          <li>라이벌 매물은 거래에서 명세서의 가격과 제한을 검토한 뒤 매입합니다. 실제 인수 시 토지와 건물이 함께 이전됩니다.</li>
+        </ul>
+        <p>거래 완료 후 영수증에서 실제 지급액과 변경된 소유권을 확인합니다.</p>
+      </section>
+      <section class="reader-page" id="ending">
+        <h2 tabindex="-1">승리와 게임 종료</h2>
+        <figure><svg data-diagram="win" role="img" aria-label="자기 건물 세 개가 가로 한 줄에 연결된 게임판"></svg><figcaption>가로 연결의 예. 세로와 대각선도 가능합니다.</figcaption></figure>
+        <p>같은 소유자의 건물 세 개가 한 줄로 연결되면 승리합니다. 미개발 토지는 건물로 계산되지 않습니다. 결과 화면에서 게임 결과를 확인합니다.</p>
+      </section>
+      <section class="reader-page" id="action-reference">
+        <h2 tabindex="-1">행동 참조표</h2>
+        <table>
+          <thead><tr><th scope="col">행동</th><th scope="col">대상과 제한</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">토지 매입</th><td>미소유 토지 · 구입</td></tr>
+            <tr><th scope="row">건물 건설</th><td>자기 미개발 토지 · 구입</td></tr>
+            <tr><th scope="row">건물 매입</th><td>라이벌 등록 매물 · 구입</td></tr>
+            <tr><th scope="row">유지보수</th><td>자기 건물 · 작업 재화와 별도</td></tr>
+            <tr><th scope="row">용도 전환</th><td>자기 일반 건물 · 작업 재화</td></tr>
+            <tr><th scope="row">리모델링</th><td>자기 특수 건물 · 작업 재화</td></tr>
+            <tr><th scope="row">토지 매각</th><td>자기 미개발 토지 · 시스템에 매각</td></tr>
+            <tr><th scope="row">매물 등록·취소</th><td>자기 건물 · 현금과 소유권 유지</td></tr>
+          </tbody>
+        </table>
+      </section>
+      <section class="reader-page" id="building-reference">
+        <h2 tabindex="-1">건물·관리 참조표</h2>
+        <table>
+          <thead><tr><th scope="col">건물</th><th scope="col">주요 기능</th></tr></thead>
+          <tbody><tr><th scope="row">일반</th><td>기본 임대수익</td></tr><tr><th scope="row">주거</th><td>입주민에 따른 수익</td></tr><tr><th scope="row">상업</th><td>주거 수요에 따른 수익</td></tr><tr><th scope="row">업무</th><td>고정 운영수익과 주변 주거 지원</td></tr></tbody>
+        </table>
+        <table>
+          <thead><tr><th scope="col">등급</th><th scope="col">관리 상태</th></tr></thead>
+          <tbody><tr><th scope="row">A</th><td>정상</td></tr><tr><th scope="row">B</th><td>운영 효율 저하</td></tr><tr><th scope="row">C</th><td>누적 악화</td></tr><tr><th scope="row">D</th><td>운영 및 영향력 중단</td></tr></tbody>
+        </table>
+      </section>
+    </div>
+    <nav class="reader-footer" aria-label="페이지 이동" hidden>
+      <button type="button" id="previousPage">이전</button>
+      <output id="readerPosition" aria-live="polite"></output>
+      <button type="button" id="nextPage">다음</button>
     </nav>
   </main>
 </body>
