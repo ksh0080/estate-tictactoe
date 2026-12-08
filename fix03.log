@@ -1,0 +1,11 @@
+e9ed3a10e61d030f29d9be115d5f1c341546d793
+2026-12-08T16:02:33+09:00
+python tests/fix03_browser.py 
+normal portrait: layout, controls, deed, documents, resize and isolated save/load pass
+normal landscape: layout, controls, deed, documents, resize and isolated save/load pass
+normal desktop: layout, controls, deed, documents, resize and isolated save/load pass
+developer portrait: layout, controls, deed, documents, resize and isolated save/load pass
+developer landscape: layout, controls, deed, documents, resize and isolated save/load pass
+developer desktop: layout, controls, deed, documents, resize and isolated save/load pass
+2026-12-08T16:02:55+09:00
+exit=0

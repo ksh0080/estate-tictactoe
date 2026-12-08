@@ -1,0 +1,11 @@
+e9ed3a10e61d030f29d9be115d5f1c341546d793
+2026-12-08T16:02:33+09:00
+python tests/rulebook_browser.py 
+normal portrait 390×844: reader, navigation, shared graphics, no overflow, isolated game/storage and resume PASS
+normal landscape 844×390: reader, navigation, shared graphics, no overflow, isolated game/storage and resume PASS
+normal desktop 1366×768: reader, navigation, shared graphics, no overflow, isolated game/storage and resume PASS
+developer portrait 390×844: reader, navigation, shared graphics, no overflow, isolated game/storage and resume PASS
+developer landscape 844×390: reader, navigation, shared graphics, no overflow, isolated game/storage and resume PASS
+developer desktop 1366×768: reader, navigation, shared graphics, no overflow, isolated game/storage and resume PASS
+2026-12-08T16:02:58+09:00
+exit=0

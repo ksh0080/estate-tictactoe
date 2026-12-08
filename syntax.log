@@ -1,0 +1,5 @@
+e9ed3a10e61d030f29d9be115d5f1c341546d793
+2026-12-08T16:02:32+09:00
+bash -c for\ src\ in\ assets/game.js\ assets/game-graphics.js\ assets/property-presentation.js\ assets/rulebook.js\;\ do\ node\ --check\ \"\$src\"\ \|\|\ exit\ 1\;\ done\;\ git\ diff\ HEAD\^\ HEAD\ --check\ \&\&\ git\ diff\ --check 
+2026-12-08T16:02:32+09:00
+exit=0
