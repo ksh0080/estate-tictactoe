@@ -20,6 +20,13 @@ const GameView = (() => {
 
   const isValid = view => Object.hasOwn(labels, view);
 
+  function movePanel(panel, move) {
+    const positions = [panel, ...panel.querySelectorAll('.scroll,.content')]
+      .map(element => [element, element.scrollTop]);
+    move();
+    for (const [element, top] of positions) element.scrollTop = top;
+  }
+
   function placeSystemPanels() {
     const play = document.querySelector('#play');
     const management = document.querySelector('#managementPanel');
@@ -31,12 +38,12 @@ const GameView = (() => {
 
     if (!management.closest('#reviewContent')) {
       if (docked) {
-        if (management.parentElement!==right) right.append(management);
+        if (management.parentElement!==right) movePanel(management, () => right.append(management));
       } else {
         const anchor = play.dataset.view==='landscape' ? play.querySelector('.landscape-left')
           : desktop ? play.querySelector('#gameVersion') : access;
         if (management.nextSibling!==anchor) {
-          anchor.before(management);
+          movePanel(management, () => anchor.before(management));
           if (desktop && !management.hidden) management.scrollIntoView({block:'nearest'});
         }
       }
@@ -45,11 +52,11 @@ const GameView = (() => {
       if (docked || desktop && drawer.dataset.systemPanel==='trade') {
         const host = docked ? right : play;
         if (drawer.parentElement!==host) {
-          host.append(drawer);
+          movePanel(drawer, () => host.append(drawer));
           if (!docked && !drawer.hidden) drawer.scrollIntoView({block:'nearest'});
         }
       } else if (drawer.parentElement!==document.body) {
-        document.querySelector('#drawerBackdrop').after(drawer);
+        movePanel(drawer, () => document.querySelector('#drawerBackdrop').after(drawer));
       }
     }
   }
@@ -80,6 +87,29 @@ const GameView = (() => {
         .map(selector=>place(selector,turnControls)) : []),
       ...['.actions','#deed','#actionPanel','#tutorialPanel'].filter(selector=>play.querySelector(selector)).map(selector=>place(selector,right))
     ];
+
+    if (!tutorial) {
+      const actions = play.querySelector('.actions');
+      const actionPanel = play.querySelector('#actionPanel');
+      const deed = play.querySelector('#deed');
+      const observer = new ResizeObserver(() => {
+        if (play.dataset.view !== 'desktop' || !deed.getClientRects().length) {
+          right.removeAttribute('data-expand-deed-gutter');
+          return;
+        }
+        // The original flex item took the space left by its visible siblings.
+        const siblings = [actions, actionPanel].filter(node => node.getClientRects().length);
+        const gap = parseFloat(getComputedStyle(right).rowGap);
+        const freeHeight = siblings.reduce((height, node) =>
+          height - node.getBoundingClientRect().height - gap, right.getBoundingClientRect().height);
+        deed.style.setProperty('--pc-deed-free-height', Math.max(0, freeHeight) + 'px');
+        // Only move the scrollbar when the original deed would have fitted.
+        right.toggleAttribute('data-expand-deed-gutter', freeHeight >= 160);
+        const gutter = right.offsetWidth - right.clientWidth;
+        right.style.setProperty('--pc-deed-gutter', gutter + 'px');
+      });
+      for (const node of [right, actions, actionPanel]) observer.observe(node);
+    }
 
     function updatePanels() {
       const focused = document.activeElement;

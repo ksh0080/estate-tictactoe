@@ -196,6 +196,50 @@ function actionForecast(index, action, type) {
   const result=action==='maintain'?maintainBatch(projected,[index]):act(projected,index,action,type);
   return result.ok?projected:null;
 }
+// The forecast keeps other actions and the rival's next turn out of both scenarios.
+function maintenanceComparison(indices, planned = undefined) {
+  const scenario=game=>{
+    const grades=new Map(projectedGrades(game));
+    const board=game.board.map((tile,index)=>grades.has(index)?{...tile,status:grades.get(index)}:tile);
+    const ended=Boolean(game.result || victoryLines({board},game.actor).length);
+    return {grades,operating:ended?null:operatingEconomy(board)};
+  };
+  const baseline=scenario(Game);
+  if (!indices.length) return {baseline,selected:null,unavailable:'선택 없음'};
+  let error;
+  if (planned===undefined) {
+    planned=structuredClone(Game);
+    const result=maintainBatch(planned,indices);
+    if (!result.ok) {
+      error=result.error;
+      planned=null;
+    }
+  }
+  return {baseline,selected:planned?scenario(planned):null,unavailable:error || '미산정'};
+}
+function maintenanceGradeLabel(scenario,index) {
+  const grade=scenario?.grades.get(index);
+  return grade ? grade+(grade==='D'?' · 운영 중단':' · 운영 가능') : '미산정';
+}
+function maintenanceEffectLabel(scenario,index) {
+  if (!scenario) return '미산정';
+  if (!scenario.operating) return '해당 없음 · 게임 종료';
+  const amount=scenario.operating[index]?.amount;
+  return Number.isFinite(amount)?amount+' G':'미산정';
+}
+function maintenanceComparisonDetails(index,comparison,selected) {
+  const {baseline,selected:plan,unavailable}=comparison;
+  const tile=Game.board[index];
+  const row=(label,value)=>`<div class="line flex between"><span>${label}</span><strong>${value}</strong></div>`;
+  const paired=(label,display)=>row('추가 이행 없음 · '+label,display(baseline,index))+
+    row((selected?'선택 대상 이행':'현재 선택 반영')+' · '+label,plan?display(plan,index):'미산정');
+  return `<section aria-label="유지보수 예상 비교">
+    <p>현재 확정 ${tile.status} · ${tile.maintainedThisTurn?'이번 턴 유지 완료':'이번 턴 유지 미이행'} · ${selected?'선택 대상':'미선택 대상'}</p>
+    ${paired('턴 종료 예상 등급',maintenanceGradeLabel)}
+    ${paired('다음 자기 턴 예상 운영수익',maintenanceEffectLabel)}
+    <p>라이벌 행동과 이후 변화를 제외한 예상입니다.${plan?'':` 선택 반영 미산정 · ${unavailable}`}</p>
+  </section>`;
+}
 const actionIconPaths={
   buy:'M12 22s7-6 7-12a7 7 0 1 0-14 0c0 6 7 12 7 12Z M12 8a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z',
   build:'M3 17h15l3 4H3z M7 17V9h6l3 8 M13 9l4-5 4 2v5',
@@ -217,7 +261,8 @@ function actionQuote(index, action, type) {
 }
 function actionAnalysis(index, action, type) {
   const projected=actionForecast(index,action,type);
-  if (!projected) return '<p>실행 제한으로 예상 변화 미산정</p>';
+  if (!projected) return '<p>실행 제한으로 예상 변화 미산정</p>'+
+    (action==='maintain' && !lesson?maintenanceComparisonDetails(index,maintenanceComparison([index]),true):'');
   const before=Game.board[index], after=projected.board[index];
   const cash=developer(Game).cash, expectedCash=developer(projected).cash;
   const rows=[];
@@ -229,8 +274,11 @@ function actionAnalysis(index, action, type) {
   if (action==='convert') compare('용도',names[before.type],names[after.type],'');
   if (action==='maintain') {
     compare('관리 등급',before.status,after.status,'');
-    const future=new Map(projectedGrades(Game)).get(index);
-    if (future) rows.push(deedLine('미이행 시 턴 종료 예상 등급',future));
+    if (!lesson) rows.push(maintenanceComparisonDetails(index,maintenanceComparison([index],projected),true));
+    else {
+      const future=new Map(projectedGrades(Game)).get(index);
+      if (future) rows.push(deedLine('미이행 시 턴 종료 예상 등급',future));
+    }
   }
   if (action==='remodel') compare('강화 단계',before.level ?? 0,after.level,'');
   if (action==='list'||action==='unlist') {

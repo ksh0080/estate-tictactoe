@@ -1029,11 +1029,21 @@ function ledgerContent(i) {
   const properties = game.board.map((property,index)=>({...property,index})).filter(p=>p.owner===owner);
   const buildings = properties.filter(p=>p.type!==undefined);
   const periods=game.turnRecords.filter(turn=>turn.actor===owner);
-  const paidBuildings=game.currentTurn.report?.operatingBuildings ?? [];
   const turn=periods.at(-1);
+  const reportBuildings=turn?.report?.operatingBuildings;
+  const paidBuildings=Array.isArray(reportBuildings) ? reportBuildings : [];
   const {egi,opex,noi}=periodOperating(turn,cash.entries);
-  const actual=value=>value===null?'미산정':value+' G';
-  const bookAssets=cash.closing+properties.reduce((sum,p)=>sum+propertyBasis(p),0);
+  const actual=value=>Number.isFinite(value)?value+' G':'미산정';
+  const journalComplete=Array.isArray(turn?.entryIds) &&
+    turn.entryIds.length===cash.entries.length && cash.entries.every(entry=>Number.isSafeInteger(entry.delta));
+  const currentCash=developer(game).cash;
+  const cashChange=journalComplete && Number.isSafeInteger(cash.opening) && cash.closing===currentCash
+    ? fmt(currentCash-cash.opening) : '미산정';
+  const hasBasis=p=>Number.isFinite(p.landBasis) && (p.type===undefined || Number.isFinite(p.constructionBasis))
+    && (p.upgradeBasis===undefined || Number.isFinite(p.upgradeBasis));
+  const basis=items=>items.every(hasBasis) ? items.reduce((sum,p)=>sum+propertyBasis(p),0) : null;
+  const propertyTotal=basis(properties);
+  const bookAssets=propertyTotal===null ? null : currentCash+propertyTotal;
   const line=(label,value,style='')=>`<div class="line ${style==='sum'?style:''}"><span>${label}</span><b class="${style==='sum'?'':style}">${value}</b></div>`;
   const note=text=>`<p class="note">${text}</p>`;
   const metric=(label,value)=>`<div class="metric"><small>${label}</small><strong>${value}</strong></div>`;
@@ -1045,42 +1055,62 @@ function ledgerContent(i) {
     const trend=recent.map(({turn,noi:value})=>`<div><span>${value} G</span>
       <div class="noi-axis" aria-hidden="true"><i data-noi="${value}" class="${value<0?'negative':''}" style="height:${highest?Math.abs(value)/highest*50:0}%"></i></div>
       <span>제${turn}턴</span></div>`).join('');
-    return `<div class="metrics">${metric('보유 현금',cash.closing+' G')}${metric('장부 기준 총자산',bookAssets+' G')}${metric('턴당 NOI · 실제',actual(noi))}${metric('현금 증감',fmt(cash.closing-cash.opening))}</div>
+    return `<div class="metrics">${metric('보유 현금',actual(currentCash))}${metric('장부 기준 총자산',actual(bookAssets))}${metric('턴당 NOI · 실제',actual(noi))}${metric('현금 증감',cashChange)}</div>
       <h3>NOI 추이</h3>${trend?`<div class="noi-plot">${trend}</div>`:note('기록 없음')}
-      <h3>운영 현황</h3>${line('추정 순자산','산식 미확정')}${line('운영 건물',buildings.filter(p=>p.status!=='D').length+'개')}${line('미개발 토지',(properties.length-buildings.length)+'개')}${line('이번 턴 실제 운영 수익',actual(egi))}${note(operatingNote)}`;
+      <h3>운영 현황</h3>${line('추정 순자산','미산정')}${line('운영 건물',buildings.filter(p=>p.status!=='D').length+'개')}${line('미개발 토지',(properties.length-buildings.length)+'개')}${line('이번 턴 실제 운영 수익',actual(egi))}${note(operatingNote)}`;
   }
   if (i===1) {
+    const payoutComplete=Array.isArray(reportBuildings) && egi!==null &&
+      paidBuildings.every(p=>Number.isSafeInteger(p.amount)) &&
+      paidBuildings.reduce((sum,p)=>sum+p.amount,0)===egi;
     const operatingRows = new Map(paidBuildings.map(p=>[p.index,{...p,expense:0}]));
     for (const entry of cash.entries.filter(entry=>entry.category==='maintenance_cost')) {
-      const row=operatingRows.get(entry.property) ?? {index:entry.property,type:entry.buildingType,amount:0,expense:0};
+      const row=operatingRows.get(entry.property) ??
+        {index:entry.property,type:entry.buildingType,amount:payoutComplete?0:null,expense:0};
       row.expense-=entry.delta;
       operatingRows.set(row.index,row);
     }
-    const details=[...operatingRows.values()].map(p=>`<tr><td>${p.index+1}번 ${names[p.type]??'건물'}</td><td>${p.amount} G</td><td>${p.expense} G</td><td>${p.amount-p.expense} G</td></tr>`).join('');
+    const details=[...operatingRows.values()].map(p=>{
+      const expense=opex===null ? null : p.expense;
+      const net=Number.isFinite(p.amount) && expense!==null ? p.amount-expense : null;
+      return `<tr><td>${p.index+1}번 ${names[p.type]??'건물'}</td><td>${actual(p.amount)}</td><td>${actual(expense)}</td><td>${actual(net)}</td></tr>`;
+    }).join('');
+    const forecastIncome=income(game);
+    const standardMaintenance=buildings.every(p=>Number.isFinite(Config.economy.maintenance[p.status]))
+      ? buildings.reduce((sum,p)=>sum+Config.economy.maintenance[p.status],0) : null;
+    const endIncome=!game.result && turn?.status==='자유 행동'
+      ? calculateEvaluation(game).expectedIncome
+      : turn?.evaluationId!=null ? turn.expectedIncomeAtEnd : null;
     return `<div class="section">건물별 실제 지급·유지보수</div><table><thead><tr><th>건물</th><th>EGI</th><th>OPEX</th><th>NOI</th></tr></thead>
       <tbody>${details||'<tr><td colspan="4">기록 없음</td></tr>'}<tr class="total"><td>합계</td><td>${actual(egi)}</td><td>${actual(opex)}</td><td>${actual(noi)}</td></tr></tbody></table>
       <h3>운영수익 합계</h3>${line('실제 지급 운영 수익',actual(egi),'sum')}${line('유효 총수입 (EGI) · 실제',actual(egi))}
       ${line('운영비용 (OPEX) · 실제',actual(opex))}${line('순영업소득 (NOI) · 실제',actual(noi))}
-      ${line('다음 턴 예상 운영수익',income(game)+' G')}${note(operatingNote+' 예상액은 현재 상태 기준입니다.')}`;
+      ${note(operatingNote)}
+      <h3>예상 · 실제 지급 및 지출과 별도</h3>
+      ${line('다음 턴 예상 운영수익 · 현재 조건',actual(forecastIncome))}
+      ${line('예상 유지비 · 전체 소유 건물 표준 1회',actual(standardMaintenance))}
+      ${line('현재 조건 예상 NOI',actual(standardMaintenance===null?null:forecastIncome-standardMaintenance))}
+      ${line('턴 종료 기준 예상 운영수익',actual(endIncome))}
+      ${note('표준 유지비 예상은 현재 선택 대상의 실행 비용과 별도입니다.')}`;
   }
   if (i===2) {
     const incomeGroups=[['운영 수익','operating_income'],['투자금','initial_investment','investor_payment'],['토지 매각대금','sale_proceeds'],['건물 매각대금','property_sale']];
     const expenseGroups=[['토지 매입비','land_purchase'],['건설비','building_construction'],['유지보수비','maintenance_cost'],
       ['용도 전환비','conversion'],['리모델링비','remodel'],['부동산 인수비','property_purchase']];
-    const categoryLines=(groups,sign)=>groups.map(([label,...keys])=>line(label,fmt(amountFor(cash.entries,...keys)),sign<0?'neg':'pos')).join('');
+    const categoryLines=(groups,sign)=>groups.map(([label,...keys])=>line(label,journalComplete?fmt(amountFor(cash.entries,...keys)):'미산정',sign<0?'neg':'pos')).join('');
     const other=(groups,incoming)=>cash.entries.filter(e=>(e.delta>=0)===incoming&&!groups.some(([, ...keys])=>keys.includes(e.category)))
       .reduce((total,e)=>total+Math.abs(e.delta),0);
-    return line('기초 현금',cash.opening+' G','sum')+
-      '<div class="section">수입</div>'+categoryLines(incomeGroups,1)+line('기타 수입',other(incomeGroups,true)+' G')+
-      '<div class="section">지출</div>'+categoryLines(expenseGroups,-1)+line('기타 지출',other(expenseGroups,false)+' G')+
-      line('순현금 증감',fmt(cash.closing-cash.opening))+line('기말/현재 현금',cash.closing+' G','sum')+
+    return line('기초 현금',actual(turn?.openingCash),'sum')+
+      '<div class="section">수입</div>'+categoryLines(incomeGroups,1)+line('기타 수입',actual(journalComplete?other(incomeGroups,true):null))+
+      '<div class="section">지출</div>'+categoryLines(expenseGroups,-1)+line('기타 지출',actual(journalComplete?other(expenseGroups,false):null))+
+      line('순현금 증감',cashChange)+line('기말/현재 현금',actual(currentCash),'sum')+
       note('자기 턴 기준입니다. 그전에 발생한 상대 턴 거래는 기초 현금에 포함되며 통합 기록에서 확인할 수 있습니다.');
   }
   if (i===3) {
     const groups=[
-      ['보유 현금',cash.closing,'#739BAC'],
-      ['미개발 토지 취득원가',properties.filter(p=>p.type===undefined).reduce((total,p)=>total+propertyBasis(p),0),'#BDA984'],
-      ['건물 및 부속 토지 원가',buildings.reduce((total,p)=>total+propertyBasis(p),0),'#729374']
+      ['보유 현금',currentCash,'#739BAC'],
+      ['미개발 토지 취득원가',basis(properties.filter(p=>p.type===undefined)),'#BDA984'],
+      ['건물 및 부속 토지 원가',basis(buildings),'#729374']
     ];
     const basisBreakdown=[
       ['전체 토지 취득원가','landBasis'],
@@ -1088,21 +1118,23 @@ function ledgerContent(i) {
       ['용도 전환·리모델링 누적 원가','upgradeBasis']
     ];
     const share=amount=>bookAssets>0?amount/bookAssets*100:0;
-    const composition=groups.filter(([,amount])=>amount>0).map(([label,amount,color])=>`<span title="${label}" style="width:${share(amount)}%;background:${color}"></span>`).join('');
-    return `${metric('장부 기준 총자산',bookAssets+' G')}<h3>자산 구성 · 현금 및 장부 원가</h3>
-      ${composition?`<div class="assetbar" aria-hidden="true">${composition}</div>`:note('해당 없음')}
-      ${groups.map(([label,amount,color])=>line(`<i class="swatch" style="background:${color}"></i>${label}`,amount+' G'+(bookAssets>0?' · '+share(amount).toFixed(1)+'%':''))).join('')}
+    const composition=groups.filter(([,amount])=>bookAssets>0&&amount>0).map(([label,amount,color])=>`<span title="${label}" style="width:${share(amount)}%;background:${color}"></span>`).join('');
+    return `${metric('장부 기준 총자산',actual(bookAssets))}<h3>자산 구성 · 현금 및 장부 원가</h3>
+      ${composition?`<div class="assetbar" aria-hidden="true">${composition}</div>`:note(bookAssets===null?'미산정':'해당 없음')}
+      ${groups.map(([label,amount,color])=>line(`<i class="swatch" style="background:${color}"></i>${label}`,actual(amount)+(bookAssets>0?' · '+share(amount).toFixed(1)+'%':''))).join('')}
       <h3>부동산 원가 명세</h3>${basisBreakdown.map(([label,key])=>
-        line(label,properties.reduce((sum,property)=>sum+(property[key] ?? 0),0)+' G')).join('')}
-      ${properties.map(p=>line(`${p.index+1}번 · ${names[p.type]||'미개발 토지'}`,propertyBasis(p)+' G')).join('')||note('보유 부동산 없음')}
-      <h3>평가 및 순자산</h3>${line('부채','해당 없음')}${line('부동산 시장 평가액','—')}${line('공식 순자산','—','sum')}${note('—는 공식 산식 미확정입니다. 장부 합계는 현금과 실제 취득·공사·강화원가입니다.')}`;
+        line(label,actual(properties.every(property=>key==='constructionBasis' && property.type===undefined ||
+          key==='upgradeBasis' && property[key]===undefined || Number.isFinite(property[key]))
+          ? properties.reduce((sum,property)=>sum+(property[key] ?? 0),0) : null))).join('')}
+      ${properties.map(p=>line(`${p.index+1}번 · ${names[p.type]||'미개발 토지'}`,actual(hasBasis(p)?propertyBasis(p):null))).join('')||note('보유 부동산 없음')}
+      <h3>평가 및 순자산</h3>${line('부채','미도입')}${line('부동산 시장 평가액','미산정')}${line('공식 순자산','미산정','sum')}${note('공식 가치 및 순자산 산식은 미확정입니다. 장부 합계는 현금과 실제 취득·공사·강화원가입니다.')}`;
   }
   if (i===4) {
-    const rate=(amount,basis)=>Number.isFinite(basis)&&basis>0?amount/basis*100:null;
-    const rateLabel=value=>value===null?'데이터 부족':value.toFixed(1)+'%';
+    const rate=(amount,basis)=>Number.isFinite(amount)&&Number.isFinite(basis)&&basis>0?amount/basis*100:null;
+    const rateLabel=value=>value===null?'미산정':value.toFixed(1)+'%';
     const byType=names.map((name,type)=>{
       const group=paidBuildings.filter(p=>p.type===type);
-      const value=group.length&&group.every(p=>Number.isFinite(p.basis))
+      const value=group.length&&group.every(p=>Number.isFinite(p.amount)&&Number.isFinite(p.basis))
         ? rate(group.reduce((sum,p)=>sum+p.amount,0),group.reduce((sum,p)=>sum+p.basis,0)) : null;
       return line(name+' 건물',group.length?rateLabel(value):'기록 없음')+(value===null?'':chartTrack(value,100));
     }).join('');
@@ -1111,7 +1143,7 @@ function ledgerContent(i) {
     const increment=recorded.reduce((sum,p)=>sum+p.remodelIncome,0);
     const currentIncrement=paidBuildings.filter(p=>Number.isFinite(p.remodelIncome));
     return `<div class="section">건물별 수익률 · 잠정</div>
-      ${paidBuildings.map(p=>line(`${p.index+1}번 ${names[p.type]}`,p.amount+' G / '+(Number.isFinite(p.basis)?p.basis+' G':'데이터 부족')+' · '+rateLabel(rate(p.amount,p.basis)))).join('')||note('기록 없음')}
+      ${paidBuildings.map(p=>line(`${p.index+1}번 ${names[p.type]}`,actual(p.amount)+' / '+actual(p.basis)+' · '+rateLabel(rate(p.amount,p.basis)))).join('')||note('기록 없음')}
       <h3>유형별 수익률</h3>${byType}
       <h3>리모델링 효과</h3>${line('투입 비용',remodelCost+' G')}${line('이번 턴 모델상 추가 수익',currentIncrement.length?currentIncrement.reduce((sum,p)=>sum+p.remodelIncome,0)+' G':'기록 없음')}
       ${line('누적 추가 NOI · 잠정',recorded.length?increment+' G':'기록 없음')}${line('공식 누적 추가 NOI','—')}${line('공식 회수율','—','sum')}
@@ -1123,7 +1155,7 @@ function ledgerContent(i) {
       const entries=game.journal.filter(e=>e.actor===owner&&e.turn===turn);
       return `<div class="turntag">제${turn}턴</div>${entries.map(entry=>
         (entry.turnActor!==undefined&&entry.turnActor!==owner || entry.turnActor===undefined&&entry.category==='property_sale' ? line('상대 턴',''):'')+
-        record(entry)+line('거래 후 잔액',entry.balance+' G')).join('')}`;
+        record(entry)+line('거래 후 잔액',actual(entry.balance))).join('')}`;
     }).join('')||note('기록 없음'));
 }
 function lessonDocumentRendered(system,index) {
@@ -1186,13 +1218,38 @@ function investmentPaymentRows(report, line) {
     line('지급 시점',details.paidAt !== null ? `제${details.paidAt}턴 시작 · 장부 #${details.entryId}` : '지급 없음') +
     line('지급 전 자본',details.cashBeforeInvestment+' G') + line('지급 후 자본',report.cashAfterPayment+' G');
 }
+// Resolve payments from the saved report and its actual journal record.
+function recordedInvestorPayment(report) {
+  const details=report?.investmentDetails;
+  if (report?.investment===null && details?.entryId===null && details.paidAt===null) return {amount:0};
+  const id=details?.entryId ?? report?.investment?.id;
+  const entry=id==null ? null : Game.journal.find(item=>item.id===id && item.actor===report.actor
+    && item.turn===report.turn && ['initial_investment','investor_payment'].includes(item.category));
+  return entry && Number.isSafeInteger(entry.delta) ? {amount:entry.delta,entry} : null;
+}
+function investorDocumentPaymentRows(report,line) {
+  if (!report) return line('이번 턴 실제 지급','기록 없음');
+  const details=report.investmentDetails;
+  const payment=recordedInvestorPayment(report);
+  const prior=details?.previousEvaluation;
+  const currency=value=>Number.isFinite(value)?value+' G':'미산정';
+  const basis=details?.basis==='test-fixed'?'기존 고정액 테스트'
+    :details?.basis==='mvp'?'MVP 자산·수익·관리·재무·개발 평가 · 잠정':details?.basis ?? '해당 없음';
+  return line('투자 구분',details?.kind ?? '미산정')+line('투자 기준',details?basis:'미산정')+
+    line('이전 턴 평가',prior?`제${prior.turn}턴 · 등급 ${prior.grade ?? '미산정'}`:details?.previousEvaluation===null?'해당 없음':'기록 없음')+
+    line('당시 예상 투자금',prior?currency(prior.expectedInvestment):details?.previousEvaluation===null?'해당 없음':'기록 없음')+
+    line('턴 시작 시 예약액',currency(details?.reservedAmount))+
+    line('이번 턴 실제 지급',currency(payment?.amount))+
+    line('지급 시점',payment?.entry?`제${payment.entry.turn}턴 시작 · 장부 #${payment.entry.id}`:payment?'지급 없음':'미산정')+
+    line('지급 전 자본',currency(details?.cashBeforeInvestment))+line('지급 후 자본',currency(report.cashAfterPayment));
+}
 function investmentRating(current,previous) {
   return `<div class="rating"><svg viewBox="0 0 150 150" role="img" aria-label="평가 등급 ${current?.grade ?? '해당 없음'}">
       <circle cx="75" cy="75" r="66" fill="#E5E9D9" stroke="#789277" stroke-width="1.5"/>
       <circle cx="75" cy="75" r="58" fill="none" stroke="#41634D"/>
       <text x="75" y="52" text-anchor="middle" font-size="10" letter-spacing="2" fill="#41634D">RATING</text>
       <text x="75" y="95" text-anchor="middle" font-size="24" font-weight="bold" fill="#344E3D">${current?.grade ?? '—'}</text>
-      </svg><div class="muted">종합 평가 점수</div><div class="score">${current?.score ?? '평가 전'}</div><div class="muted">이전 평가 대비 ${previous && current ? current.change+'점' : '기록 없음'}</div></div>`;
+      </svg><div class="muted">종합 평가 점수</div><div class="score">${current ? current.score ?? '미산정' : '평가 전'}</div><div class="muted">이전 평가 대비 ${previous && current ? Number.isFinite(current.change)?current.change+'점':'미산정' : '기록 없음'}</div></div>`;
 }
 function investmentContent(index) {
   const owner = Game.actor;
@@ -1201,45 +1258,58 @@ function investmentContent(index) {
   const current = preview ?? history.at(-1);
   const previous = history.at(preview ? -1 : -2);
   const developerState = developer(Game);
+  const forecast=preview ?? (!Game.result && Game.currentTurn.status==='자유 행동' ? calculateEvaluation(Game) : null);
+  const latest=history.at(-1);
   const settlements=new Map(Game.turnRecords.filter(turn=>turn.actor===owner && turn.report?.investmentDetails?.previousEvaluation)
     .map(turn=>[turn.report.investmentDetails.previousEvaluation.id,turn.report]));
   const report = Game.currentTurn.report;
-  const amount = entry => entry ? entry.expectedInvestment+' G' : '평가 전';
+  const amount = entry => entry ? Number.isFinite(entry.expectedInvestment)?entry.expectedInvestment+' G':'미산정' : '평가 전';
   const line = (label,value,tone='') => `<div class="line"><span>${label}</span><b class="${tone}">${value}</b></div>`;
   const note = html => `<div class="note">${html}</div>`;
+  const forecastRows=()=>line('현재 상태 기반 예상 투자금 · MVP 잠정',forecast?amount(forecast):'해당 없음')+
+    line('현재 상태 기반 예상 등급 · MVP 잠정',forecast?forecast.grade ?? '미산정':'해당 없음');
   if (index === 0) {
     return `${investmentRating(current,previous)}
-      <div class="divider"></div>${line('예상 투자금',amount(current),'positive')}${line('예상 투자자 배분액','미도입')}
-      ${note(`<b class="positive">INVESTOR'S COMMENT</b><p>${preview?'턴 종료 검토용 예상 평가 · MVP 잠정 기준':current?'제'+current.turn+'턴 확정 평가 · MVP 잠정 기준':'평가 전'}</p>${line('관리 지급 적용률',current?Math.round(current.management*100)+'%':'평가 전')}${line('현재 현금',developerState.cash+' G')}${line('보유 부동산',Game.board.filter(property=>property.owner===owner).length+'개')}`)}`;
+      <div class="divider"></div>${line(preview?'턴 종료 검토 예상 투자금':'최근 확정 평가의 예상 투자금',amount(current),'positive')}
+      ${!preview?forecastRows():line('최근 확정 평가의 예상 투자금',amount(latest))}
+      ${line('예상 투자자 배분액','미도입')}
+      ${note(`<b class="positive">INVESTOR'S COMMENT</b><p>${preview?'턴 종료 검토용 예상 평가 · MVP 잠정 기준':current?'제'+current.turn+'턴 확정 평가 · MVP 잠정 기준':'평가 전'}</p>${line('관리 지급 적용률',current?Number.isFinite(current.management)?Math.round(current.management*100)+'%':'미산정':'평가 전')}${line('현재 현금',developerState.cash+' G')}${line('보유 부동산',Game.board.filter(property=>property.owner===owner).length+'개')}`)}`;
   }
   if (index === 1) {
     if (!current) return note('평가 전');
     const axis = factorNames.map((_,i) => (i*72-90)*Math.PI/180);
     const cap=Config.economy.investment.cap;
+    if (!current.factors || !factorNames.every(([key])=>Number.isFinite(current.factors[key]))) {
+      return note('평가 항목 · 미산정');
+    }
     const points=ratios=>axis.map((angle,i)=>`${130+80*ratios[i]*Math.cos(angle)},${108+80*ratios[i]*Math.sin(angle)}`).join(' ');
     const grid=[1,.75,.5,.25].map((ratio,i)=>`<polygon points="${points(axis.map(()=>ratio))}" fill="${i===0?'#EDF0E2':'none'}" stroke="#B7C0AE"/>`).join('');
     const scores=factorNames.map(([key])=>current.factors[key]);
     const ratios=scores.map(value=>cap>0?Math.min(1,Math.max(0,value/cap)):0);
     const positions = [[130,14],[223,72],[194,194],[66,194],[37,72]];
-    return `<svg class="radar" viewBox="0 0 260 224" role="img" aria-label="정규화한 투자 평가 항목">${grid}
+    return `<div class="muted">${preview?'턴 종료 검토용 예상 평가':'최근 확정 평가'} · MVP 잠정 기준</div><svg class="radar" viewBox="0 0 260 224" role="img" aria-label="정규화한 투자 평가 항목">${grid}
       <polygon data-factor-series points="${points(ratios)}" fill="#78927755" stroke="#41634D"/>
       ${factorNames.map(([,label],i)=>`<text x="${positions[i][0]}" y="${positions[i][1]}" text-anchor="middle" font-size="10" fill="#344E3D">${label}</text>`).join('')}</svg>
       <div class="divider"></div>${factorNames.map(([,label],i)=>line(`<small>IE-${i+1}</small>　${label}`,scores[i]+'점 · '+Math.round(ratios[i]*100)+'%')+chartTrack(scores[i],cap,5)).join('')}
-      ${line('관리 지급 적용률',Math.round(current.management*100)+'%')}
+      ${line('관리 지급 적용률',Number.isFinite(current.management)?Math.round(current.management*100)+'%':'미산정')}
       ${line('개발 활동',current.factors.development+'점')}${chartTrack(current.factors.development,cap,5)}
       ${note('막대와 오각형은 가중치 적용 후 항목 점수를 투자 상한으로 나눈 표시용 비율입니다. 100%에서 표시를 제한합니다.')}`;
   }
   if (index === 2) {
     const reserved = developerState.pendingEvaluationId !== null;
-    const comparison = current && previous ? fmt(current.expectedInvestment-previous.expectedInvestment) : '기록 없음';
+    const comparison = current && previous
+      ? [current,previous].every(e=>Number.isFinite(e.expectedInvestment))
+        ? fmt(current.expectedInvestment-previous.expectedInvestment) : '미산정'
+      : '기록 없음';
     const maximum=Math.max(current?.expectedInvestment??0,previous?.expectedInvestment??0);
-    const compare=(label,e)=>line(label,e?amount(e):'기록 없음','positive')+(e?chartTrack(e.expectedInvestment,maximum,13):'');
-    return `<div class="muted">${preview?'턴 종료 검토 예상 투자금':'최근 평가 예상 투자금'}</div><div class="major positive">${amount(current)}</div>
+    const compare=(label,e)=>line(label,e?amount(e):'기록 없음','positive')+(Number.isFinite(e?.expectedInvestment)?chartTrack(e.expectedInvestment,maximum,13):'');
+    return `<div class="muted">${preview?'턴 종료 검토 예상 투자금':'최근 확정 평가의 예상 투자금'} · MVP 잠정</div><div class="major positive">${amount(current)}</div>
       <div class="positive">이전 평가 대비 ${comparison}</div><div class="divider"></div>
-      ${compare('이전 평가',previous)}${compare('현재 평가',current)}
+      ${compare('이전 확정 평가',previous)}${compare(preview?'턴 종료 검토 예상 평가':'최근 확정 평가',current)}
+      ${!preview?forecastRows():''}
       <div class="divider"></div><b>투자금 증가 요인</b><p class="muted">자산·운영 수익·관리·현금·개발 잠재력·활동 반영</p>
-      ${note(`<div class="muted">지급 상태</div>${line('다음 자기 턴 예약액',reserved?developerState.pendingInvestment+' G':'예약 없음')}
-      ${investmentPaymentRows(report,line)}`)}`;
+      ${note(`<div class="muted">지급 상태</div>${line('다음 자기 턴 예약액',reserved?Number.isFinite(developerState.pendingInvestment)?developerState.pendingInvestment+' G':'미산정':'예약 없음')}
+      ${investorDocumentPaymentRows(report,line)}`)}`;
   }
   if (index === 3) {
     const distributions=Game.journal.filter(entry=>entry.actor===owner && entry.category==='distribution');
@@ -1251,20 +1321,20 @@ function investmentContent(index) {
       ${line('현재까지 실제 투자자 배분',distributions.length?actual+' G':'기록 없음')}
       ${distributions.map(entry=>line('제'+entry.turn+'턴 배분',fmt(entry.delta))+chartTrack(entry.delta,maximum)).join('')}${line('예상 순유입','미도입')}${note('수익 배분과 투자금 상환은 미도입입니다. 배분 비율·지급 조건·상환 방식의 공식 산식이 미확정입니다.')}`;
   }
-  const latest=history.at(-1);
   const prior=history.at(-2);
   const payment=entry=>settlements.get(entry.id);
-  const maximum=Math.max(0,...history.flatMap(entry=>[entry.expectedInvestment,payment(entry)?.investment?.delta ?? 0]));
+  const maximum=Math.max(0,...history.flatMap(entry=>[entry.expectedInvestment,recordedInvestorPayment(payment(entry))?.amount ?? 0]));
   const renderSettlement=entry=>{
     const settled=payment(entry);
     if (!settled) return line('실제 지급','기록 없음');
-    const credit=settled.investment;
-    return line('실제 지급',`제${settled.turn}턴 · ${credit?.delta ?? 0} G`)+
-      (credit?line('장부 기록','#'+credit.id):'')+chartTrack(credit?.delta ?? 0,maximum,8);
+    const paid=recordedInvestorPayment(settled);
+    if (!paid) return line('실제 지급','미산정');
+    return line('실제 지급',`제${settled.turn}턴 · ${paid.amount} G`)+
+      (paid.entry?line('장부 기록','#'+paid.entry.id):'')+chartTrack(paid.amount,maximum,8);
   };
   return `<div class="line"><div><div class="muted">최근 확정 등급</div><div class="major">${latest?.grade??'평가 전'}</div></div>
-    <div><div class="muted">최근 예상 투자금</div><b class="positive">${amount(latest)}</b></div></div>
-    <div class="divider"></div><b>턴별 확정 투자 평가 기록</b>${history.map((entry,i)=>`<div class="history" data-evaluation-id="${entry.id}">${line(`제${entry.turn}턴 · ${entry.grade} · ${entry.score}점`,amount(entry),'positive')}${line('이전 대비',i===0?'기록 없음':`${entry.change>=0?'+':''}${entry.change}점`)}${chartTrack(entry.expectedInvestment,maximum,15)}${renderSettlement(entry)}</div>`).join('')||note('기록 없음')}
+    <div><div class="muted">최근 확정 평가의 예상 투자금 · MVP 잠정</div><b class="positive">${amount(latest)}</b></div></div>
+    <div class="divider"></div><b>턴별 확정 투자 평가 기록</b>${history.map((entry,i)=>`<div class="history" data-evaluation-id="${entry.id}">${line(`제${entry.turn}턴 · ${entry.grade??'미산정'} · ${Number.isFinite(entry.score)?entry.score+'점':'미산정'}`,amount(entry),'positive')}${line('이전 대비',i===0?'기록 없음':Number.isFinite(entry.change)?`${entry.change>=0?'+':''}${entry.change}점`:'미산정')}${Number.isFinite(entry.expectedInvestment)?chartTrack(entry.expectedInvestment,maximum,15):''}${renderSettlement(entry)}</div>`).join('')||note('기록 없음')}
     ${note('<div class="muted">최근 등급 변화</div>'+(prior&&latest?prior.grade+' → '+latest.grade:'기록 없음'))}`;
 }
 function renderInvestor() {
@@ -1293,6 +1363,10 @@ function ownedBuildings() {
 }
 function eligibleBuildings() {
   return ownedBuildings().filter(index=>!Game.board[index].maintainedThisTurn);
+}
+function retainEligibleManagementTargets() {
+  const eligible = eligibleBuildings();
+  UIState.management.targets = UIState.management.targets.filter(index=>eligible.includes(index));
 }
 function managementTargets() {
   const eligible = eligibleBuildings();
@@ -1372,6 +1446,7 @@ function renderStatus(resetScroll=false) {
   const batchError=batchRestrictions()[0]?.message;
   const previewButton = `<button class="primary ${batchError?'':'full'}" data-management="preview" ${batchError?'aria-disabled="true"':''}>${mode==='single'?'개별':mode==='multi'?'선택 건물':'전체'} 유지보수 확인${batchError?` <small>${batchError}</small>`:''}</button>`;
   const grades = UIState.review ? new Map(projectedGrades(Game)) : null;
+  const comparison = !lesson && !UIState.review ? maintenanceComparison(targets) : null;
   const options = [['single','개별 선택'],['multi','복수 선택'],['all','전체 선택']];
   panel.innerHTML = `<div class="paper">
     <div class="flex between"><h2 id="managementTitle" tabindex="-1">관리 현황표</h2><button data-management="close" aria-label="현황표 닫기">×</button></div>
@@ -1389,7 +1464,8 @@ function renderStatus(resetScroll=false) {
         ${mode !== 'single' ? `<span class="check ${target?'checked':''}">${target?'✓':completed?'–':''}</span>` : ''}
         <span class="small">${index+1}번</span><svg class="building-coin" viewBox="-35 -35 70 74" aria-hidden="true">${coin(0,0,31.25,property.type,property.level,property.status==='D')}</svg>
         <span class="grow"><b>${buildingLabel(index)}</b>${focused?'<span class="small detail-label">상세 확인 중</span>':''}
-        <span class="tag ${completed?'muted':''}">${completed?'✓ 유지 완료':'유지 미이행'}</span><span class="tag">${grades?'종료 예상 '+grades.get(index):property.type===0?'전환':'리모델링'}</span></span>
+        <span class="tag ${completed?'muted':''}">${completed?'✓ 유지 완료':'유지 미이행'}</span><span class="tag">${grades?'종료 예상 '+grades.get(index):!lesson && property.status==='D'?'운영 중단':property.type===0?'전환':'리모델링'}</span>
+        ${comparison?`<span class="small">종료 예상 · ${target?`미이행 ${comparison.baseline.grades.get(index) ?? '미산정'} / 이행 ${comparison.selected?.grades.get(index) ?? '미산정'}`:`미선택 ${comparison.baseline.grades.get(index) ?? '미산정'}`}</span>`:''}</span>
         ${gradeToken(property.status)}<span class="small">${completed?'완료':actionCost(index,'maintain',Game)+' G'}</span></button>`;
     }).join('') || '<p class="small">보유 건물 없음</p>'}</div>
     <div class="line"></div><div class="flex between"><span>선택 / 가능 건물</span><b id="targetCount">${targets.length} / ${eligible.length}개</b></div>
@@ -1400,7 +1476,8 @@ function renderStatus(resetScroll=false) {
     <div class="line"></div>
     ${owned.includes(selected) ? `<b>${selected+1}번 · ${buildingLabel(selected)}</b>
       <div class="small">${Game.board[selected].maintainedThisTurn?'이번 턴 유지보수 완료':'이번 턴 유지보수 미이행'}</div>
-      ${propertyActionButton(selected,{action:Game.board[selected].type===0?'convert':'remodel'})}`
+      ${propertyActionButton(selected,{action:Game.board[selected].type===0?'convert':'remodel'})}
+      ${comparison?maintenanceComparisonDetails(selected,comparison,targets.includes(selected)):''}`
     : '<p class="small">상세 확인할 자기 건물을 선택하세요.</p>'}</div>`;
   panel.querySelector('.scroll').scrollTop = scroll;
   if (UIState.review) {
@@ -1423,7 +1500,7 @@ function openMaintenanceConfirmation(indices) {
   managementConfirm.querySelector('.confirmation-targets').innerHTML = indices.map(index=>
     `<div class="flex between"><span>${index+1}번 · ${buildingLabel(index)}</span>${gradeToken(Game.board[index].status)}</div>`
   ).join('');
-  pendingMaintenance={turn:Game.currentTurn,indices:[...indices]};
+  pendingMaintenance={turn:Game.currentTurn,indices:[...indices],cost};
   document.querySelector('#maintenanceTotal').textContent=cost+' G';
   document.querySelector('#maintenanceRemaining').textContent=(developer(Game).cash-cost)+' G';
   document.querySelector('#executeMaintenance').textContent=!lesson && indices.length===1
@@ -1469,6 +1546,15 @@ document.querySelector('#executeMaintenance').onclick=()=>{
   if (!managementConfirm.open || !pending || pending.turn!==Game.currentTurn || !canPlayerAct()) return;
   pendingMaintenance=null;
   managementConfirm.close();
+  if (!lesson) {
+    const currentCost=pending.indices.reduce((sum,index)=>sum+actionCost(index,'maintain',Game),0);
+    if (currentCost!==pending.cost) {
+      const error=pending.indices.map(index=>check(Game,index,'maintain')).find(Boolean);
+      showNotice('행동 불가',error || '유지보수 비용이 변경되었습니다. 대상을 다시 확인하세요.');
+      renderPlay();
+      return;
+    }
+  }
   const cashBefore=developer(Game).cash;
   const result=lesson && pending.indices.length===1 ? executePropertyAction(pending.indices[0],'maintain')
     : maintainBatch(Game,pending.indices);
@@ -1477,7 +1563,10 @@ document.querySelector('#executeMaintenance').onclick=()=>{
     recordPropertyResult(pending.indices[0],'maintain',result);
   }
   if (!result.ok) showNotice('행동 불가',result.error);
-  else if (!lesson) persistGame();
+  else if (!lesson) {
+    retainEligibleManagementTargets();
+    persistGame();
+  }
   else if (lesson) {
     if (lesson.step==='04-07') {
       closeDrawer();
@@ -1544,6 +1633,7 @@ function openSystem(k,event){
   UIState.system=k;
   renderQuickActions();
   if (k === 'status') {
+    if (!lesson) retainEligibleManagementTargets();
     managementPanel.hidden = false;
     document.querySelector('[data-system="status"]').setAttribute('aria-expanded','true');
     renderBoard();

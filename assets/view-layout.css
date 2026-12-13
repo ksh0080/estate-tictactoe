@@ -202,7 +202,15 @@ body:has(#play[data-view="landscape"]:not([data-tutorial])){
   --landscape-right:clamp(164px,34vw,330px)
 }
 #play[data-view="desktop"]:not([data-tutorial]) .landscape-right > #deed{
-  flex:1 1 160px;min-height:160px;overflow:auto;overscroll-behavior:contain
+  /* Scale the previous 160px floor and the measured remaining column height. */
+  flex:0 0 calc(1.5 * max(160px,var(--pc-deed-free-height,160px)));
+  overflow:auto;overscroll-behavior:contain
+}
+
+/* Fit newly needed native scrollbar space into the existing right inset. */
+#play[data-view="desktop"]:not([data-tutorial]) .landscape-right[data-expand-deed-gutter]{
+  scrollbar-width:thin;
+  margin-inline-end:calc(-1 * min(var(--pc-deed-gutter,0px),var(--landscape-end)));
 }
 
 @media(min-width:721px){
