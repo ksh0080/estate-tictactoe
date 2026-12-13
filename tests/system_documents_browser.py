@@ -173,6 +173,8 @@ with sync_playwright() as playwright:
         expect(page.locator(f'[data-entry-id="{sale}"]')).to_have_count(1)
         click('#drawerClose')
         click('#endTurn')
+        expect(page.locator('[data-review="summary"]')).to_have_attribute('aria-pressed','true')
+        click('[data-review="invest"]')
         tab('[data-iv="4"]','턴별 확정 투자 평가 기록')
         assert page.locator('[data-evaluation-id]').count()==2
         click('#cancelEnd')

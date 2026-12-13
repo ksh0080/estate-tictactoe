@@ -65,6 +65,8 @@ with sync_playwright() as playwright:
             initial = page.evaluate('JSON.stringify(Game)')
             page.click('#endTurn')
             expect(page.locator('#confirmEnd')).to_be_disabled()
+            expect(page.locator('[data-review="summary"]')).to_have_attribute('aria-pressed', 'true')
+            page.click('[data-review="invest"]')
             assert page.locator('#drawerClose, [data-iv]').evaluate_all(
                 '(buttons) => buttons.every(button=>getComputedStyle(button).marginTop==="0px")')
             page.click('[data-iv="1"]')
@@ -77,7 +79,7 @@ with sync_playwright() as playwright:
             assert all(actual[key] for key in ['titleAtLeft','buttonAtRight','separated','centered']), actual
             assert actual['buttonWidth'] < 44 and actual['buttonHeight'] < 44, actual
             assert panel.locator('[data-management-mode]').evaluate_all(
-                '(buttons) => buttons.every(button=>button.disabled && getComputedStyle(button).marginTop==="0px")')
+                '(buttons) => buttons.every(button=>!button.disabled && getComputedStyle(button).marginTop==="0px")')
             assert page.locator('#reviewContent').evaluate('e=>e.scrollWidth===e.clientWidth')
             page.click('[data-review="invest"]')
             expect(page.locator('#drawerClose')).to_be_visible()
