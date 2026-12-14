@@ -457,7 +457,7 @@ def run(args):
         '| Test | Exit | Log |','|---|---:|---|']
     md += [f'| `{x["test"]}` | {x["exit_code"]} | `{x["log_file"]}` |' for x in report['existing_tests']]
     md += ['', 'Screenshots and raw test output are emitted in this workflow run log; screenshot files are not uploaded as artifacts.',
-           'JSON report: `u7-public-qa-report.json` (same job workspace).']
+           'Machine-readable JSON report is emitted in the `U7_QA_REPORT` run-log line; the transient workspace file is not uploaded.']
     if summary: pathlib.Path(summary).write_text('\n'.join(md)+'\n',encoding='utf-8')
     print('U7_QA_REPORT '+json.dumps(report,ensure_ascii=False,separators=(',',':')))
     print('U7_PUBLIC_ASSET_HASHES '+(evidence/'public-asset-hashes.json').read_text(encoding='utf-8'))
