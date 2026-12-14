@@ -229,3 +229,17 @@ body:has(#play[data-view="landscape"]:not([data-tutorial])){
 
 #play[data-view="desktop"] .board-turn-controls{width:min(100%,440px);justify-self:center}
 #play[data-view="landscape"]:not([data-tutorial]) #deed .gp3-tabs button{font-size:inherit;white-space:nowrap}
+
+/* Reuse the LS-2 edge and the PS-3a dock threshold; short PC keeps the centered fallback. */
+body:has(#play[data-view="landscape"]) > :is(#report,#turnReview)[data-reopened] {
+  inset: calc(var(--landscape-top) + 44px) var(--landscape-end) var(--landscape-bottom) auto;
+  margin: 0 0 auto auto;
+  width: min(430px, calc(100% - 2 * var(--landscape-end)));
+  max-height: calc(100dvh - var(--landscape-top) - var(--landscape-bottom) - 44px);
+}
+body:has(#play[data-view="desktop"][data-dock="true"]) > :is(#report,#turnReview)[data-reopened] {
+  inset: var(--landscape-top) var(--landscape-end) var(--landscape-bottom) auto;
+  margin: auto 0 auto auto;
+  width: var(--landscape-right);
+  max-width: var(--landscape-right);
+}

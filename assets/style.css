@@ -218,7 +218,7 @@
 #report{max-height:calc(100dvh - 20px);overflow:auto}
 #turnReview{width:min(440px,calc(100% - 16px));max-width:440px;max-height:calc(100dvh - 16px);padding:8px;overflow:auto}
 #turnReview > h2{font-size:17px;margin-bottom:7px}
-#turnReview .review-tabs{margin-bottom:7px}
+#turnReview .review-tabs{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:7px}
 #reviewContent{max-height:calc(100dvh - 170px);overflow:auto;overscroll-behavior:contain}
 #reviewContent #drawer{position:static;transform:none;width:100%;padding:0}
 #reviewContent #drawer .content{height:min(330px,calc(100dvh - 310px));min-height:120px}
@@ -446,3 +446,9 @@ button[aria-disabled="true"]{opacity:.7}
 .trade-buttons{display:flex;flex-wrap:wrap;gap:5px}
 .trade-buttons p{flex-basis:100%}
 .trade-tiles{display:flex;gap:6px}
+
+#temporaryBoard{width:min(360px,calc(100% - 16px));max-width:360px;max-height:calc(100dvh - 16px);overflow:auto;padding:10px;background:var(--shell-card)}
+#temporaryBoardHost{width:min(100%,320px,calc((100dvh - 155px) * 320 / 326));margin:6px auto}
+#temporaryBoard h2{font-size:17px}
+#temporaryBoardSelection{margin:4px 0}
+#temporaryBoard button,dialog button[data-temporary-board]{min-height:40px;margin-top:6px}
