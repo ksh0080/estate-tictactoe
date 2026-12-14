@@ -1,5 +1,5 @@
 from __future__ import annotations
-import argparse, base64, hashlib, json, os, pathlib, subprocess, sys, tarfile, time, urllib.parse, urllib.request, zipfile
+import argparse, base64, hashlib, json, os, pathlib, re, subprocess, sys, tarfile, time, urllib.parse, urllib.request, zipfile
 from playwright.sync_api import sync_playwright
 
 REPO = os.getenv('GITHUB_REPOSITORY', 'ksh0080/estate-tictactoe')
@@ -28,6 +28,12 @@ LINES = [(0, 1, 2), (3, 4, 5), (6, 7, 8), (0, 3, 6), (1, 4, 7), (2, 5, 8), (0, 4
 
 def sha(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
+
+def safe_url(url):
+    p=urllib.parse.urlsplit(url)
+    query=urllib.parse.parse_qsl(p.query,keep_blank_values=True)
+    query=urllib.parse.urlencode([(k,'[REDACTED]' if re.search(r'token|auth|secret|password|session|api.?key',k,re.I) else v) for k,v in query])
+    return urllib.parse.urlunsplit((p.scheme,p.netloc,p.path,query,''))
 
 def api_get(url: str) -> dict:
     token = os.environ.get('GH_TOKEN') or os.environ.get('GITHUB_TOKEN')
@@ -119,6 +125,97 @@ def check_asset_response(response, base, manifest):
         return {'url': url, 'path': rel, 'error': 'deployed artifact byte hash mismatch', 'expected': expected['sha256'], 'actual': actual}
     return {'url': url, 'path': rel, 'sha256': actual, 'status': response.status}
 
+class DiagnosticCollector:
+    """Collect page, context and Chromium network evidence before navigation."""
+    def __init__(self, base, manifest):
+        self.base=base; self.manifest=manifest; self.events=[]; self.assets=[]
+        self.warnings=[]; self._pages=set(); self._cdp=[]; self.pages=[]
+
+    def add(self, kind, **data):
+        item={'time_utc':time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime()),'kind':kind,**data}
+        self.events.append(item)
+
+    def attach_context(self, context, label):
+        context.on('page',lambda page:self.attach_page(page,label))
+        for page in context.pages: self.attach_page(page,label)
+
+    def attach_page(self, page, label):
+        key=id(page)
+        if key in self._pages: return
+        self._pages.add(key)
+        self.pages.append(page)
+        self.add('page-created',context=label,url=safe_url(page.url))
+        page.on('request',lambda r:self.add('request',context=label,url=safe_url(r.url),method=r.method,
+                  resource_type=r.resource_type,frame_url=(safe_url(r.frame.url) if r.frame else None),
+                  redirected_from=(safe_url(r.redirected_from.url) if r.redirected_from else None)))
+        page.on('requestfailed',lambda r:self.add('requestfailed',context=label,url=safe_url(r.url),method=r.method,
+                  resource_type=r.resource_type,frame_url=(safe_url(r.frame.url) if r.frame else None),failure=r.failure))
+        page.on('response',lambda r:self._response(r,label))
+        page.on('console',lambda m:self.add('console',context=label,type=m.type,text=m.text,
+            location={**m.location,'url':safe_url(m.location.get('url',''))} if m.location else None))
+        page.on('pageerror',lambda e:self.add('pageerror',context=label,message=str(e),stack=getattr(e,'stack',None)))
+        page.on('popup',lambda p:self.add('popup',context=label,url=safe_url(p.url)))
+        try:
+            session=page.context.new_cdp_session(page)
+            session.on('Network.requestWillBeSent',lambda e:self.add('cdp-request',context=label,
+                request_id=e.get('requestId'),url=safe_url(e.get('request',{}).get('url','')),
+                resource_type=e.get('type'),initiator=e.get('initiator'),
+                redirect_response=({'url':safe_url(e.get('redirectResponse',{}).get('url','')),
+                  'status':e.get('redirectResponse',{}).get('status'),
+                  'mime_type':e.get('redirectResponse',{}).get('mimeType')} if e.get('redirectResponse') else None)))
+            session.on('Network.responseReceived',lambda e:self.add('cdp-response',context=label,
+                request_id=e.get('requestId'),url=safe_url(e.get('response',{}).get('url','')),
+                status=e.get('response',{}).get('status'),mime_type=e.get('response',{}).get('mimeType'),
+                from_disk_cache=e.get('response',{}).get('fromDiskCache'),
+                from_service_worker=e.get('response',{}).get('fromServiceWorker'),resource_type=e.get('type')))
+            session.on('Network.loadingFailed',lambda e:self.add('cdp-loading-failed',context=label,
+                request_id=e.get('requestId'),error=e.get('errorText'),blocked_reason=e.get('blockedReason'),
+                canceled=e.get('canceled')))
+            session.on('Log.entryAdded',lambda e:self.add('cdp-log',context=label,entry=e.get('entry')))
+            session.send('Network.enable'); session.send('Log.enable')
+            self._cdp.append(session)
+        except Exception as e:
+            self.warnings.append({'context':label,'warning':'CDP unavailable','error':repr(e)})
+
+    def _response(self,response,label):
+        req=response.request
+        item={'context':label,'url':safe_url(response.url),'status':response.status,'resource_type':req.resource_type,
+              'method':req.method,'frame_url':(req.frame.url if req.frame else None),
+              'redirected_from':(safe_url(req.redirected_from.url) if req.redirected_from else None)}
+        self.add('response',**item)
+        if urllib.parse.urlparse(response.url).netloc==urllib.parse.urlparse(self.base).netloc:
+            checked=check_asset_response(response,self.base,self.manifest)
+            if checked is not None:
+                checked.update({'context':label,'resource_type':req.resource_type,'method':req.method})
+                self.assets.append(checked)
+
+    def snapshot(self,start=0):
+        return {'events':self.events[start:],'browser_assets':self.assets,'diagnostic_warnings':self.warnings}
+
+    def page_count(self): return len(self._pages)
+
+def gate_findings(events):
+    return {
+        'console_or_page_errors':[x for x in events if x['kind']=='pageerror' or
+            (x['kind']=='console' and x.get('type')=='error')],
+        'http_errors':[x for x in events if x['kind']=='response' and x.get('status',0)>=400],
+        'request_failures':[x for x in events if x['kind'] in ('requestfailed','cdp-loading-failed')]
+    }
+
+CURRENT_DIAGNOSTICS=None
+
+def save_report(evidence,report,stage=None):
+    evidence.mkdir(parents=True,exist_ok=True)
+    report['last_checkpoint']=stage or report.get('last_checkpoint','initialized')
+    path=evidence/'u7-public-qa-report.json'
+    path.write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
+    print('U7_QA_CHECKPOINT '+json.dumps({'stage':report['last_checkpoint'],'path':str(path),
+          'sha256':sha(path.read_bytes())},ensure_ascii=False),flush=True)
+    return path
+
+def error_record(exc):
+    return {'type':type(exc).__name__,'message':str(exc),'repr':repr(exc)}
+
 def start_game(page, developer=False, view='portrait'):
     if developer:
         page.goto(urllib.parse.urljoin(BASE, 'settings/'), wait_until='networkidle')
@@ -148,18 +245,15 @@ def empty_home(context):
     assert page.locator('#continueGame').is_disabled(), 'Continue is enabled in a fresh context'
     return page
 
-def gate1_and_assets(browser, baseline, evidence):
+def gate1_and_assets(browser, baseline, evidence, diagnostics):
     checks=[]
     context=browser.new_context(viewport={'width':390,'height':844}, is_mobile=True, has_touch=True, service_workers='allow')
     state=context.storage_state()
     if state.get('cookies') or state.get('origins'):
         raise RuntimeError('Fresh browser context was not empty before public navigation')
-    errors=[]; responses=[]
+    event_start=len(diagnostics.events)
+    diagnostics.attach_context(context,'GATE-1')
     page=context.new_page()
-    page.on('pageerror', lambda e: errors.append(str(e)))
-    page.on('console', lambda m: errors.append('console.error: '+m.text) if m.type=='error' else None)
-    page.on('requestfailed', lambda r: errors.append('requestfailed: '+r.url+' '+str(r.failure)))
-    page.on('response', lambda r: responses.append(r))
     # Hash every file from the actual Pages artifact against public HTTP bytes before any game entry.
     public_asset_checks=[]
     for rel, expected in sorted(baseline['files'].items()):
@@ -168,8 +262,8 @@ def gate1_and_assets(browser, baseline, evidence):
         actual=sha(asset.body()) if asset.status==200 else None
         item={'path':rel,'status':asset.status,'expected_sha256':expected['sha256'],'actual_sha256':actual}
         public_asset_checks.append(item)
+        (evidence/'public-asset-hashes.partial.json').write_text(json.dumps(public_asset_checks,ensure_ascii=False,indent=2),encoding='utf-8')
         if asset.status!=200 or actual!=expected['sha256']:
-            context.close()
             raise RuntimeError('Public asset differs from the exact Pages artifact before game entry: '+json.dumps(item))
     response=page.goto(BASE, wait_until='networkidle', timeout=45000)
     if not response or response.status != 200:
@@ -179,16 +273,16 @@ def gate1_and_assets(browser, baseline, evidence):
     page.locator('#home').wait_for(state='visible')
     assert page.evaluate("!Object.keys(localStorage).some(k => k.startsWith('estate-tictactoe.play.'))"), 'Unexpected save exists in fresh public context'
     assert page.locator('#continueGame').is_disabled(), 'Continue is enabled before any test save'
-    asset_results=[]
-    for r in responses:
-        if urllib.parse.urlparse(r.url).netloc == urllib.parse.urlparse(BASE).netloc:
-            item=check_asset_response(r, BASE, baseline)
-            if item: asset_results.append(item)
-    errors404=[{'url':r.url,'status':r.status} for r in responses if r.status>=400]
     (evidence/'public-asset-hashes.json').write_text(json.dumps(public_asset_checks,ensure_ascii=False,indent=2),encoding='utf-8')
     service_worker_count=page.evaluate('async () => (await navigator.serviceWorker.getRegistrations()).length')
-    if errors or errors404:
-        raise RuntimeError(f'Public home browser errors: {errors}; HTTP errors: {errors404}')
+    diag=diagnostics.snapshot(event_start)
+    page_events=diag['events']
+    findings=gate_findings(page_events)
+    (evidence/'gate1-diagnostics.json').write_text(json.dumps(diag,ensure_ascii=False,indent=2),encoding='utf-8')
+    if any(findings.values()):
+        page.screenshot(path=str(evidence/'gate1-home-failure.png'),full_page=True)
+        raise RuntimeError('GATE-1 browser diagnostics require triage: '+json.dumps(findings,ensure_ascii=False))
+    asset_results=[x for x in diag['browser_assets'] if x.get('context')=='GATE-1']
     failures=[x for x in asset_results if 'error' in x]
     if failures:
         raise RuntimeError('Browser-loaded home assets do not match deployed Pages artifact: '+json.dumps(failures[:10]))
@@ -198,7 +292,7 @@ def gate1_and_assets(browser, baseline, evidence):
     checks.append({'gate':'GATE-1','result':'PASS','fresh_context_initial_state':'empty','root_status':response.status,
                    'browser_loaded_same_origin_asset_count':len(asset_results),'all_pages_artifact_assets_compared':len(public_asset_checks),
                    'all_artifact_assets_match':True,'service_worker_count':service_worker_count,
-                   'root_http_errors':errors404})
+                   'diagnostics':diag,'root_http_errors':findings['http_errors']})
     context.close()
     return checks
 
@@ -230,6 +324,9 @@ def start_developer_home(page, view='desktop'):
 def gate2(browser, evidence):
     a=browser.new_context(viewport={'width':390,'height':844}, is_mobile=True, has_touch=True)
     b=browser.new_context(viewport={'width':390,'height':844}, is_mobile=True, has_touch=True)
+    if CURRENT_DIAGNOSTICS:
+        CURRENT_DIAGNOSTICS.attach_context(a,'GATE-2-A')
+        CURRENT_DIAGNOSTICS.attach_context(b,'GATE-2-B')
     pa=empty_home(a); pb=empty_home(b)
     start_normal_home(pa)
     raw_a=save_state(pa,'normal')
@@ -266,12 +363,18 @@ def gate2(browser, evidence):
 def layout_matrix(browser, evidence):
     out=[]
     for name, dev, view, width, height in VIEWPORTS:
-        context=browser.new_context(viewport={'width':width,'height':height}, is_mobile=view!='desktop', has_touch=view!='desktop')
+        try: out.append(layout_matrix_one(browser,evidence,name,dev,view,width,height))
+        except Exception as e: out.append({'case':name,'mode':'developer' if dev else 'normal',
+            'viewport':f'{width}x{height}','result':'FAIL','error':error_record(e)})
+    return out
+
+def layout_matrix_one(browser,evidence,name,dev,view,width,height):
+    context=browser.new_context(viewport={'width':width,'height':height}, is_mobile=view!='desktop', has_touch=view!='desktop')
+    if CURRENT_DIAGNOSTICS: CURRENT_DIAGNOSTICS.attach_context(context,name)
+    try:
         page=context.new_page(); errors=[]
-        page.on('pageerror',lambda e:errors.append(str(e)))
         start_game(page,dev,view)
-        page.locator('#confirmReport').click()
-        page.wait_for_timeout(150)
+        page.locator('#confirmReport').click(); page.wait_for_timeout(150)
         metrics=page.evaluate('''() => ({
           viewport:{width:innerWidth,height:innerHeight},
           document:{width:document.documentElement.scrollWidth,height:document.documentElement.scrollHeight},
@@ -283,22 +386,18 @@ def layout_matrix(browser, evidence):
         })''')
         if metrics['document']['width'] > width:
             raise RuntimeError(f'{name}: horizontal overflow {metrics["document"]["width"]}>{width}')
-        if metrics['view'] != view:
-            raise RuntimeError(f'{name}: expected view {view}, got {metrics["view"]}')
+        if metrics['view'] != view: raise RuntimeError(f'{name}: expected view {view}, got {metrics["view"]}')
         page.screenshot(path=str(evidence/(name+'.png')))
-        # Read-only document access must not alter game state.
         before=page.evaluate('JSON.stringify(Game)')
-        if page.locator('[data-system="ledger"]').count():
-            page.locator('[data-system="ledger"]').click()
-            page.locator('#drawer').wait_for(state='visible')
-            page.locator('#drawerClose').click()
+        ledger=page.locator('[data-system="ledger"]')
+        if not ledger.count(): raise RuntimeError(f'{name}: required ledger entry point is missing')
+        ledger.click(); page.locator('#drawer').wait_for(state='visible')
+        page.locator('#drawerClose').click()
         after=page.evaluate('JSON.stringify(Game)')
-        if before!=after:
-            raise RuntimeError(f'{name}: document lookup changed game state')
-        out.append({'case':name,'mode':'developer' if dev else 'normal','viewport':f'{width}x{height}',
-                    'result':'PASS','metrics':metrics,'page_errors':errors})
-        context.close()
-    return out
+        if before!=after: raise RuntimeError(f'{name}: document lookup changed game state')
+        return {'case':name,'mode':'developer' if dev else 'normal','viewport':f'{width}x{height}',
+          'result':'PASS','metrics':metrics}
+    finally: context.close()
 
 def end_turn(page):
     page.locator('#endTurn').click()
@@ -336,6 +435,7 @@ def full_play(browser, mode, evidence):
     view='desktop' if dev else 'portrait'
     width,height=(1366,768) if dev else (390,844)
     context=browser.new_context(viewport={'width':width,'height':height}, is_mobile=not dev, has_touch=not dev)
+    if CURRENT_DIAGNOSTICS: CURRENT_DIAGNOSTICS.attach_context(context,mode+'-full-play')
     page=context.new_page(); page.set_default_timeout(12000); errors=[]
     page.on('pageerror',lambda e:errors.append(str(e)))
     start_game(page,dev,view)
@@ -393,6 +493,73 @@ def emit_screenshots(evidence):
             print(f'U7_SCREENSHOT_PART {p.name} {i//chunk+1} {encoded[i:i+chunk]}')
         print(f'U7_SCREENSHOT_END {p.name}')
 
+def diagnostics_self_test():
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+    import threading, tempfile
+    html=b'<!doctype html><title>diagnostic fixture</title><script src="diag.js"></script>'
+    js=b'''console.error("u7 synthetic console error");
+setTimeout(()=>{ throw new Error("u7 synthetic page error"); },10);
+fetch("missing.js").catch(()=>{});
+fetch("http://127.0.0.1:1/u7-refused").catch(()=>{});'''
+    class Handler(BaseHTTPRequestHandler):
+        def do_GET(self):
+            if self.path=='/qa/': body=html; status=200; ctype='text/html'
+            elif self.path=='/qa/diag.js': body=js; status=200; ctype='application/javascript'
+            else: body=b'not found'; status=404; ctype='text/plain'
+            self.send_response(status); self.send_header('Content-Type',ctype); self.send_header('Content-Length',str(len(body)))
+            self.end_headers(); self.wfile.write(body)
+        def log_message(self,*args): pass
+    server=ThreadingHTTPServer(('127.0.0.1',0),Handler)
+    thread=threading.Thread(target=server.serve_forever,daemon=True); thread.start()
+    base=f'http://127.0.0.1:{server.server_port}/qa/'
+    manifest={'files':{'index.html':{'sha256':sha(html)},'diag.js':{'sha256':sha(js)}}}
+    checks={}
+    try:
+        with tempfile.TemporaryDirectory(prefix='u7-diagnostic-selftest-') as tmp:
+            evidence=pathlib.Path(tmp)
+            with sync_playwright() as p:
+                browser=p.chromium.launch(headless=True,executable_path=p.chromium.executable_path)
+                try:
+                    context=browser.new_context(); collector=DiagnosticCollector(base,manifest)
+                    collector.attach_context(context,'SELF-TEST'); page=context.new_page()
+                    page.goto(base,wait_until='networkidle',timeout=15000); page.wait_for_timeout(100)
+                    snap=collector.snapshot(); events=snap['events']; findings=gate_findings(events)
+                    got404=[e for e in findings['http_errors'] if e.get('url')==base+'missing.js']
+                    located_console=[e for e in findings['console_or_page_errors'] if e['kind']=='console' and e.get('location',{}).get('url','').endswith('/diag.js')]
+                    located_pageerror=[e for e in findings['console_or_page_errors'] if e['kind']=='pageerror' and 'u7 synthetic page error' in e.get('message','')]
+                    failed_request=[e for e in findings['request_failures'] if 'u7-refused' in str(e)]
+                    matched_assets=[e for e in snap['browser_assets'] if e.get('context')=='SELF-TEST' and e.get('sha256')]
+                    assert got404, 'synthetic HTTP 404 was not captured with its URL'
+                    assert located_console, 'console error source location was not captured'
+                    assert located_pageerror, 'JavaScript page error was not captured'
+                    assert failed_request, 'failed network request was not captured'
+                    assert len(matched_assets)>=2 and all('error' not in e for e in matched_assets), 'browser response hashes did not match fixture bytes'
+                    # A deliberately wrong baseline digest must be detected rather than normalized away.
+                    wrong=dict(manifest); wrong['files']=dict(manifest['files']); wrong['files']['diag.js']={'sha256':'0'*64}
+                    class FakeRequest:
+                        resource_type='script'; method='GET'
+                    class FakeResponse:
+                        url=base+'diag.js'; status=200; request=FakeRequest()
+                        def body(self): return js
+                    mismatch=check_asset_response(FakeResponse(),base,wrong)
+                    checks['hash_mismatch_fixture_detectable']=bool(mismatch and mismatch.get('error')=='deployed artifact byte hash mismatch')
+                    assert checks['hash_mismatch_fixture_detectable'], 'intentional asset hash mismatch was not detected'
+                    context.close()
+                finally:
+                    browser.close()
+            report={'gate1':{'result':'FAIL','error':{'type':'SyntheticError','message':'fixture'}},
+                    'gate2':{'result':'NOT RUN'},'existing_tests':[{'result':'NOT RUN'}]}
+            save_report(evidence,report,'synthetic-gate-failure')
+            saved=json.loads((evidence/'u7-public-qa-report.json').read_text(encoding='utf-8'))
+            assert saved['gate1']['result']=='FAIL' and saved['gate2']['result']=='NOT RUN', 'failure checkpoint did not preserve FAIL/NOT RUN'
+            checks.update({'synthetic_404':'PASS','console_location':'PASS','pageerror_stack':'PASS',
+              'requestfailed':'PASS','browser_response_hash':'PASS','failure_report_persistence':'PASS',
+              'fail_state_preserved':True,'not_run_state_preserved':True})
+    finally:
+        server.shutdown(); server.server_close(); thread.join(timeout=2)
+    print('U7_DIAGNOSTICS_SELF_TEST '+json.dumps(checks,ensure_ascii=False),flush=True)
+    return checks
+
 def run(args):
     if os.getenv('GITHUB_REF') != EXPECTED_REF:
         raise RuntimeError(f"Manual QA must run on default branch main; got {os.getenv('GITHUB_REF')!r}")
@@ -404,72 +571,151 @@ def run(args):
     report={'repository':REPO,'public_url':BASE,'candidate_sha':os.environ.get('GITHUB_SHA'),
             'pages_run_id':baseline['pages_run_id'],'pages_head_sha':baseline['pages_head_sha'],
             'baseline_artifact_file_count':baseline['file_count'],'baseline_manifest_sha256':sha(manifest_path.read_bytes()),
-            'gate1':[],'gate2':None,'screens':[],'full_play':[],'existing_tests':[]}
-    with sync_playwright() as p:
+            'gate1':{'result':'NOT RUN'},'gate2':{'result':'NOT RUN'},
+            'screens':[],'full_play':[],'existing_tests':[],'diagnostics':{},
+            'coverage_summary':{'U7V-01~18':'NOT RUN','U7SC-01~10':'NOT RUN',
+              'U7MX-01~08':'NOT RUN','U7R-01~10':'NOT RUN','U7W-01~08':'NOT RUN',
+              '73 transfer conditions':'NOT RUN'},
+            'regression_budget_seconds':len(TESTS)*480,'last_checkpoint':'initialized'}
+    diagnostics=DiagnosticCollector(BASE,baseline)
+    global CURRENT_DIAGNOSTICS
+    CURRENT_DIAGNOSTICS=diagnostics
+    def checkpoint(stage):
+        report['diagnostics']=diagnostics.snapshot()
+        save_report(evidence,report,stage)
+    def mark_unrun_after_gate1():
+        report['gate2']={'result':'NOT RUN','reason':'GATE-1 did not pass'}
+        report['screens']=[{'case':x[0],'result':'NOT RUN','reason':'GATE-1 did not pass'} for x in VIEWPORTS]
+        report['full_play']=[{'mode':m,'result':'NOT RUN','reason':'GATE-1 did not pass'} for m in ('normal','developer')]
+        report['existing_tests']=[{'test':n,'result':'NOT RUN','reason':'GATE-1 did not pass'} for n in TESTS]
+    # Save a report before launching the browser so later failure still leaves a checkpoint.
+    checkpoint('preflight')
+    browser=None
+    try:
+      with sync_playwright() as p:
         browser=p.chromium.launch(headless=True,executable_path=p.chromium.executable_path)
         try:
-            report['gate1']=gate1_and_assets(browser,baseline,evidence)
-            report['gate2']=gate2(browser,evidence)
-            try: report['screens']=layout_matrix(browser,evidence)
-            except Exception as e: report['screens']=[{'result':'FAIL','error':repr(e)}]
-            for mode in ['normal','developer']:
+          try:
+            report['gate1']=gate1_and_assets(browser,baseline,evidence,diagnostics)[0]
+            checkpoint('GATE-1')
+          except Exception as e:
+            report['gate1']={'result':'FAIL','error':error_record(e)}
+            mark_unrun_after_gate1(); checkpoint('GATE-1-failed')
+          if report['gate1']['result']=='PASS':
+            try:
+              report['gate2']=gate2(browser,evidence); checkpoint('GATE-2')
+            except Exception as e:
+              report['gate2']={'result':'FAIL','error':error_record(e)}
+              report['screens']=[{'case':x[0],'result':'NOT RUN','reason':'GATE-2 did not pass'} for x in VIEWPORTS]
+              report['full_play']=[{'mode':m,'result':'NOT RUN','reason':'GATE-2 did not pass'} for m in ('normal','developer')]
+              report['existing_tests']=[{'test':n,'result':'NOT RUN','reason':'GATE-2 did not pass'} for n in TESTS]
+              checkpoint('GATE-2-failed')
+            if report['gate2'].get('result')=='PASS':
+              for name,dev,view,width,height in VIEWPORTS:
+                try:
+                  row=layout_matrix_one(browser,evidence,name,dev,view,width,height)
+                  report['screens'].append(row)
+                except Exception as e:
+                  report['screens'].append({'case':name,'mode':'developer' if dev else 'normal',
+                    'viewport':f'{width}x{height}','result':'FAIL','error':error_record(e)})
+                checkpoint('screen-'+name)
+              for mode in ('normal','developer'):
                 try: report['full_play'].append(full_play(browser,mode,evidence))
-                except Exception as e: report['full_play'].append({'mode':mode,'result':'FAIL','error':repr(e)})
+                except Exception as e: report['full_play'].append({'mode':mode,'result':'FAIL','error':error_record(e)})
+                checkpoint('full-play-'+mode)
         finally:
-            browser.close()
-    # Public regression suite: keep every original test intact and collect all outcomes.
-    env=os.environ.copy(); env.update({
-        'ESTATE_BASE_URL':BASE,'ESTATE_GAME_URL':urllib.parse.urljoin(BASE,'game/'),
-        'ESTATE_CHROMIUM':'',
-        'PYTHONPATH':str(pathlib.Path('tests').resolve()) + os.pathsep + env.get('PYTHONPATH',''),
-        'ESTATE_SCREENSHOTS':str(evidence/'existing-layout'),'ESTATE_RULEBOOK_CAPTURES':str(evidence/'existing-guide'),
-        'ESTATE_MS4_CAPTURES':str(evidence/'existing-ms4')
-    })
-    # Playwright's pinned Chromium binary is used by all existing scripts.
-    with sync_playwright() as p:
-        env['ESTATE_CHROMIUM']=p.chromium.executable_path
-    for name in TESTS:
-        log_path=evidence/(name+'.log')
-        try:
-            proc=subprocess.run([sys.executable,str(pathlib.Path('tests')/name)],env=env,
-                                stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,timeout=480)
-            output=proc.stdout or ''
-            log_path.write_text(output,encoding='utf-8')
-            print(f'::group::{name} exit={proc.returncode}')
-            print(output)
-            print('::endgroup::')
-            report['existing_tests'].append({'test':name,'exit_code':proc.returncode,'log_file':log_path.name,'log_chars':len(output)})
-        except subprocess.TimeoutExpired as e:
-            out=e.stdout or ''
-            if isinstance(out,bytes): out=out.decode('utf-8','replace')
-            log_path.write_text(str(out)+'\nTIMEOUT after 480s\n',encoding='utf-8')
-            print(f'::error title={name}::Timeout after 480 seconds')
-            report['existing_tests'].append({'test':name,'exit_code':124,'log_file':log_path.name,'error':'timeout'})
-    report['overall_tests_pass']=all(x.get('exit_code')==0 for x in report['existing_tests']) and all(x.get('result')=='PASS' for x in report['full_play']) and len(report['screens'])==len(VIEWPORTS) and all(x.get('result')=='PASS' for x in report['screens'])
+          browser.close(); browser=None
+      if report['gate1'].get('result')=='PASS' and report['gate2'].get('result')=='PASS':
+        audit=[]
+        for name in TESTS:
+          path=pathlib.Path('tests')/name
+          if not path.is_file():
+            audit.append({'test':name,'result':'FAIL','reason':'source file missing'}); continue
+          source=path.read_text(encoding='utf-8')
+          env_base=('ESTATE_BASE_URL' in source and ('os.getenv' in source or 'os.environ.get' in source))
+          env_game=('ESTATE_GAME_URL' in source and ('os.getenv' in source or 'os.environ.get' in source))
+          public_url_binding=env_base or env_game
+          audit.append({'test':name,'result':'PASS' if public_url_binding else 'FAIL',
+              'public_url_environment_override':public_url_binding,'sha256':sha(path.read_bytes())})
+        report['regression_source_audit']=audit
+        if not all(x['result']=='PASS' for x in audit):
+          report['existing_tests']=[{'test':x['test'],'result':'NOT RUN','reason':'public URL source audit failed'} for x in audit]
+          checkpoint('regression-source-audit-failed')
+        else:
+          env=os.environ.copy(); env.update({
+            'ESTATE_BASE_URL':BASE,'ESTATE_GAME_URL':urllib.parse.urljoin(BASE,'game/'),
+            'ESTATE_CHROMIUM':'',
+            'PYTHONPATH':str(pathlib.Path('tests').resolve()) + os.pathsep + env.get('PYTHONPATH',''),
+            'ESTATE_SCREENSHOTS':str(evidence/'existing-layout'),'ESTATE_RULEBOOK_CAPTURES':str(evidence/'existing-guide'),
+            'ESTATE_MS4_CAPTURES':str(evidence/'existing-ms4')})
+          with sync_playwright() as p: env['ESTATE_CHROMIUM']=p.chromium.executable_path
+          for name in TESTS:
+            log_path=evidence/(name+'.log')
+            try:
+              proc=subprocess.run([sys.executable,str(pathlib.Path('tests')/name)],env=env,
+                stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,timeout=480)
+              output=proc.stdout or ''; log_path.write_text(output,encoding='utf-8')
+              print(f'::group::{name} exit={proc.returncode}',flush=True); print(output,flush=True); print('::endgroup::',flush=True)
+              report['existing_tests'].append({'test':name,'exit_code':proc.returncode,'result':'PASS' if proc.returncode==0 else 'FAIL',
+                'log_file':log_path.name,'log_chars':len(output),'public_url':BASE})
+            except subprocess.TimeoutExpired as e:
+              out=e.stdout or ''
+              if isinstance(out,bytes): out=out.decode('utf-8','replace')
+              log_path.write_text(str(out)+'\nTIMEOUT after 480s\n',encoding='utf-8')
+              report['existing_tests'].append({'test':name,'exit_code':124,'result':'FAIL','log_file':log_path.name,'error':'timeout'})
+            except Exception as e:
+              report['existing_tests'].append({'test':name,'result':'FAIL','error':error_record(e)})
+            checkpoint('regression-'+name)
+      report['coverage_summary']={
+        'U7V-01~18':'REVIEW REQUIRED: linked to gate, screen, play and regression evidence; no blanket PASS',
+        'U7SC-01~10':'REVIEW REQUIRED: linked to actual UI play and regression evidence; no blanket PASS',
+        'U7MX-01~08':'PASS' if len(report['screens'])==len(VIEWPORTS) and all(x.get('result')=='PASS' for x in report['screens']) else 'FAIL/NOT RUN',
+        'U7R-01~10':'REVIEW REQUIRED: inspect per-screen transition evidence',
+        'U7W-01~08':'REVIEW REQUIRED: inspect actual end-state evidence',
+        '73 transfer conditions':'REVIEW REQUIRED: per-item acceptance remains independent'}
+    except Exception as e:
+      report['run_error']=error_record(e)
+      if report['gate1'].get('result')=='NOT RUN': mark_unrun_after_gate1()
+      checkpoint('unhandled-failure')
+    finally:
+      if browser is not None:
+        try: browser.close()
+        except Exception as e: report.setdefault('cleanup_errors',[]).append(error_record(e))
+      report['diagnostics']=diagnostics.snapshot()
+      CURRENT_DIAGNOSTICS=None
+    report['runtime_diagnostic_findings']=gate_findings(report['diagnostics']['events'])
+    report['runtime_diagnostics_clean']=not any(report['runtime_diagnostic_findings'].values())
+    report['overall_tests_pass']=report['gate1'].get('result')=='PASS' and report['gate2'].get('result')=='PASS' and report['runtime_diagnostics_clean'] and len(report['existing_tests'])==len(TESTS) and all(x.get('exit_code')==0 for x in report['existing_tests']) and all(x.get('result')=='PASS' for x in report['full_play']) and len(report['screens'])==len(VIEWPORTS) and all(x.get('result')=='PASS' for x in report['screens'])
     report_path=evidence/'u7-public-qa-report.json'
     report_path.write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
     summary=os.environ.get('GITHUB_STEP_SUMMARY')
     md=['# U7-PUBLIC-QA result','',f'- Candidate SHA: `{report["candidate_sha"]}`',
         f'- Pages run: `{report["pages_run_id"]}` at `{report["pages_head_sha"]}`',
-        f'- GATE-1: `{report["gate1"][0]["result"] if report["gate1"] else "FAIL"}`',
-        f'- GATE-2: `{report["gate2"]["result"] if report["gate2"] else "FAIL"}`',
+        f'- GATE-1: `{report["gate1"].get("result","NOT RUN")}`',
+        f'- GATE-2: `{report["gate2"].get("result","NOT RUN")}`',
         f'- Overall required UI suite and actual-play result: `{"PASS" if report["overall_tests_pass"] else "FAIL"}`','',
         '| Test | Exit | Log |','|---|---:|---|']
-    md += [f'| `{x["test"]}` | {x["exit_code"]} | `{x["log_file"]}` |' for x in report['existing_tests']]
+    md += [f'| `{x["test"]}` | {x.get("exit_code", x.get("result", "NOT RUN"))} | `{x.get("log_file", x.get("reason", "no log"))}` |' for x in report['existing_tests']]
     md += ['', 'Screenshots and raw test output are emitted in this workflow run log; screenshot files are not uploaded as artifacts.',
            'Machine-readable JSON report is emitted in the `U7_QA_REPORT` run-log line; the transient workspace file is not uploaded.']
     if summary: pathlib.Path(summary).write_text('\n'.join(md)+'\n',encoding='utf-8')
-    print('U7_QA_REPORT '+json.dumps(report,ensure_ascii=False,separators=(',',':')))
-    print('U7_PUBLIC_ASSET_HASHES '+(evidence/'public-asset-hashes.json').read_text(encoding='utf-8'))
+    save_report(evidence,report,'final')
+    print('U7_QA_REPORT '+json.dumps(report,ensure_ascii=False,separators=(',',':')),flush=True)
+    asset_evidence=evidence/'public-asset-hashes.json'
+    if not asset_evidence.exists(): asset_evidence=evidence/'public-asset-hashes.partial.json'
+    if asset_evidence.exists():
+        print('U7_PUBLIC_ASSET_HASHES '+asset_evidence.read_text(encoding='utf-8'),flush=True)
     emit_screenshots(evidence)
-    if not report['overall_tests_pass'] or not report['gate1'] or not report['gate2']:
+    if not report['overall_tests_pass']:
         raise SystemExit(1)
 
 def main():
     ap=argparse.ArgumentParser(); sub=ap.add_subparsers(dest='cmd',required=True)
     pbase=sub.add_parser('baseline'); pbase.add_argument('--sha',required=True);pbase.add_argument('--dest',required=True);pbase.add_argument('--output',required=True)
     prun=sub.add_parser('run');prun.add_argument('--baseline',required=True);prun.add_argument('--evidence',required=True)
+    sub.add_parser('diagnostics-self-test')
     args=ap.parse_args()
     if args.cmd=='baseline': baseline(args)
-    else: run(args)
+    elif args.cmd=='run': run(args)
+    else: diagnostics_self_test()
 if __name__=='__main__': main()

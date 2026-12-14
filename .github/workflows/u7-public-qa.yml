@@ -2,6 +2,15 @@ name: U7-PUBLIC-QA
 
 on:
   workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Run diagnostic self-tests or the one approved public validation'
+        required: true
+        type: choice
+        options:
+          - diagnostics-self-test
+          - public-validation
+        default: diagnostics-self-test
 
 permissions:
   contents: read
@@ -14,7 +23,8 @@ jobs:
   public-validation:
     name: Isolated public validation
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    # 20 preserved regression scripts each have an 8-minute cap; reserve time for the UI suite and evidence output.
+    timeout-minutes: 240
     permissions:
       actions: read
       contents: read
@@ -40,7 +50,12 @@ jobs:
           python -m pip install --disable-pip-version-check playwright==1.56.0
           python -m playwright install --with-deps chromium
 
+      - name: Self-test QA diagnostics without opening the public game
+        if: ${{ inputs.mode == 'diagnostics-self-test' }}
+        run: python scripts/u7_public_qa.py diagnostics-self-test
+
       - name: Bind the exact Pages artifact to this main SHA
+        if: ${{ inputs.mode == 'public-validation' }}
         run: >-
           python scripts/u7_public_qa.py baseline
           --sha "$GITHUB_SHA"
@@ -48,6 +63,7 @@ jobs:
           --output "$RUNNER_TEMP/u7-pages"
 
       - name: Run GATE-1, GATE-2, public matrix, full play, and preserved regression tests
+        if: ${{ inputs.mode == 'public-validation' }}
         run: >-
           python scripts/u7_public_qa.py run
           --baseline "$RUNNER_TEMP/u7-pages"
