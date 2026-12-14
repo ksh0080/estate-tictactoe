@@ -347,9 +347,17 @@
 #drawer .noi-plot{grid-auto-columns:minmax(0,1fr)}
 #drawer .noi-plot span{overflow-wrap:anywhere}
 
-#gameSaveStatus{flex:none;width:36px;min-height:36px;padding:0;font-size:16px}
+#play #gameSaveStatus{flex:none;width:44px;min-height:44px;padding:0;font-size:clamp(16px,2vw,20px)}
+#gameSaveStatus[data-state="saved"]{color:#304e3c}
+#gameSaveStatus[data-state="saving"]{color:#705528}
 #gameSaveStatus[data-state="failed"]{color:#8f3c31}
-#gameSaveDetails{font-size:12px;margin:0;padding:5px 8px}
+#gameSaveDetails{
+  position:fixed;z-index:10;width:max-content;max-width:min(24rem,calc(100vw - 16px));
+  box-sizing:border-box;font-size:clamp(12px,1.4vw,14px);line-height:1.4;
+  margin:0;padding:8px 12px;border:1px solid #929e88;border-radius:8px;
+  background:#f8f7ed;color:#304e3c;overflow-wrap:anywhere;
+}
+#continueGame small,#continueTest small{display:block;white-space:normal;font-size:clamp(12px,1.4vw,14px)}
 .propertyAction small,.actions button small,.quick-actions button small,[data-management="preview"] small{display:block;font-size:10px}
 button[aria-disabled="true"]{opacity:.7}
 .restriction-details{padding:6px 0;font-size:12px}

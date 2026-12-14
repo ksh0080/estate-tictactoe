@@ -63,10 +63,25 @@ const GameSave = (() => {
     if (error.name==='SecurityError') return '브라우저 저장소에 접근할 수 없습니다.';
     return error.message;
   }
+  function displayDate(value) {
+    const saved = new Date(value);
+    const today = new Date();
+    const yesterday = new Date(today);
+    yesterday.setDate(today.getDate()-1);
+    const day = saved.toDateString();
+    const time = saved.toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'});
+    if (day===today.toDateString()) return '오늘 '+time;
+    if (day===yesterday.toDateString()) return '어제 '+time;
+    return saved.toLocaleDateString('ko-KR')+' '+time;
+  }
   function message(slot) {
-    if (slot.state) return `제${slot.state.game.turn}턴 · ${date(slot.state.savedAt)}`+
+    if (slot.state) return `제${slot.state.game.turn}턴 · ${displayDate(slot.state.savedAt)}`+
       (slot.status==='recover'?' · 이전 저장본 복구 가능':'');
     return {ended:'종료된 게임',invalid:'저장본이 손상되었거나 호환되지 않습니다.',unavailable:'브라우저 저장소에 접근할 수 없습니다.',empty:'진행 중인 게임 없음'}[slot.status];
+  }
+  function replacementMessage(slot,gameName) {
+    if (['empty','ended'].includes(slot.status)) return '';
+    return message(slot)+' · '+gameName+'의 첫 저장이 성공하면 기존 진행을 교체합니다.';
   }
   function resumeButton(button,mode,launch) {
     const refresh=()=>{
@@ -85,5 +100,5 @@ const GameSave = (() => {
     window.addEventListener('storage',refresh);
     refresh();
   }
-  return {inspect,write,launchParameter:slot=>slot.status==='recover'?'recover':'resume',date,errorMessage,resumeButton};
+  return {inspect,write,launchParameter:slot=>slot.status==='recover'?'recover':'resume',date,displayDate,errorMessage,replacementMessage,resumeButton};
 })();
