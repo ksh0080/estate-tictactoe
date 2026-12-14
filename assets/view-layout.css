@@ -194,8 +194,6 @@ body:has(#play[data-view="desktop"]) > :is(#propertyConfirm,#notice,#outcome){
   grid-template-rows:max-content max-content minmax(100px,1fr)
 }
 .board-turn-controls .turn-buttons{width:auto}
-.board-turn-controls #gameSaveDetails{flex-basis:100%;overflow-wrap:anywhere;text-align:center}
-.board-turn-controls #gameSaveStatus{min-height:36px;width:36px;padding:0}
 
 /* LDE-3 uses the right column without changing the document panel placement. */
 body:has(#play[data-view="landscape"]:not([data-tutorial])){
@@ -223,7 +221,6 @@ body:has(#play[data-view="landscape"]:not([data-tutorial])){
   .board-turn-controls{
     display:grid;grid-template-columns:auto minmax(0,1fr) max-content
   }
-  .board-turn-controls #gameSaveDetails{grid-column:1/-1}
   .board-turn-controls .turn-buttons{grid-template-columns:repeat(2,max-content)}
 }
 
@@ -242,4 +239,9 @@ body:has(#play[data-view="desktop"][data-dock="true"]) > :is(#report,#turnReview
   margin: auto 0 auto auto;
   width: var(--landscape-right);
   max-width: var(--landscape-right);
+}
+
+/* Keep the save control in the existing row at the compact landscape boundary. */
+@media(max-width:600px) and (orientation:landscape){
+  #play[data-view="landscape"] #gameSaveStatus{width:36px;min-height:36px}
 }

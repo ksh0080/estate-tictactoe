@@ -4,7 +4,9 @@ document.querySelector('#homeVersion').textContent='VERSION '+Config.version;
 const confirmation = document.querySelector('#startConfirm');
 document.querySelector('#start').onclick = () => {
   const slot=GameSave.inspect('normal');
-  document.querySelector('#replaceGameWarning').hidden=['empty','ended'].includes(slot.status);
+  const warning=document.querySelector('#replaceGameWarning');
+  warning.textContent=GameSave.replacementMessage(slot,'새 게임');
+  warning.hidden=!warning.textContent;
   confirmation.showModal();
 };
 document.querySelector('#cancelStart').onclick = () => confirmation.close();

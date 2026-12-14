@@ -22,8 +22,8 @@ viewForm.addEventListener('submit', event => {
       return;
     }
     const slot=GameSave.inspect('developer');
-    if (!['empty','ended'].includes(slot.status) &&
-        !confirm('새 테스트 게임의 첫 저장이 성공하면 기존 진행을 교체합니다. 시작할까요?')) return;
+    const replacement=GameSave.replacementMessage(slot,'새 테스트 게임');
+    if (replacement && !confirm(replacement+' 시작할까요?')) return;
     const defaults = DefaultConfig.economy;
     const {economy, warning} = DeveloperMode.load(defaults);
     if (warning) throw new Error(warning);

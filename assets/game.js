@@ -55,7 +55,6 @@ const savedGame=!freshGame && continueState && (!TestEconomy ||
 const saveId=saveMode ? savedGame?.id ?? crypto.randomUUID() : null;
 const canWriteSave=saveMode && (savedGame || freshGame || !requestedId && ['empty','ended','unavailable'].includes(saveSlot.status));
 let lastSavedAt=savedGame?.savedAt ?? null;
-let saveFeedback='';
 let Game=lesson?.game ?? savedGame?.game ?? createGame();
 
 function showSaveStatus(state,message='') {
@@ -65,12 +64,21 @@ function showSaveStatus(state,message='') {
   saveButton.textContent={saved:'✓',saving:'↻',failed:'!'}[state];
   const label={saved:'저장 완료',saving:'저장 중',failed:'저장 실패'}[state];
   saveButton.setAttribute('aria-label',label);
-  saveFeedback=[label,lastSavedAt?'마지막 정상 저장 '+GameSave.date(lastSavedAt):'',message].filter(Boolean).join(' · ');
-  saveDetails.textContent=saveFeedback;
-  if (state==='failed') {
-    saveDetails.hidden=false;
-    saveButton.setAttribute('aria-expanded','true');
-  }
+  saveDetails.textContent=[label,lastSavedAt?'마지막 정상 저장 '+GameSave.displayDate(lastSavedAt):'',message].filter(Boolean).join(' · ');
+  if (state==='failed') setSaveDetailsOpen(true);
+}
+function positionSaveDetails() {
+  if (saveDetails.hidden) return;
+  const anchor=saveButton.getBoundingClientRect();
+  const width=saveDetails.offsetWidth;
+  const left=Math.max(8,Math.min(anchor.left,document.documentElement.clientWidth-width-8));
+  saveDetails.style.left=left+'px';
+  saveDetails.style.top=(anchor.bottom+6)+'px';
+}
+function setSaveDetailsOpen(open) {
+  saveDetails.hidden=!open;
+  saveButton.setAttribute('aria-expanded',String(open));
+  positionSaveDetails();
 }
 function persistGame() {
   if (!saveMode) return;
@@ -94,10 +102,15 @@ function persistGame() {
   }
 }
 if (saveMode) {
-  saveButton.onclick=()=>{
-    saveDetails.hidden=!saveDetails.hidden;
-    saveButton.setAttribute('aria-expanded',String(!saveDetails.hidden));
-  };
+  saveButton.onclick=()=>setSaveDetailsOpen(saveDetails.hidden);
+  document.addEventListener('pointerdown',event=>{
+    if (!saveButton.contains(event.target) && !saveDetails.contains(event.target)) setSaveDetailsOpen(false);
+  });
+  saveButton.addEventListener('keydown',event=>{
+    if (event.key==='Escape' && !saveDetails.hidden) setSaveDetailsOpen(false);
+  });
+  window.addEventListener('resize',positionSaveDetails);
+  document.addEventListener('scroll',positionSaveDetails,true);
   saveButton.setAttribute('aria-controls',saveDetails.id);
   saveButton.setAttribute('aria-expanded','false');
 }
@@ -526,9 +539,12 @@ function renderBoard(){
    };
  });
 }
-function renderDeed(){let i=UIState.selected,p=Game.board[i],el=document.querySelector('#deed');
+function deedOpenGroups(deed) {
+  return new Set([...deed.querySelectorAll('.gp3-detail details')].flatMap((item,index)=>item.open?[index]:[]));
+}
+function renderDeed(restoredGroups){let i=UIState.selected,p=Game.board[i],el=document.querySelector('#deed');
   const scroll=el.scrollTop;
-  const openGroups=new Set([...el.querySelectorAll('.gp3-detail details')].flatMap((item,index)=>item.open?[index]:[]));
+  const openGroups=restoredGroups ?? deedOpenGroups(el);
   el.classList.toggle('is-unselected',!p);
   if (!p) delete el.dataset.property;
   else {el.dataset.property=String(i);el.dataset.owner=String(p.owner);}
@@ -1834,7 +1850,8 @@ function openReportLink(button,event) {
       event.preventDefault();
       closeReportLink();
     });
-    Object.assign(link,{deed,marker,documentView,scroll:deed.scrollTop,target:UIState.deedTarget});
+    Object.assign(link,{deed,marker,documentView,scroll:deed.scrollTop,target:UIState.deedTarget,
+      tab:UIState.deedTab,expanded:deed.querySelector('.gp3-expand')?.open,openGroups:deedOpenGroups(deed)});
     reportLink=link;
     UIState.selected=Number(reportProperty);
     UIState.deedTarget=null;
@@ -1861,7 +1878,9 @@ function closeReportLink() {
     link.documentView.remove();
     UIState.selected=link.selected;
     UIState.deedTarget=link.target;
-    renderDeed();
+    UIState.deedTab=link.tab;
+    UIState.deedExpanded=link.expanded;
+    renderDeed(link.openGroups);
     link.deed.scrollTop=link.scroll;
   } else {
     closeDrawer();
