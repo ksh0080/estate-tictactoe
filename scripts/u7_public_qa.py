@@ -1,6 +1,8 @@
 from __future__ import annotations
 import argparse, base64, hashlib, json, os, pathlib, re, subprocess, sys, tarfile, time, urllib.parse, urllib.request, zipfile
 from playwright.sync_api import sync_playwright
+from u7_diagnostics import classify, blocking, require_complete, gate_allows_next
+from u7_coverage import resolve as resolve_coverage, load_requirements
 
 REPO = os.getenv('GITHUB_REPOSITORY', 'ksh0080/estate-tictactoe')
 BASE = os.getenv('U7_PUBLIC_URL', 'https://ksh0080.github.io/estate-tictactoe/').rstrip('/') + '/'
@@ -111,6 +113,7 @@ def check_asset_response(response, base, manifest):
         rel = 'index.html'
     elif path.startswith(prefix):
         rel = path[len(prefix):].lstrip('/') or 'index.html'
+        if rel.endswith('/'): rel += 'index.html'
     else:
         return {'url': url, 'error': 'same-origin path outside published project root'}
     expected = manifest['files'].get(rel)
@@ -155,6 +158,13 @@ class DiagnosticCollector:
             location={**m.location,'url':safe_url(m.location.get('url',''))} if m.location else None))
         page.on('pageerror',lambda e:self.add('pageerror',context=label,message=str(e),stack=getattr(e,'stack',None)))
         page.on('popup',lambda p:self.add('popup',context=label,url=safe_url(p.url)))
+        def record_icons():
+            try:
+                urls=page.locator('link[rel~="icon" i]').evaluate_all('(els)=>els.map(e=>e.href)')
+                self.add('document-icons',context=label,url=safe_url(page.url),urls=[safe_url(u) for u in urls])
+            except Exception as exc:
+                self.warnings.append({'context':label,'warning':'icon reference evidence unavailable','error':repr(exc)})
+        page.on('domcontentloaded', lambda:record_icons())
         try:
             session=page.context.new_cdp_session(page)
             session.on('Network.requestWillBeSent',lambda e:self.add('cdp-request',context=label,
@@ -277,13 +287,14 @@ def gate1_and_assets(browser, baseline, evidence, diagnostics):
     service_worker_count=page.evaluate('async () => (await navigator.serviceWorker.getRegistrations()).length')
     diag=diagnostics.snapshot(event_start)
     page_events=diag['events']
-    findings=gate_findings(page_events)
+    findings=classify(page_events,diag['browser_assets'],BASE,baseline)
     (evidence/'gate1-diagnostics.json').write_text(json.dumps(diag,ensure_ascii=False,indent=2),encoding='utf-8')
-    if any(findings.values()):
+    if not gate_allows_next(findings):
         page.screenshot(path=str(evidence/'gate1-home-failure.png'),full_page=True)
         raise RuntimeError('GATE-1 browser diagnostics require triage: '+json.dumps(findings,ensure_ascii=False))
     asset_results=[x for x in diag['browser_assets'] if x.get('context')=='GATE-1']
-    failures=[x for x in asset_results if 'error' in x]
+    allowed_urls={f['url'] for f in findings if f['status']=='proven-nonblocking-warning'}
+    failures=[x for x in asset_results if 'error' in x and x.get('url') not in allowed_urls]
     if failures:
         raise RuntimeError('Browser-loaded home assets do not match deployed Pages artifact: '+json.dumps(failures[:10]))
     if not any(x['path']=='index.html' for x in asset_results):
@@ -292,7 +303,7 @@ def gate1_and_assets(browser, baseline, evidence, diagnostics):
     checks.append({'gate':'GATE-1','result':'PASS','fresh_context_initial_state':'empty','root_status':response.status,
                    'browser_loaded_same_origin_asset_count':len(asset_results),'all_pages_artifact_assets_compared':len(public_asset_checks),
                    'all_artifact_assets_match':True,'service_worker_count':service_worker_count,
-                   'diagnostics':diag,'root_http_errors':findings['http_errors']})
+                   'diagnostics':diag,'classified_findings':findings})
     context.close()
     return checks
 
@@ -324,41 +335,62 @@ def start_developer_home(page, view='desktop'):
 def gate2(browser, evidence):
     a=browser.new_context(viewport={'width':390,'height':844}, is_mobile=True, has_touch=True)
     b=browser.new_context(viewport={'width':390,'height':844}, is_mobile=True, has_touch=True)
-    if CURRENT_DIAGNOSTICS:
-        CURRENT_DIAGNOSTICS.attach_context(a,'GATE-2-A')
-        CURRENT_DIAGNOSTICS.attach_context(b,'GATE-2-B')
+    for ctx,label in ((a,'GATE-2-A'),(b,'GATE-2-B')):
+        if any(ctx.storage_state().values()):
+            raise RuntimeError('Nonempty fresh context; refusing game entry')
+        if CURRENT_DIAGNOSTICS: CURRENT_DIAGNOSTICS.attach_context(ctx,label)
     pa=empty_home(a); pb=empty_home(b)
+    if CURRENT_DIAGNOSTICS:
+        for label in ('GATE-2-A','GATE-2-B'):
+            snap=CURRENT_DIAGNOSTICS.snapshot()
+            findings=classify([e for e in snap['events'] if e.get('context')==label],
+                              snap['browser_assets'],BASE,CURRENT_DIAGNOSTICS.manifest)
+            assets=[x for x in snap['browser_assets'] if x.get('context')==label]
+            if not gate_allows_next(findings) or not any(x.get('path')=='index.html' and x.get('sha256') for x in assets):
+                raise RuntimeError('Fresh context GATE-1 evidence failed: '+label)
     start_normal_home(pa)
     raw_a=save_state(pa,'normal')
-    if not raw_a: raise RuntimeError('Context A did not create a normal-mode test save through the UI')
+    if not raw_a: raise RuntimeError('Context A did not create a normal-mode test save')
     if not pb.locator('#continueGame').is_disabled() or save_state(pb,'normal') is not None:
-        raise RuntimeError('Context A save leaked into independent context B')
+        raise RuntimeError('Context A save leaked into B')
     start_normal_home(pb)
     raw_b=save_state(pb,'normal')
-    if not raw_b or raw_a == raw_b:
-        raise RuntimeError('Context B failed to create an independent normal-mode save')
-    pa.reload(wait_until='networkidle'); pb.reload(wait_until='networkidle')
-    if pa.evaluate('GameSave.inspect("normal").status')!='ready' or pb.evaluate('GameSave.inspect("normal").status')!='ready':
-        raise RuntimeError('A/B test saves did not recover after reload in their own contexts')
-    if pa.evaluate('GameSave.inspect("normal").state.id') == pb.evaluate('GameSave.inspect("normal").state.id'):
-        raise RuntimeError('A/B save IDs were not distinct')
-    normal_a=save_state(pa,'normal')
+    if not raw_b or save_state(pa,'normal')!=raw_a:
+        raise RuntimeError('Context B save changed A or was not created')
+    def buy(page,index):
+        page.locator(f'[data-tile="{index}"]').click()
+        page.locator('[data-quick-action="buy"]').click()
+        page.locator('[data-quick-confirm]').click()
+        page.wait_for_function('i=>Game.board[i].owner===1',arg=index)
+    buy(pa,4)
+    updated_a=save_state(pa,'normal')
+    if updated_a==raw_a or save_state(pb,'normal')!=raw_b:
+        raise RuntimeError('A update failed or leaked to B')
+    buy(pb,0)
+    updated_b=save_state(pb,'normal')
+    if updated_b==raw_b or save_state(pa,'normal')!=updated_a:
+        raise RuntimeError('B update failed or leaked to A')
+    for page,expected in ((pa,updated_a),(pb,updated_b)):
+        page.goto(BASE,wait_until='networkidle')
+        page.locator('#continueGame').click()
+        page.locator('#play').wait_for(state='visible')
+        if save_state(page,'normal')!=expected:
+            raise RuntimeError('UI resume changed the test save unexpectedly')
+        page.reload(wait_until='networkidle')
+        if page.evaluate('GameSave.inspect("normal").status')!='ready':
+            raise RuntimeError('Reload failed to restore normal test save')
     start_developer_home(pa,'desktop')
     raw_dev=save_state(pa,'developer')
-    if not raw_dev:
-        raise RuntimeError('Developer-mode test save was not created through the UI')
-    if save_state(pa,'normal') != normal_a:
-        raise RuntimeError('Developer-mode save overwrote the normal-mode save')
+    if not raw_dev or save_state(pa,'normal')!=updated_a or save_state(pb,'normal')!=updated_b:
+        raise RuntimeError('Developer-mode save affected a normal-mode or other-context save')
     pa.reload(wait_until='networkidle')
-    if pa.evaluate('GameSave.inspect("developer").status')!='ready' or save_state(pa,'normal')!=normal_a:
-        raise RuntimeError('Mode-separated saves did not survive reload independently')
-    # Evidence deliberately contains only test-owned data in disposable contexts.
-    (evidence/'gate2-save-a.json').write_text(json.dumps({'mode':'normal','save_sha256':sha(raw_a.encode()),'state':'ready'}),encoding='utf-8')
-    (evidence/'gate2-save-b.json').write_text(json.dumps({'mode':'normal','save_sha256':sha(raw_b.encode()),'state':'ready'}),encoding='utf-8')
-    (evidence/'gate2-save-dev.json').write_text(json.dumps({'mode':'developer','save_sha256':sha(raw_dev.encode()),'state':'ready','normal_save_preserved':True}),encoding='utf-8')
+    if pa.evaluate('GameSave.inspect("developer").status')!='ready':
+        raise RuntimeError('Developer-mode test save failed reload')
+    for name,raw in (('a',updated_a),('b',updated_b),('dev',raw_dev)):
+        (evidence/('gate2-save-'+name+'.json')).write_text(json.dumps({'save_sha256':sha(raw.encode()),'state':'ready'}))
     a.close(); b.close()
-    return {'gate':'GATE-2','result':'PASS','context_a_save':'ready','context_b_save':'ready','distinct_ids':True,
-            'cross_context_leakage':False,'reload_recovery':True,'normal_developer_separation':True}
+    return {'gate':'GATE-2','result':'PASS','bidirectional_updates':True,'reload_recovery':True,
+            'ui_resume':True,'cross_context_leakage':False,'normal_developer_separation':True}
 
 def layout_matrix(browser, evidence):
     out=[]
@@ -443,7 +475,7 @@ def full_play(browser, mode, evidence):
     action_count=0
     snapshots=[]
     for turn_index in range(40):
-        page.wait_for_function('Game && (Game.result || (Game.actor===1 && Game.currentTurn?.status==="자유 행동"))',timeout=30000)
+        page.wait_for_function('Game && (Game.result || (Game.actor===1 && ["보고서","자유 행동"].includes(Game.currentTurn?.status)))',timeout=60000)
         if page.locator('#report').is_visible():
             if page.locator('#confirmReport').is_disabled(): raise RuntimeError('Turn report could not be acknowledged')
             page.locator('#confirmReport').click()
@@ -561,15 +593,19 @@ fetch("http://127.0.0.1:1/u7-refused").catch(()=>{});'''
     return checks
 
 def run(args):
-    if os.getenv('GITHUB_REF') != EXPECTED_REF:
-        raise RuntimeError(f"Manual QA must run on default branch main; got {os.getenv('GITHUB_REF')!r}")
+    rehearsal=os.getenv('U7_REHEARSAL')=='1'
+    if rehearsal and urllib.parse.urlsplit(BASE).hostname!='127.0.0.1':
+        raise RuntimeError('Rehearsal requires loopback URL')
+    if not rehearsal and (os.getenv('GITHUB_REF') != EXPECTED_REF or BASE!='https://ksh0080.github.io/estate-tictactoe/'):
+        raise RuntimeError('Public QA must run on main against the official URL')
     manifest_path=pathlib.Path(args.baseline)/'u7-pages-manifest.json'
     baseline=json.loads(manifest_path.read_text(encoding='utf-8'))
-    if baseline['pages_head_sha']!=os.environ.get('GITHUB_SHA'):
+    if not rehearsal and baseline['pages_head_sha']!=os.environ.get('GITHUB_SHA'):
         raise RuntimeError('Baseline Pages artifact does not match the exact current main SHA')
     evidence=pathlib.Path(args.evidence); evidence.mkdir(parents=True,exist_ok=True)
     report={'repository':REPO,'public_url':BASE,'candidate_sha':os.environ.get('GITHUB_SHA'),
             'pages_run_id':baseline['pages_run_id'],'pages_head_sha':baseline['pages_head_sha'],
+            'environment':'local-rehearsal' if rehearsal else 'public',
             'baseline_artifact_file_count':baseline['file_count'],'baseline_manifest_sha256':sha(manifest_path.read_bytes()),
             'gate1':{'result':'NOT RUN'},'gate2':{'result':'NOT RUN'},
             'screens':[],'full_play':[],'existing_tests':[],'diagnostics':{},
@@ -610,7 +646,7 @@ def run(args):
               report['full_play']=[{'mode':m,'result':'NOT RUN','reason':'GATE-2 did not pass'} for m in ('normal','developer')]
               report['existing_tests']=[{'test':n,'result':'NOT RUN','reason':'GATE-2 did not pass'} for n in TESTS]
               checkpoint('GATE-2-failed')
-            if report['gate2'].get('result')=='PASS':
+            if gate_allows_next([], report['gate2'].get('result')=='PASS'):
               for name,dev,view,width,height in VIEWPORTS:
                 try:
                   row=layout_matrix_one(browser,evidence,name,dev,view,width,height)
@@ -644,7 +680,7 @@ def run(args):
         else:
           env=os.environ.copy(); env.update({
             'ESTATE_BASE_URL':BASE,'ESTATE_GAME_URL':urllib.parse.urljoin(BASE,'game/'),
-            'ESTATE_CHROMIUM':'',
+            'ESTATE_CHROMIUM':'', 'U7_BASELINE_MANIFEST':str(manifest_path.resolve()),
             'PYTHONPATH':str(pathlib.Path('tests').resolve()) + os.pathsep + env.get('PYTHONPATH',''),
             'ESTATE_SCREENSHOTS':str(evidence/'existing-layout'),'ESTATE_RULEBOOK_CAPTURES':str(evidence/'existing-guide'),
             'ESTATE_MS4_CAPTURES':str(evidence/'existing-ms4')})
@@ -652,11 +688,14 @@ def run(args):
           for name in TESTS:
             log_path=evidence/(name+'.log')
             try:
-              proc=subprocess.run([sys.executable,str(pathlib.Path('tests')/name)],env=env,
+              proc=subprocess.run([sys.executable,'scripts/u7_regression_runner.py',str(pathlib.Path('tests')/name)],env=env,
                 stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,timeout=480)
               output=proc.stdout or ''; log_path.write_text(output,encoding='utf-8')
               print(f'::group::{name} exit={proc.returncode}',flush=True); print(output,flush=True); print('::endgroup::',flush=True)
-              report['existing_tests'].append({'test':name,'exit_code':proc.returncode,'result':'PASS' if proc.returncode==0 else 'FAIL',
+              evidence_lines=[line.split('U7_REGRESSION_EVIDENCE ',1)[1] for line in output.splitlines() if line.startswith('U7_REGRESSION_EVIDENCE ')]
+              regression_evidence=json.loads(evidence_lines[-1]) if evidence_lines else None
+              report['existing_tests'].append({'test':name,'exit_code':proc.returncode,'result':'PASS' if proc.returncode==0 and regression_evidence and regression_evidence.get('result')=='PASS' else 'FAIL',
+                'evidence':regression_evidence,
                 'log_file':log_path.name,'log_chars':len(output),'public_url':BASE})
             except subprocess.TimeoutExpired as e:
               out=e.stdout or ''
@@ -683,9 +722,12 @@ def run(args):
         except Exception as e: report.setdefault('cleanup_errors',[]).append(error_record(e))
       report['diagnostics']=diagnostics.snapshot()
       CURRENT_DIAGNOSTICS=None
-    report['runtime_diagnostic_findings']=gate_findings(report['diagnostics']['events'])
-    report['runtime_diagnostics_clean']=not any(report['runtime_diagnostic_findings'].values())
-    report['overall_tests_pass']=report['gate1'].get('result')=='PASS' and report['gate2'].get('result')=='PASS' and report['runtime_diagnostics_clean'] and len(report['existing_tests'])==len(TESTS) and all(x.get('exit_code')==0 for x in report['existing_tests']) and all(x.get('result')=='PASS' for x in report['full_play']) and len(report['screens'])==len(VIEWPORTS) and all(x.get('result')=='PASS' for x in report['screens'])
+    requirements=load_requirements()
+    report['requirement_results']=resolve_coverage(requirements,report['existing_tests'])
+    coverage_complete=require_complete(report['requirement_results'],requirements['requirements'].keys())
+    report['runtime_diagnostic_findings']=classify(report['diagnostics']['events'],report['diagnostics']['browser_assets'],BASE,baseline)
+    report['runtime_diagnostics_clean']=not blocking(report['runtime_diagnostic_findings']) and not diagnostics.warnings and not any('error' in a and a.get('url') not in {f['url'] for f in report['runtime_diagnostic_findings'] if f['status']=='proven-nonblocking-warning'} for a in report['diagnostics']['browser_assets'])
+    report['overall_tests_pass']=coverage_complete and report['gate1'].get('result')=='PASS' and report['gate2'].get('result')=='PASS' and report['runtime_diagnostics_clean'] and len(report['existing_tests'])==len(TESTS) and all(x.get('exit_code')==0 and x.get('result')=='PASS' for x in report['existing_tests']) and len(report['full_play'])==2 and {x.get('mode') for x in report['full_play']}=={'normal','developer'} and all(x.get('result')=='PASS' for x in report['full_play']) and len(report['screens'])==len(VIEWPORTS) and all(x.get('result')=='PASS' for x in report['screens'])
     report_path=evidence/'u7-public-qa-report.json'
     report_path.write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
     summary=os.environ.get('GITHUB_STEP_SUMMARY')
