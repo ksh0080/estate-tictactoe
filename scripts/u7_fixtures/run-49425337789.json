@@ -1,0 +1,112 @@
+{
+  "source_run": 49425337789,
+  "candidate_sha": "ca67b4ae9318c8fd7ad671fb14cf4641218aa6a4",
+  "events": [
+    {
+      "time_utc": "2026-12-15T00:04:20Z",
+      "kind": "cdp-request",
+      "context": "GATE-1",
+      "request_id": "3323.12",
+      "url": "https://ksh0080.github.io/favicon.ico",
+      "resource_type": "Other",
+      "initiator": {
+        "type": "other"
+      },
+      "redirect_response": null
+    },
+    {
+      "time_utc": "2026-12-15T00:04:20Z",
+      "kind": "console",
+      "context": "GATE-1",
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 404 ()",
+      "location": {
+        "url": "https://ksh0080.github.io/favicon.ico",
+        "lineNumber": 0,
+        "columnNumber": 0
+      }
+    },
+    {
+      "time_utc": "2026-12-15T00:04:20Z",
+      "kind": "cdp-response",
+      "context": "GATE-1",
+      "request_id": "3323.12",
+      "url": "https://ksh0080.github.io/favicon.ico",
+      "status": 404,
+      "mime_type": "text/html",
+      "from_disk_cache": false,
+      "from_service_worker": false,
+      "resource_type": "Other"
+    },
+    {
+      "time_utc": "2026-12-15T00:04:20Z",
+      "kind": "cdp-log",
+      "context": "GATE-1",
+      "entry": {
+        "source": "network",
+        "level": "error",
+        "text": "Failed to load resource: the server responded with a status of 404 ()",
+        "timestamp": 1797293060204.358,
+        "url": "https://ksh0080.github.io/favicon.ico",
+        "networkRequestId": "3323.12"
+      }
+    }
+  ],
+  "assets": [
+    {
+      "url": "https://ksh0080.github.io/estate-tictactoe/",
+      "path": "index.html",
+      "sha256": "32db74aa2e4af813965115e033a78545fa43971a8431f6a888befd760802c8b3",
+      "status": 200,
+      "context": "GATE-1",
+      "resource_type": "document",
+      "method": "GET"
+    },
+    {
+      "url": "https://ksh0080.github.io/estate-tictactoe/assets/home.js",
+      "path": "assets/home.js",
+      "sha256": "487f7cb09deabe26d3a388a5f436c2c1377a4bb210af66a6917b3d57dfd84536",
+      "status": 200,
+      "context": "GATE-1",
+      "resource_type": "script",
+      "method": "GET"
+    },
+    {
+      "url": "https://ksh0080.github.io/estate-tictactoe/assets/hero.svg",
+      "path": "assets/hero.svg",
+      "sha256": "0c5a0e9a0cdabdf26e81e8cc36a055a1ab882ea70c572701499d880e4aa2de88",
+      "status": 200,
+      "context": "GATE-1",
+      "resource_type": "image",
+      "method": "GET"
+    },
+    {
+      "url": "https://ksh0080.github.io/estate-tictactoe/assets/game-save.js",
+      "path": "assets/game-save.js",
+      "sha256": "7433d06ae7a7eb13913e10830b031a07bda440bc5fce2ecf405469b84891ec81",
+      "status": 200,
+      "context": "GATE-1",
+      "resource_type": "script",
+      "method": "GET"
+    },
+    {
+      "url": "https://ksh0080.github.io/estate-tictactoe/assets/style.css",
+      "path": "assets/style.css",
+      "sha256": "ac77783e5ea5672d44bc0f5ba6c3939791497da887e463923e948848cdaab1d6",
+      "status": 200,
+      "context": "GATE-1",
+      "resource_type": "stylesheet",
+      "method": "GET"
+    },
+    {
+      "url": "https://ksh0080.github.io/estate-tictactoe/assets/economy.js",
+      "path": "assets/economy.js",
+      "sha256": "f9efc21e4f6b948c53803651d767bdcf30134bcf2791e4046cd8b5e82bcca112",
+      "status": 200,
+      "context": "GATE-1",
+      "resource_type": "script",
+      "method": "GET"
+    }
+  ],
+  "base": "https://ksh0080.github.io/estate-tictactoe/"
+}
