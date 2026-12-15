@@ -26,19 +26,22 @@ def main():
         site=root/"estate-tictactoe"; site.mkdir()
         with tarfile.open(archives[0]) as archive: archive.extractall(site,filter="data")
         # Compare executable product files against the checked-out candidate.
+        # Pages may generate assets (for example Jekyll's assets/css/style.css)
+        # which do not exist in the checkout. Compare tracked runtime sources;
+        # retain generated output in the artifact manifest and validate its HTTP
+        # bytes against the artifact during the rehearsal.
         runtime=("index.html","assets","game","settings","dev","developer","guide","guide-menu","tutorial")
+        tracked=subprocess.check_output(["git","ls-files","-z","--",*runtime]).decode().split("\0")
         compared=0
-        for item in runtime:
-            target=site/item
-            files=[target] if target.is_file() else list(target.rglob("*"))
-            if not files: raise RuntimeError(f"Missing artifact runtime path {item}")
-            for f in files:
-                if not f.is_file(): continue
-                rel=f.relative_to(site)
-                candidate=pathlib.Path(rel)
-                if not candidate.is_file() or candidate.read_bytes()!=f.read_bytes():
-                    raise RuntimeError(f"Candidate differs from preserved Pages runtime asset {rel}")
-                compared+=1
+        for rel in filter(None,tracked):
+            candidate=pathlib.Path(rel)
+            deployed=site/candidate
+            if not candidate.is_file() or not deployed.is_file():
+                raise RuntimeError(f"Tracked runtime asset missing from candidate or Pages artifact {rel}")
+            if candidate.read_bytes()!=deployed.read_bytes():
+                raise RuntimeError(f"Candidate differs from preserved Pages runtime asset {rel}")
+            compared+=1
+        if not compared: raise RuntimeError("No tracked runtime files compared")
         files={p.relative_to(site).as_posix():{"sha256":digest(p.read_bytes()),"size":p.stat().st_size}
                for p in site.rglob("*") if p.is_file()}
         manifest={"pages_run_id":int(PAGES_RUN),"pages_head_sha":PAGES_SHA,"files":files,
