@@ -34,8 +34,19 @@ def sha(data: bytes) -> str:
 def safe_url(url):
     p=urllib.parse.urlsplit(url)
     query=urllib.parse.parse_qsl(p.query,keep_blank_values=True)
-    query=urllib.parse.urlencode([(k,'[REDACTED]' if re.search(r'token|auth|secret|password|session|api.?key',k,re.I) else v) for k,v in query])
-    return urllib.parse.urlunsplit((p.scheme,p.netloc,p.path,query,''))
+    query=urllib.parse.urlencode([(k,'[REDACTED]') for k,v in query])
+    return urllib.parse.urlunsplit((p.scheme,p.netloc.rsplit('@',1)[-1],p.path,query,''))
+
+def redact(value):
+    if isinstance(value,dict):
+        return {k:('[REDACTED]' if re.search(r'authorization|cookie|password|secret|token|api.?key',str(k),re.I)
+                   else redact(v)) for k,v in value.items()}
+    if isinstance(value,list): return [redact(v) for v in value]
+    if isinstance(value,str):
+        value=re.sub(r'https?://[^\s\"\'<>]+',lambda m:safe_url(m.group()),value)
+        value=re.sub(r'(?i)\b(bearer\s+)[^\s,;]+',r'\1[REDACTED]',value)
+        value=re.sub(r'(?i)((?:token|password|secret|api.?key|authorization)\s*[:=]\s*)[^\s,;]+',r'\1[REDACTED]',value)
+    return value
 
 def api_get(url: str) -> dict:
     token = os.environ.get('GH_TOKEN') or os.environ.get('GITHUB_TOKEN')
@@ -135,7 +146,7 @@ class DiagnosticCollector:
         self.warnings=[]; self._pages=set(); self._cdp=[]; self.pages=[]
 
     def add(self, kind, **data):
-        item={'time_utc':time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime()),'kind':kind,**data}
+        item={'time_utc':time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime()),'kind':kind,**redact(data)}
         self.events.append(item)
 
     def attach_context(self, context, label):
@@ -196,6 +207,7 @@ class DiagnosticCollector:
         if urllib.parse.urlparse(response.url).netloc==urllib.parse.urlparse(self.base).netloc:
             checked=check_asset_response(response,self.base,self.manifest)
             if checked is not None:
+                checked=redact(checked)
                 checked.update({'context':label,'resource_type':req.resource_type,'method':req.method})
                 self.assets.append(checked)
 
@@ -224,7 +236,7 @@ def save_report(evidence,report,stage=None):
     return path
 
 def error_record(exc):
-    return {'type':type(exc).__name__,'message':str(exc),'repr':repr(exc)}
+    return redact({'type':type(exc).__name__,'message':str(exc),'repr':repr(exc)})
 
 def start_game(page, developer=False, view='portrait'):
     if developer:
@@ -690,7 +702,7 @@ def run(args):
             try:
               proc=subprocess.run([sys.executable,'scripts/u7_regression_runner.py',str(pathlib.Path('tests')/name)],env=env,
                 stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,timeout=480)
-              output=proc.stdout or ''; log_path.write_text(output,encoding='utf-8')
+              output=redact(proc.stdout or ''); log_path.write_text(output,encoding='utf-8')
               print(f'::group::{name} exit={proc.returncode}',flush=True); print(output,flush=True); print('::endgroup::',flush=True)
               evidence_lines=[line.split('U7_REGRESSION_EVIDENCE ',1)[1] for line in output.splitlines() if line.startswith('U7_REGRESSION_EVIDENCE ')]
               regression_evidence=json.loads(evidence_lines[-1]) if evidence_lines else None
@@ -700,7 +712,7 @@ def run(args):
             except subprocess.TimeoutExpired as e:
               out=e.stdout or ''
               if isinstance(out,bytes): out=out.decode('utf-8','replace')
-              log_path.write_text(str(out)+'\nTIMEOUT after 480s\n',encoding='utf-8')
+              log_path.write_text(redact(str(out))+'\nTIMEOUT after 480s\n',encoding='utf-8')
               report['existing_tests'].append({'test':name,'exit_code':124,'result':'FAIL','log_file':log_path.name,'error':'timeout'})
             except Exception as e:
               report['existing_tests'].append({'test':name,'result':'FAIL','error':error_record(e)})
