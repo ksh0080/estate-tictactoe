@@ -6,7 +6,7 @@
 
 | 분류 | 변수 | 내부 경로 | 내부 기본값 | 표시 기본값 |
 | --- | --- | --- | ---: | ---: |
-| DM-01 | 시드머니 | `Config.economy.initialCash` | 1000 | 1000 G |
+| DM-01 | 시드머니 | `Config.economy.initialCash` | 700 | 700 G |
 | DM-01 | 초기 투자금 | `Config.economy.investment.initial.amount` | 300 | 300 G |
 | DM-02 | 1번 토지 가격 | `Config.economy.landPrices.0` | 250 | 250 G |
 | DM-02 | 2번 토지 가격 | `Config.economy.landPrices.1` | 200 | 200 G |
@@ -81,7 +81,7 @@ DM-12의 AI 전략·관리·지연 수치와 DM-13의 보드·행동 횟수·승
 
 | DM·변수 | 위치와 현재 값·단위 | 계산 및 의존성 | 적용·UI | 설정 연동·확정 상태 |
 | --- | --- | --- | --- | --- |
-| DM-01 시드머니 | E.`initialCash` 1000 G. R `createGame`, `calculateEvaluation` | 초기 현금. 투자 재무 항목의 현금 상한에도 사용 | 공통 · 개발자 현금, 장부 기초 잔액 | 개별 필드이나 초기 현금과 재무 기준이 결합. 새 게임 초기화와 함께 검증. 금액 잠정 |
+| DM-01 시드머니 | E.`initialCash` 700 G. R `createGame`, `calculateEvaluation` | 초기 현금. 투자 재무 항목의 현금 상한에도 사용 | 공통 · 개발자 현금, 장부 기초 잔액 | 개별 필드이나 초기 현금과 재무 기준이 결합. 새 게임 초기화와 함께 검증. 금액 잠정 |
 | DM-01 초기 투자 | E.`investment.initial.amount` 300 G, `.basis` ‘MVP 별도 개발 지원금’. R `beginTurn` | `initialPaid`가 거짓인 첫 자기 턴에 별도 지급. 기준이 null이면 미지급 | 공통 · 보고서, GP-4·5 실제 입금 | 개별 필드. 기준·지급액·지급 플래그 일관성 필요. 분리 지급 확정, 금액·기준 잠정 |
 | DM-02 위치별 토지 가격 | E.`landPrices` [250,200,250,200,300,200,250,200,250] G. R `actionCost`, `act` | 0부터 8까지 칸 순서로 적용. 매입가는 장부 토지 원가로 저장 | 공통 · 증서, 구입, 확인, 장부 | 칸별 가능. 9개 정수·칸 순서 유지, 기보유 원가와 구분. 가격 잠정 |
 | DM-02 토지 환급률 | E.`trade.landRefund` 0.7. R `act('sell')` | 저장한 토지 원가×비율 내림. 시스템에만 매각 | 공통 · GP-8 확인, 장부 | 개별 가능. 0~1 비율 검증과 표시 동기화. 할인 매각 확정, 비율 잠정 |
