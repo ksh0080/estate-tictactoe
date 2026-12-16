@@ -96,7 +96,7 @@ with sync_playwright() as playwright:
         assert rows == {'rowCount':4,'full':True,'pairs':True,'spans':True}, rows
         click('#openBalance')
         fit()
-        expect(input_for('initialCash')).to_have_value('1000')
+        expect(input_for('initialCash')).to_have_value('700')
         fill('residential.residents', 19)
         click('#balanceForm [type=submit]')
         expect(page.locator('#balanceMessage')).to_contain_text('최대 수용량')
@@ -104,10 +104,10 @@ with sync_playwright() as playwright:
         click('#balanceForm [type=submit]')
         expect(page.locator('#balanceMessage')).to_contain_text('허용 범위')
         click('#resetBalance')
-        expect(input_for('initialCash')).to_have_value('1000')
+        expect(input_for('initialCash')).to_have_value('700')
         fill('initialCash', 1400)
         click('[data-reset="initialCash"]')
-        expect(input_for('initialCash')).to_have_value('1000')
+        expect(input_for('initialCash')).to_have_value('700')
         for path, value in CHANGES.items():
             fill(path, value)
         fit()
@@ -251,9 +251,9 @@ with sync_playwright() as playwright:
         expect(page).to_have_url(urljoin(BASE, 'settings/'))
         page.goto(game_url)
         expect(page.locator('#developerGameBadge')).to_be_hidden()
-        assert page.evaluate('Config===DefaultConfig && developer(Game,1).cash===1300')
+        assert page.evaluate('Config===DefaultConfig && developer(Game,1).cash===1000')
         page.goto(urljoin(BASE, 'dev/'))
-        assert page.evaluate('Config===DefaultConfig && developer(Game,1).cash===1300')
+        assert page.evaluate('Config===DefaultConfig && developer(Game,1).cash===1000')
         page.goto(urljoin(BASE, 'settings/'))
         enter()
         click('#openBalance')
@@ -279,7 +279,7 @@ with sync_playwright() as playwright:
           } finally { localStorage.setItem(key,original); }
         }''')
         page.goto(urljoin(BASE, 'game/'))
-        assert page.evaluate('Config===DefaultConfig && developer(Game,1).cash===1300')
+        assert page.evaluate('Config===DefaultConfig && developer(Game,1).cash===1000')
         assert not errors, errors
         context.close()
         print(f'{width}px developer access, settings, export, snapshot, economy, AI and normal-mode isolation pass', flush=True)
