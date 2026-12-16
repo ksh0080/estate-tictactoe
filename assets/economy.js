@@ -4,7 +4,7 @@
 const DefaultConfig = {
   version:'0.6.2', size:3, tile:100, coinRatio:.625, coinDepth:.0625,
   economy:{
-    initialCash:1000, landPrices:[250,200,250,200,300,200,250,200,250], buildCost:300, rent:50,
+    initialCash:700, landPrices:[250,200,250,200,300,200,250,200,250], buildCost:300, rent:50,
     maintenance:{A:10,B:15,C:20,D:30},
     gradeRevenue:{A:1,B:.8,C:.5,D:0}, gradeInvestment:{A:1,B:.75,C:.4,D:0},
     gradeImpact:{A:1,B:.8,C:.5,D:0}, graceTurns:1,
