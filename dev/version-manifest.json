@@ -9,7 +9,13 @@
     "id": "SCR-DD05-R2",
     "description": "Fix the developer candidate startup link lookup that threw before game state initialization; report initialization failures with a developer-only stage code.",
     "candidateMarker": "DEVELOPER MODE · UI-SCR-01 · SCR-DD05-R2",
-    "candidateAssetQuery": "v=scr-dd05-r2"
+    "candidateAssetQuery": "v=scr-dd05-r2",
+    "followUp": {
+      "id": "SCR-DD05-R3",
+      "description": "Unify first and repeated landscape/PC turn report placement on the right, and let an expanded deed use its full vertical content height without moving or widening it.",
+      "candidateMarker": "DEVELOPER MODE · UI-SCR-01 · SCR-DD05-R3",
+      "candidateAssetQuery": "v=scr-dd05-r3"
+    }
   },
   "normalStableMainSha": "57a1e401d49575aa96f1437b9f565ca34470d10f",
   "versionedPaths": [
