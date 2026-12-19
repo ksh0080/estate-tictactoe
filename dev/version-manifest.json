@@ -1,5 +1,18 @@
 {
   "schemaVersion": 1,
+  "history": {
+    "schemaVersion": 1,
+    "recordsPath": "development-history.json",
+    "buildInfoPath": "build-info.json",
+    "pagePath": "history/",
+    "workId": "DEV-HIST-01",
+    "historyPaths": [
+      "history/index.html",
+      "history/history.js",
+      "history/history.css"
+    ]
+  },
+  "productVersion": "기존 게임 버전 표기 유지",
   "candidateSource": {
     "commit": "0cf39898b51dfe07437afc75be1a639530de09a7",
     "pullRequest": "https://github.com/ksh0080/estate-tictactoe/pull/44",
@@ -10,6 +23,7 @@
     "description": "Fix the developer candidate startup link lookup that threw before game state initialization; report initialization failures with a developer-only stage code.",
     "candidateMarker": "DEVELOPER MODE · UI-SCR-01 · SCR-DD05-R3",
     "candidateAssetQuery": "v=scr-dd05-r3",
+    "diagnosticsAssetQuery": "v=dh-imp-01",
     "followUp": {
       "id": "SCR-DD05-R3",
       "description": "Unify first and repeated landscape/PC turn report placement on the right, and let an expanded deed use its full vertical content height without moving or widening it.",
@@ -25,7 +39,12 @@
     "dev/assets/game.js",
     "dev/assets/view-layout.css",
     "dev/game-gate.js",
-    "dev/init-diagnostics.js"
+    "dev/init-diagnostics.js",
+    "dev/development-history.json",
+    "dev/history/index.html",
+    "dev/history/history.js",
+    "dev/history/history.css",
+    "dev/build-info.json (generated during Pages build)"
   ],
   "developerLauncher": "assets/developer-view.js",
   "saveCompatibility": {
