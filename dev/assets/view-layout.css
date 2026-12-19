@@ -294,3 +294,8 @@ body:has(#play[data-view="desktop"][data-dock="true"]) > :is(#report,#turnReview
 
 /* PC keeps LDE-3's enlarged deed; its existing right column owns the scroll. */
 #play[data-view="desktop"]:not([data-tutorial]) .landscape-right > #deed{overflow:visible}
+
+#play .developer-init-error{
+  margin:8px 0;padding:10px 12px;border:1px solid #a33;border-radius:6px;
+  color:#8b1e1e;background:#fff2f0;font-weight:700
+}
