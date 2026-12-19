@@ -35,6 +35,15 @@ if (TestEconomy || lesson) {
     history.replaceState(history.state,'',normal);
   }
 }
+if (document.body.hasAttribute('data-developer-game') && (TestEconomy || lesson)) {
+  // A direct /dev/game/ entry has no picker-supplied view. Match the current
+  // device in that case so desktop browsers do not silently fall back to portrait.
+  const candidateURL=new URL(location.href);
+  if (!GameView.isValid(candidateURL.searchParams.get('view'))) {
+    candidateURL.searchParams.set('view',GameView.defaultView());
+    history.replaceState(history.state,'',candidateURL);
+  }
+}
 if (document.body.hasAttribute('data-developer-game')) {
   GameView.applyLayout(syncDocumentInteraction,{developer:Boolean(TestEconomy || lesson),tutorial:Boolean(lesson)});
 }
