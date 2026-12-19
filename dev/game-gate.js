@@ -13,7 +13,9 @@ if (!validSnapshot && !validTutorial) {
     window.__estateGameInit?.setStage(stage);
     const script = document.createElement('script');
     script.src = new URL(source, location.href).href;
-    script.onload = resolve;
+    script.onload = () => window.__estateGameInit?.isFailed()
+      ? reject(new Error('개발자 게임 초기화 중 스크립트 실행 오류가 발생했습니다.'))
+      : resolve();
     script.onerror = () => reject(new Error('개발자 게임 UI 스크립트를 불러오지 못했습니다.'));
     document.head.append(script);
   });
