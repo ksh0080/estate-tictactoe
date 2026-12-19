@@ -23,6 +23,9 @@
       stage = 'INIT-10';
       document.documentElement.dataset.gameInit = 'complete';
     },
+    isFailed() {
+      return failed;
+    },
     fail
   };
 
