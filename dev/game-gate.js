@@ -1,5 +1,6 @@
 'use strict';
 
+window.__estateGameInit?.setStage('INIT-03');
 const query = new URLSearchParams(location.search);
 const unlocked = DeveloperMode.unlocked();
 const validSnapshot = unlocked && query.has('developer') && !query.has('tutorial') && Boolean(TestEconomy);
@@ -8,7 +9,8 @@ const validTutorial = unlocked && query.has('tutorial') && Boolean(Tutorial.open
 if (!validSnapshot && !validTutorial) {
   location.replace('../../developer/settings/');
 } else {
-  const load = source => new Promise((resolve, reject) => {
+  const load = (source, stage) => new Promise((resolve, reject) => {
+    window.__estateGameInit?.setStage(stage);
     const script = document.createElement('script');
     script.src = new URL(source, location.href).href;
     script.onload = resolve;
@@ -16,10 +18,10 @@ if (!validSnapshot && !validTutorial) {
     document.head.append(script);
   });
 
-  load('../../assets/property-presentation.js')
-    .then(() => load('../../assets/game-graphics.js'))
-    .then(() => load('../assets/game.js?v=scr-dd05-r1'))
+  load('../../assets/property-presentation.js', 'INIT-04')
+    .then(() => load('../../assets/game-graphics.js', 'INIT-04'))
+    .then(() => load('../assets/game.js?v=scr-dd05-r2', 'INIT-05'))
     .catch(error => {
-      document.body.textContent = error.message;
+      window.__estateGameInit?.fail('INIT-LOAD', error.message);
     });
 }
