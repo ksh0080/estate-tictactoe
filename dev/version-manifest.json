@@ -12,7 +12,7 @@
       "history/history.css"
     ]
   },
-  "productVersion": "기존 게임 버전 표기 유지",
+  "productVersion": "0.6.2",
   "candidateSource": {
     "commit": "0cf39898b51dfe07437afc75be1a639530de09a7",
     "pullRequest": "https://github.com/ksh0080/estate-tictactoe/pull/44",

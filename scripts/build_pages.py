@@ -8,6 +8,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 from datetime import datetime, timezone
@@ -138,6 +139,10 @@ def main() -> None:
         fail(f"version manifest cannot be read: {exc}")
     if manifest.get("schemaVersion") != 1 or manifest.get("history", {}).get("recordsPath") != "development-history.json":
         fail("version manifest does not reference the supported history data")
+    economy_source = (source / "assets/economy.js").read_text(encoding="utf-8")
+    version_match = re.search(r"\bversion\s*:\s*'([^']+)'", economy_source[:1000])
+    if not version_match or manifest.get("productVersion") != version_match.group(1):
+        fail("product version in the manifest does not match the existing game Config.version")
 
     if output.exists():
         shutil.rmtree(output)
