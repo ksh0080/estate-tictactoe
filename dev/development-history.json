@@ -317,7 +317,7 @@
       "status": {
         "implementation": "PASS",
         "staticChecks": "PASS",
-        "independentReview": "NOT_RUN",
+        "independentReview": "PASS",
         "merge": "NOT_RUN",
         "pages": "NOT_RUN",
         "artifact": "NOT_RUN",
@@ -331,6 +331,7 @@
       "deployments": [],
       "recordLevel": "STANDARD",
       "parentWorkId": "DEV-HIST-01",
+      "pullRequest": 49,
       "relatedWork": ["DH-D01~07", "DH-FINAL"],
       "verificationItems": [
         {"id":"DH-UA01","target":"개발자 모드 게임 안내에서 개발 히스토리 열기","status":"NOT_RUN","evidence":"사용자 확인 대기"},
