@@ -32,11 +32,9 @@
   let selectedRecordId = '';
   let lastVersionReport = null;
 
+  // This static history page contains only public development records.
+  // Keep it independent from developer game sessions and game initialization.
   window.addEventListener('pageshow', () => {
-    if (!window.DeveloperMode || !DeveloperMode.unlocked()) {
-      location.replace(new URL('../../developer/settings/', location.href));
-      return;
-    }
     start().catch(error => showPageError(error));
   }, {once:true});
 
