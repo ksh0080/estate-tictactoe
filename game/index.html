@@ -58,14 +58,14 @@
   <div class="review-tabs" role="group" aria-label="종료 전 확인">
     <button data-review="summary" aria-pressed="true">요약</button><button data-review="invest" aria-pressed="false">투자 평가서</button><button data-review="status" aria-pressed="false">관리 현황표</button>
   </div>
-  <div id="reviewContent"></div>
+  <div id="reviewContent" tabindex="0" aria-label="턴 종료 전 검토 내용"></div>
   <button type="button" data-temporary-board>게임판 확인</button>
   <div class="review-controls"><button id="cancelEnd">계속 진행</button><button id="confirmEnd" class="primary">종료 확정</button></div>
 </dialog><dialog id="report" aria-labelledby="reportTitle">
   <h2 id="reportTitle" tabindex="-1" autofocus>턴 시작 보고서</h2>
   <p id="reportSummary"></p>
   <div class="ledger">
-    <div class="sheet" id="reportBody" aria-live="polite"></div>
+    <div class="sheet" id="reportBody" tabindex="0" aria-label="턴 시작 보고서 내용" aria-live="polite"></div>
     <div class="tabs" role="group" aria-label="보고서 내역">
       <button data-report="summary" aria-pressed="true">요약</button>
       <button data-report="income" aria-pressed="false">수익</button>
