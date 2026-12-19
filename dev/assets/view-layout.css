@@ -274,17 +274,34 @@ body:has(#play[data-view="landscape"]:not([data-tutorial])){
 #play[data-view="landscape"]:not([data-tutorial]) #deed .gp3-tabs button{font-size:inherit;white-space:nowrap}
 
 /* Reuse the LS-2 edge and the PS-3a dock threshold; short PC keeps the centered fallback. */
-body:has(#play[data-view="landscape"]) > :is(#report,#turnReview)[data-reopened] {
+body:has(#play[data-view="landscape"]) > :is(#report,#turnReview) {
   inset: calc(var(--landscape-top) + 44px) var(--landscape-end) var(--landscape-bottom) auto;
   margin: 0 0 auto auto;
   width: min(430px, calc(100% - 2 * var(--landscape-end)));
   max-height: calc(100dvh - var(--landscape-top) - var(--landscape-bottom) - 44px);
 }
-body:has(#play[data-view="desktop"][data-dock="true"]) > :is(#report,#turnReview)[data-reopened] {
+body:has(#play[data-view="desktop"][data-dock="true"]) > :is(#report,#turnReview) {
   inset: var(--landscape-top) var(--landscape-end) var(--landscape-bottom) auto;
   margin: auto 0 auto auto;
   width: var(--landscape-right);
   max-width: var(--landscape-right);
+}
+
+/* SCR-DD05-R3: short PC keeps reports in the same right-side reading position. */
+body:has(#play[data-view="desktop"]:not([data-dock="true"])) > :is(#report,#turnReview){
+  inset:calc(var(--landscape-top) + 44px) var(--landscape-end) var(--landscape-bottom) auto;
+  margin:0 0 auto auto;
+  width:var(--landscape-right);
+  max-width:var(--landscape-right);
+  max-height:calc(100dvh - var(--landscape-top) - var(--landscape-bottom) - 44px)
+}
+
+/* An expanded deed uses its full content height; the right column remains its scroll owner.
+   The deed stays in the same slot and keeps the existing column width. */
+#play:is([data-view="landscape"],[data-view="desktop"]) .landscape-right > #deed:has(> .gp3-expand[open]){
+  flex:1 0 auto;
+  min-height:min-content;
+  overflow:visible
 }
 
 /* Keep the save control in the existing row at the compact landscape boundary. */
