@@ -6,17 +6,18 @@
     "description": "UI-SCR-01 responsive panels and report scrolling"
   },
   "remediation": {
-    "id": "SCR-DD05-R1",
-    "description": "Select the device-appropriate developer layout when a direct candidate URL has no explicit view parameter; preserve valid picker selections.",
-    "candidateMarker": "DEVELOPER MODE · UI-SCR-01 · SCR-DD05-R1",
-    "candidateAssetQuery": "v=scr-dd05-r1"
+    "id": "SCR-DD05-R2",
+    "description": "Fix the developer candidate startup link lookup that threw before game state initialization; report initialization failures with a developer-only stage code.",
+    "candidateMarker": "DEVELOPER MODE · UI-SCR-01 · SCR-DD05-R2",
+    "candidateAssetQuery": "v=scr-dd05-r2"
   },
   "normalStableMainSha": "57a1e401d49575aa96f1437b9f565ca34470d10f",
   "versionedPaths": [
     "dev/game/index.html",
     "dev/assets/game.js",
     "dev/assets/view-layout.css",
-    "dev/game-gate.js"
+    "dev/game-gate.js",
+    "dev/init-diagnostics.js"
   ],
   "developerLauncher": "assets/developer-view.js",
   "saveCompatibility": {
