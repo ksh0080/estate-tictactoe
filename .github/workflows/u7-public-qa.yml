@@ -9,8 +9,14 @@ on:
         type: choice
         options:
           - diagnostics-self-test
+          - local-rehearsal
           - public-validation
         default: diagnostics-self-test
+      reviewed_sha:
+        description: 'Exact reviewed main SHA for an approved public run'
+        required: false
+        type: string
+        default: '' 
 
 permissions:
   contents: read
@@ -32,6 +38,7 @@ jobs:
       U7_PUBLIC_URL: https://ksh0080.github.io/estate-tictactoe/
       GH_TOKEN: ${{ github.token }}
       GITHUB_TOKEN: ${{ github.token }}
+      U7_REVIEWED_SHA: ${{ inputs.reviewed_sha }}
     steps:
       - name: Check out selected main SHA
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -52,7 +59,22 @@ jobs:
 
       - name: Self-test QA diagnostics without opening the public game
         if: ${{ inputs.mode == 'diagnostics-self-test' }}
-        run: python scripts/u7_public_qa.py diagnostics-self-test
+        run: |
+          python scripts/u7_selftest.py
+          python scripts/u7_browser_selftest.py
+          python scripts/u7_public_qa.py diagnostics-self-test
+
+      - name: Branch diagnostics rehearsal on loopback
+        if: ${{ inputs.mode == 'diagnostics-self-test' && github.ref != 'refs/heads/main' }}
+        run: python scripts/u7_rehearsal.py
+
+      - name: Rehearse against the preserved Pages artifact on loopback
+        if: ${{ inputs.mode == 'local-rehearsal' }}
+        run: python scripts/u7_rehearsal.py
+
+      - name: Require reviewed readiness before public validation
+        if: ${{ inputs.mode == 'public-validation' }}
+        run: python scripts/u7_ready.py
 
       - name: Bind the exact Pages artifact to this main SHA
         if: ${{ inputs.mode == 'public-validation' }}
