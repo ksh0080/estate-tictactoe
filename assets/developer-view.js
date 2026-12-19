@@ -15,7 +15,7 @@ viewForm.addEventListener('submit', event => {
   }
   try {
     if (tutorialIntent) {
-      const url=new URL('../../game/',location.href);
+      const url=new URL('../../dev/game/',location.href);
       url.searchParams.set('tutorial',Tutorial.prepare(tutorialIntent));
       url.searchParams.set('view',view);
       location.assign(url);
@@ -27,7 +27,7 @@ viewForm.addEventListener('submit', event => {
     const defaults = DefaultConfig.economy;
     const {economy, warning} = DeveloperMode.load(defaults);
     if (warning) throw new Error(warning);
-    const url = DeveloperMode.launch('../../game/', economy, defaults);
+    const url = DeveloperMode.launch('../../dev/game/', economy, defaults);
     url.searchParams.set('view', view);
     url.searchParams.set('new','1');
     location.assign(url);
@@ -40,7 +40,7 @@ const continueTest=document.querySelector('#continueTest');
 continueTest.hidden=Boolean(tutorialIntent);
 if (!tutorialIntent) {
   GameSave.resumeButton(continueTest,'developer',slot=>{
-    const url=DeveloperMode.launch('../../game/',slot.state.economy,DefaultConfig.economy);
+    const url=DeveloperMode.launch('../../dev/game/',slot.state.economy,DefaultConfig.economy);
     url.searchParams.set('save',GameSave.launchParameter(slot));
     if (slot.state.view) url.searchParams.set('view',slot.state.view);
     location.assign(url);

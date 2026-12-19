@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "candidateSource": {
+    "commit": "0cf39898b51dfe07437afc75be1a639530de09a7",
+    "pullRequest": "https://github.com/ksh0080/estate-tictactoe/pull/44",
+    "description": "UI-SCR-01 responsive panels and report scrolling"
+  },
+  "normalStableMainSha": "57a1e401d49575aa96f1437b9f565ca34470d10f",
+  "versionedPaths": [
+    "dev/game/index.html",
+    "dev/assets/game.js",
+    "dev/assets/view-layout.css",
+    "dev/game-gate.js"
+  ],
+  "developerLauncher": "assets/developer-view.js",
+  "saveCompatibility": {
+    "normalKey": "estate-tictactoe.play.normal",
+    "developerKey": "estate-tictactoe.play.developer",
+    "schemaVersion": 1,
+    "developerOnlyKeys": [
+      "estate-tictactoe.developer.settings",
+      "estate-tictactoe.developer.tutorial.ch01",
+      "estate-tictactoe.developer.tutorial.completed"
+    ],
+    "developerSessionKeys": [
+      "estate-tictactoe.developer.session",
+      "estate-tictactoe.developer.game.*"
+    ],
+    "storageBoundary": "Same site origin; existing mode-specific keys provide normal/developer game-save separation. URL paths are not storage boundaries. No save schema or key changes are made."
+  },
+  "recovery": {
+    "routeFromDevGame": "../../developer/settings/",
+    "steps": [
+      "Re-enter developer mode from Developer settings if the candidate route rejects the session.",
+      "Open Developer mode > Game start to launch the candidate, or Continue to resume the developer save.",
+      "If the candidate is unavailable, return to the Developer menu. The stable normal game remains at /game/ and keeps its separate normal save."
+    ]
+  }
+}
