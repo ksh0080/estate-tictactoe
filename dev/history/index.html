@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#DFE5D8">
+  <title>개발 히스토리 · 부동산 틱택토</title>
+  <link rel="stylesheet" href="../../assets/style.css">
+  <link rel="stylesheet" href="history.css?v=dh-imp-01">
+  <script src="../../assets/developer-config.js" defer></script>
+  <script src="history.js?v=dh-imp-01" defer></script>
+</head>
+<body>
+  <main class="history-shell">
+    <header class="history-header">
+      <div><p class="developer-badge">DEVELOPER MODE</p><h1>개발 히스토리</h1></div>
+      <a class="button" href="../../developer/guide/">게임 안내로 돌아가기</a>
+    </header>
+
+    <section class="history-card current-card" aria-labelledby="currentTitle">
+      <div class="section-heading"><div><p class="eyebrow">실행 및 배포 확인</p><h2 id="currentTitle">현재 버전</h2></div><span id="versionState" class="status-chip unverified">미확인</span></div>
+      <p id="versionSummary" class="muted">공개 빌드 정보를 불러오는 중입니다.</p>
+      <dl id="versionFacts" class="facts-grid"></dl>
+      <div class="action-row"><button id="recheckVersion" class="primary" type="button">버전 다시 확인</button><button id="copyDiagnostics" type="button">표준 진단 정보 복사</button></div>
+      <p id="versionMessage" class="message" role="status" aria-live="polite"></p>
+      <p id="runtimeMessage" class="runtime-note"></p>
+    </section>
+
+    <div class="overview-grid">
+      <section class="history-card" aria-labelledby="recentTitle">
+        <div class="section-heading"><div><p class="eyebrow">배포 기록 기준</p><h2 id="recentTitle">최근 변경 사항</h2></div></div>
+        <div id="recentChanges" class="recent-list" aria-live="polite"></div>
+      </section>
+      <section class="history-card" aria-labelledby="checksTitle">
+        <div class="section-heading"><div><p class="eyebrow">이 후보에서 확인할 사항</p><h2 id="checksTitle">이번 버전 확인 사항</h2></div></div>
+        <p class="muted">선택은 이 페이지에서만 유지되며 공식 검증 상태나 게임 저장을 바꾸지 않습니다.</p>
+        <div id="verificationChecklist" class="checklist"></div>
+        <button id="copyChecklist" type="button">선택 결과 복사</button>
+        <p id="checklistMessage" class="message" role="status" aria-live="polite"></p>
+      </section>
+    </div>
+
+    <section class="history-card archive-card" aria-labelledby="archiveTitle">
+      <div class="section-heading"><div><p class="eyebrow">누적 기록</p><h2 id="archiveTitle">전체 개발 기록</h2></div><label class="group-toggle"><input id="groupByWork" type="checkbox"> 상위 작업별 묶기</label></div>
+      <div class="search-tools">
+        <label>작업 코드·작업명 검색<input id="historySearch" type="search" autocomplete="off" placeholder="예: SCR-DD05-R2"></label>
+        <label>작업 유형<select id="typeFilter"><option value="">전체 유형</option></select></label>
+      </div>
+      <p id="recordCount" class="muted" aria-live="polite"></p>
+      <div class="archive-layout">
+        <nav id="historyList" class="history-list" aria-label="개발 기록 목록"></nav>
+        <article id="recordDetail" class="record-detail" aria-live="polite"><p class="muted">기록을 선택하면 상세 내용이 여기에 표시됩니다.</p></article>
+      </div>
+    </section>
+    <footer class="history-footer"><span>개발 기록은 실제 구현·배포·검증 상태를 구분합니다.</span><a href="../../developer/">개발자 모드 메뉴</a></footer>
+  </main>
+</body>
+</html>
