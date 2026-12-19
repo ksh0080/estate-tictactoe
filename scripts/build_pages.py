@@ -18,6 +18,11 @@ REQUIRED = {
     "recordId", "workId", "title", "type", "summary", "changes",
     "targetMode", "status", "deployments", "recordLevel",
 }
+REQUIRED_STATUSES = {
+    "implementation", "staticChecks", "independentReview", "merge", "pages",
+    "artifact", "publicDirectCheck", "runtime", "initialization",
+    "userVerification", "promotion", "overall",
+}
 RECORD_LEVELS = {"LEGACY_SUMMARY", "RETROSPECTIVE", "STANDARD"}
 MODES = {"NORMAL", "DEVELOPER", "BOTH"}
 STATES = {
@@ -82,11 +87,26 @@ def validate_history(path: Path) -> dict:
             fail(f"record classification invalid: {record['recordId']}")
         if not isinstance(record["status"], dict):
             fail(f"record status is not an object: {record['recordId']}")
+        missing_statuses = REQUIRED_STATUSES - record["status"].keys()
+        if missing_statuses:
+            fail(f"record {record['recordId']} is missing status fields: {', '.join(sorted(missing_statuses))}")
         for key, value in record["status"].items():
             if value not in STATES:
                 fail(f"unrecognized status {key}={value!r} in {record['recordId']}")
         if any(not isinstance(item, dict) for item in record["deployments"]):
             fail(f"deployment entry invalid: {record['recordId']}")
+        for deployment in record["deployments"]:
+            needed = {"deploymentId", "targetMode", "result", "sourceSha", "pagesRunId", "publicUrl"}
+            if needed - deployment.keys() or deployment["targetMode"] not in MODES or deployment["result"] not in STATES | {"SUCCESS"}:
+                fail(f"deployment metadata incomplete or invalid: {record['recordId']}")
+        if not isinstance(record["summary"], str) or not record["summary"].strip() or not record["changes"]:
+            fail(f"summary or actual changes are missing: {record['recordId']}")
+        for check in record.get("verificationItems", []):
+            if not isinstance(check, dict) or not {"id", "target", "status"}.issubset(check) or check["status"] not in STATES:
+                fail(f"verification item invalid: {record['recordId']}")
+        for link in record.get("evidenceLinks", []):
+            if not isinstance(link, str) or not link.startswith("https://"):
+                fail(f"public evidence link must use HTTPS: {record['recordId']}")
     if "dev-hist-01-current" not in seen:
         fail("the DEV-HIST-01 current work record is missing")
     return data
