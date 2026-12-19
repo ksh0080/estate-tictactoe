@@ -1897,7 +1897,7 @@ report.addEventListener('click',event=>{
 const reportViews = new WeakMap();
 function rememberReportPosition() {
   const view = reportViews.get(Game.currentTurn.report);
-  if (view && report.open) view.scroll = report.scrollTop;
+  if (view && report.open) view.scroll = document.querySelector('#reportBody').scrollTop;
 }
 function reportAmount(value, missing='미산정') {
   return Number.isFinite(value) ? fmt(value) : missing;
@@ -1927,7 +1927,7 @@ function showReportTab(tab) {
   if (view && view.tab!==tab) {
     view.tab=tab;
     view.scroll=0;
-    report.scrollTop=0;
+    document.querySelector('#reportBody').scrollTop=0;
   }
   const body=document.querySelector('#reportBody');
   if (tab==='summary') {
@@ -2022,7 +2022,7 @@ function openReport() {
   if (!lesson) reportViews.set(record,view);
   showReportTab(lesson?.step==='02-02' ? lesson.reportTab ?? 'summary' : view.tab);
   report.showModal();
-  if (!lesson) report.scrollTop=view.scroll;
+  if (!lesson) document.querySelector('#reportBody').scrollTop=view.scroll;
 }
 for (const button of report.querySelectorAll('[data-report]')) {
   button.onclick = () => showReportTab(button.dataset.report);
