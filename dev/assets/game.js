@@ -1,5 +1,6 @@
 
 'use strict';
+window.__estateGameInit?.setStage('INIT-05');
 document.title += ' · v'+Config.version;
 document.querySelector('#gameVersion').textContent='v'+Config.version;
 document.addEventListener('dragstart',e=>e.preventDefault());
@@ -18,8 +19,6 @@ if (lesson) UIState.selected=lesson.selected;
 if (TestEconomy || lesson) {
   document.querySelector('#developerGameBadge').hidden=false;
   document.querySelector('#back').href=lesson ? lessonMenu : '../../developer/';
-  document.querySelector('#outcome a[href="../"]').href='../../developer/';
-  document.querySelector('#outcome a[href="./"]').href='../../developer/view/';
   window.addEventListener('pageshow',()=>{
     if (!DeveloperMode.unlocked()) location.replace('../../developer/settings/');
   });
@@ -45,8 +44,10 @@ if (document.body.hasAttribute('data-developer-game') && (TestEconomy || lesson)
   }
 }
 if (document.body.hasAttribute('data-developer-game')) {
+  window.__estateGameInit?.setStage('INIT-06');
   GameView.applyLayout(syncDocumentInteraction,{developer:Boolean(TestEconomy || lesson),tutorial:Boolean(lesson)});
 }
+window.__estateGameInit?.setStage('INIT-07');
 const saveButton=document.querySelector('#gameSaveStatus');
 const saveDetails=document.querySelector('#gameSaveDetails');
 const saveURL=new URL(location.href);
@@ -450,6 +451,7 @@ function canPlayerPlan() {
 }
 const dialog = document.querySelector('#notice');
 document.querySelector('#close').onclick = () => dialog.close();
+window.__estateGameInit?.setStage('INIT-08');
 const names=['일반','업무','상업','주거'];const owners=['미소유','플레이어','라이벌'];
 function renderPlay(){
   const active=Game.actor;
@@ -2361,11 +2363,15 @@ if (lesson) {
     if (saveLesson()) location.assign(lessonMenu);
   };
 }
+window.__estateGameInit?.setStage('INIT-09');
 if (!Game.currentTurn) beginTurn(Game);
 if (saveMode) {
   if (savedGame && requestedSave!=='recover') showSaveStatus('saved');
   else persistGame();
-  if (!TestEconomy) document.querySelector('#outcome a[href="./"]').href='../../developer/view/?tutorial=restart';
+  if (!TestEconomy) {
+    const restart=document.querySelector('#outcome .start-choices a.primary');
+    if (restart) restart.href='../../developer/view/?tutorial=restart';
+  }
 }
 renderPlay();
 saveLesson();
@@ -2425,3 +2431,4 @@ document.querySelector('#drawerBody').addEventListener('click',event=>{
     renderPlay();
   }
 });
+window.__estateGameInit?.complete();
