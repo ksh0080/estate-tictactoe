@@ -18,7 +18,7 @@ if (!validSnapshot && !validTutorial) {
 
   load('../../assets/property-presentation.js')
     .then(() => load('../../assets/game-graphics.js'))
-    .then(() => load('../assets/game.js'))
+    .then(() => load('../assets/game.js?v=scr-dd05-r1'))
     .catch(error => {
       document.body.textContent = error.message;
     });
