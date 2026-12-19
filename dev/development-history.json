@@ -367,9 +367,9 @@
       ],
       "targetMode": "DEVELOPER",
       "status": {
-        "implementation": "PENDING",
-        "staticChecks": "PENDING",
-        "independentReview": "PENDING",
+        "implementation": "PASS",
+        "staticChecks": "PASS",
+        "independentReview": "PASS",
         "merge": "PENDING",
         "pages": "PENDING",
         "artifact": "PENDING",
@@ -382,6 +382,7 @@
       },
       "deployments": [],
       "recordLevel": "STANDARD",
+      "pullRequest": 50,
       "verificationItems": [
         {
           "id": "DH-AR-V01",
@@ -438,7 +439,8 @@
         "DEV-HIST-01"
       ],
       "evidenceLinks": [
-        "https://app.notion.com/p/43b677151f9081e282b4f8d3ad41d26a"
+        "https://app.notion.com/p/43b677151f9081e282b4f8d3ad41d26a",
+        "https://github.com/ksh0080/estate-tictactoe/pull/50"
       ],
       "knownIssues": [
         "실제 브라우저와 사용자 접근 검증은 배포 이후 수행합니다.",
