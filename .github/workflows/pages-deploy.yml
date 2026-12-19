@@ -38,6 +38,7 @@ jobs:
           --built-at "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
           --repository "$GITHUB_REPOSITORY"
           --event-name "$GITHUB_EVENT_NAME"
+          --ref "$GITHUB_REF"
       - name: Upload the verified Pages artifact
         uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
         with:
@@ -45,7 +46,7 @@ jobs:
 
   deploy:
     needs: build
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:

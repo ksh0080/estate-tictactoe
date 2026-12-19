@@ -123,6 +123,7 @@ def main() -> None:
     parser.add_argument("--built-at", default=datetime.now(timezone.utc).isoformat(timespec="seconds"))
     parser.add_argument("--repository", default=os.environ.get("GITHUB_REPOSITORY", "ksh0080/estate-tictactoe"))
     parser.add_argument("--event-name", default=os.environ.get("GITHUB_EVENT_NAME", "local"))
+    parser.add_argument("--ref", default=os.environ.get("GITHUB_REF", "refs/heads/main"))
     args = parser.parse_args()
     source = args.source.resolve()
     output = args.output.resolve()
@@ -188,7 +189,8 @@ def main() -> None:
     current_record = next(record for record in output_history["records"] if record["workId"] == "DEV-HIST-01")
     current_record["sourceSha"] = args.source_sha
     current_record["candidateId"] = candidate
-    if args.event_name == "pull_request":
+    is_main_deploy = args.event_name in {"push", "workflow_dispatch"} and args.ref == "refs/heads/main"
+    if not is_main_deploy:
         current_record["status"]["merge"] = "NOT_RUN"
         current_record["status"]["pages"] = "NOT_RUN"
     else:
