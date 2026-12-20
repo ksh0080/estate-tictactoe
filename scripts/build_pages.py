@@ -156,7 +156,7 @@ def main() -> None:
         shutil.copy2(path, target)
     (output / ".nojekyll").write_text("", encoding="utf-8")
 
-    candidate = manifest.get("remediation", {}).get("followUp", {}).get("id", "SCR-DD05-R3")
+    candidate = manifest.get("remediation", {}).get("id", "SCR-DD05-R3")
     run_id = str(args.run_id)
     run_url = f"https://github.com/{args.repository}/actions/runs/{run_id}" if run_id != "local" else None
     build_id = f"{run_id}.{args.run_attempt}"
