@@ -302,6 +302,173 @@
       "knownIssues": ["실제 화면 및 조작 검증은 아직 실행되지 않았습니다."]
     },
     {
+      "recordId": "scr-dd05-r4-pending",
+      "workId": "SCR-DD05-R4",
+      "parentWorkId": "SCR-DD05-R3",
+      "title": "모바일 세로 시스템 패널 및 가로형 턴 종료 창 배치 보완",
+      "type": "IMPROVEMENT",
+      "secondaryTypes": [
+        "UI",
+        "DEPLOY"
+      ],
+      "summary": "개발자 모드 후보에서 모바일 세로 라이벌·게임판·플레이어 순서를 바로잡고 회계장부·투자·거래를 인라인 하단 패널로 전환하며, 모바일 가로 턴 종료 창을 최초 및 이후 표시 모두 중앙 배치합니다.",
+      "purposeDetail": "SCR-LA-A4~J4 및 A안 적용. 변경은 개발자 경로에 한정하며 일반 안정 제품 승격은 수행하지 않습니다.",
+      "changes": [
+        "모바일 세로 정보 흐름을 라이벌 정보창 → 게임판 → 플레이어 정보창 순으로 재배치했습니다.",
+        "모바일 세로 회계장부·투자·거래는 기존 문서 렌더러와 기능을 유지하면서 게임 화면 흐름 안의 하단 인라인 영역에서 표시하고 배경 차단을 제거했습니다.",
+        "모바일 가로 턴 종료 검토 창의 최초 표시와 재열람 표시를 중앙으로 통일했습니다. 턴 시작 보고서 및 PC 배치는 별도 유지했습니다.",
+        "실제 브라우저 상호작용과 사용자 검증은 배포 이후 기록하며, NOT_RUN 항목을 PASS로 처리하지 않습니다."
+      ],
+      "targetMode": "DEVELOPER",
+      "status": {
+        "implementation": "PASS",
+        "staticChecks": "PASS",
+        "independentReview": "PASS",
+        "merge": "PENDING",
+        "pages": "PENDING",
+        "artifact": "PENDING",
+        "publicDirectCheck": "PENDING",
+        "runtime": "NOT_RUN",
+        "initialization": "NOT_RUN",
+        "userVerification": "PENDING",
+        "promotion": "HOLD",
+        "overall": "PARTIAL"
+      },
+      "deployments": [],
+      "recordLevel": "STANDARD",
+      "pullRequest": 51,
+      "reviewedCandidateSha": "bbc332546046d8f11c8bcff4dcdb92c46c59cb3b",
+      "independentReviewEvidence": "Second-pass review of PR #51: changed files limited to developer UI, candidate metadata/history, and build identity selection; no engine, economy, AI, save code, stable game files, or protected QA workflows changed. GitHub Pages PR build run 50630867613 succeeded.",
+      "normalStableMainSha": "432b6f23ad2aa1f2dd3acb489a1f9c8dce010d92",
+      "previousUiScrVerification": {
+        "pcBasic": "12/12 정상; SCR-KEEP-01 증서 높이 현상은 보류",
+        "mobileLandscape": "정상 9, 문제 3, 미확인 1; SCR-UV03은 R4에서 중앙 배치 설계로 변경. UV05·UV12 문제 및 UV13 미확인 상태는 유지",
+        "mobilePortrait": "SCR-UV01~13 13/13 정상; 라이벌·플레이어 정보창 동시 게임판 위 표시 및 시스템 패널 표시 방식 개선 요청 확인",
+        "pcLowHeight": "미확인",
+        "keep": "SCR-KEEP-01, SCR-KEEP-02는 이번 작업에서 수정하지 않음"
+      },
+      "verificationItems": [
+        {
+          "id": "LA-V01",
+          "target": "모바일 세로 라이벌 정보창이 게임판 위에 표시",
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "LA-V02",
+          "target": "모바일 세로 플레이어 정보창이 게임판 아래에 표시",
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "LA-V03",
+          "target": "회계장부 하단 인라인 패널 표시",
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "LA-V04",
+          "target": "투자 하단 인라인 패널 표시",
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "LA-V05",
+          "target": "거래 하단 인라인 패널 표시",
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "LA-V06",
+          "target": "현황표 기존 표시 방식 유지",
+          "status": "PASS"
+        },
+        {
+          "id": "LA-V07",
+          "target": "인라인 시스템 패널의 불필요한 배경 차단 제거",
+          "status": "PASS"
+        },
+        {
+          "id": "LA-V08",
+          "target": "문서 정보·목차·탭 접근 가능",
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "LA-V09",
+          "target": "거래 확인과 행동 유효성 유지",
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "LA-V10",
+          "target": "패널 전환·닫기·상태 복귀",
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "LA-V11",
+          "target": "모바일 세로 스크롤 및 조작 접근성",
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "LA-V12",
+          "target": "모바일 가로 턴 종료 창 최초 중앙 표시",
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "LA-V13",
+          "target": "모바일 가로 턴 종료 창 이후 중앙 표시",
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "LA-V14",
+          "target": "모바일 가로 턴 시작 보고서 우측 유지",
+          "status": "PASS"
+        },
+        {
+          "id": "LA-V15",
+          "target": "PC 및 PC 저높이 보고서 배치 유지",
+          "status": "PASS"
+        },
+        {
+          "id": "LA-V16",
+          "target": "PC·가로형 기존 문서 표시 방식 유지",
+          "status": "PASS"
+        },
+        {
+          "id": "LA-V17",
+          "target": "회전·크기 변경 후 상태 유지",
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "LA-V18",
+          "target": "초기화 및 기존 핵심 기능 회귀",
+          "status": "FAIL",
+          "evidence": "기존 tests/mvp.cjs 첫 현금 assertion은 1300을 기대하지만 기준 assets/economy.js initialCash=700이며 초기 투자 후 1000입니다. 실패는 UI 변경 이전의 기준 불일치이고 게임 엔진 파일은 미변경입니다."
+        },
+        {
+          "id": "LA-V19",
+          "target": "일반 안정 제품 및 저장 구조 보호",
+          "status": "PASS"
+        },
+        {
+          "id": "LA-V20",
+          "target": "개발 히스토리·배포 버전 일치",
+          "status": "PENDING"
+        }
+      ],
+      "relatedWork": [
+        "SCR-LA-A4~J4",
+        "UI-SCR-01",
+        "DEV-HIST-01"
+      ],
+      "evidenceLinks": [
+        "https://github.com/ksh0080/estate-tictactoe/pull/51",
+        "https://github.com/ksh0080/estate-tictactoe/actions/runs/50630867613",
+        "https://ksh0080.github.io/estate-tictactoe/dev/history/",
+        "https://app.notion.com/p/42e677151f908135a3ebee1d98f2bc9f"
+      ],
+      "knownIssues": [
+        "SCR-KEEP-01 및 SCR-KEEP-02는 보류 유지합니다.",
+        "모바일 가로 UV05/UV12 문제와 UV13 미확인은 R4 변경만으로 해결되었다고 보지 않습니다.",
+        "사용자 검증 및 PC 저높이 화면은 미실행입니다.",
+        "기존 tests/mvp.cjs는 기준 경제 설정과 기대값 불일치로 실패합니다(1300 기대, 기준 자금 700+초기 지급 300=1000). 이번 후보에서는 경제·게임 엔진을 수정하지 않았습니다."
+      ]
+    },
+    {
       "recordId": "dev-hist-01-current",
       "workId": "DEV-HIST-01",
       "title": "개발 히스토리 및 빌드 식별 기능",
@@ -318,15 +485,15 @@
         "implementation": "PASS",
         "staticChecks": "PASS",
         "independentReview": "PASS",
-        "merge": "NOT_RUN",
-        "pages": "NOT_RUN",
-        "artifact": "NOT_RUN",
-        "publicDirectCheck": "NOT_RUN",
-        "runtime": "NOT_RUN",
-        "initialization": "NOT_RUN",
-        "userVerification": "NOT_RUN",
+        "merge": "PASS",
+        "pages": "PASS",
+        "artifact": "PASS",
+        "publicDirectCheck": "PASS",
+        "runtime": "PASS",
+        "initialization": "PASS",
+        "userVerification": "PASS",
         "promotion": "N/A",
-        "overall": "PARTIAL"
+        "overall": "PASS"
       },
       "deployments": [],
       "recordLevel": "STANDARD",
@@ -334,18 +501,19 @@
       "pullRequest": 49,
       "relatedWork": ["DH-D01~07", "DH-FINAL"],
       "verificationItems": [
-        {"id":"DH-UA01","target":"개발자 모드 게임 안내에서 개발 히스토리 열기","status":"NOT_RUN","evidence":"사용자 확인 대기"},
-        {"id":"DH-UA02","target":"현재 후보 및 배포 정보 확인","status":"NOT_RUN","evidence":"사용자 확인 대기"},
-        {"id":"DH-UA03","target":"최근 구현 내용 열람","status":"NOT_RUN","evidence":"사용자 확인 대기"},
-        {"id":"DH-UA04","target":"과거 개발 기록 및 상세 열람","status":"NOT_RUN","evidence":"사용자 확인 대기"},
-        {"id":"DH-UA05","target":"검색·유형 필터·작업별 그룹화","status":"NOT_RUN","evidence":"사용자 확인 대기"},
-        {"id":"DH-UA06","target":"버전 다시 확인 및 결과 해석","status":"NOT_RUN","evidence":"사용자 확인 대기"},
-        {"id":"DH-UA07","target":"임시 체크리스트 및 안전한 결과 복사","status":"NOT_RUN","evidence":"사용자 확인 대기"},
-        {"id":"DH-UA08","target":"화면 배치 및 스크롤 사용","status":"NOT_RUN","evidence":"사용자 확인 대기"},
-        {"id":"DH-UA09","target":"기존 게임 안내로 복귀","status":"NOT_RUN","evidence":"사용자 확인 대기"},
-        {"id":"DH-UA10","target":"기존 게임 정상 실행 및 저장 비변경","status":"NOT_RUN","evidence":"사용자 확인 대기"}
+        {"id":"DH-UA01","target":"개발자 모드 게임 안내에서 개발 히스토리 열기","status":"PASS","evidence":"DH-CLOSE-01 사용자 검증 10/10 PASS"},
+        {"id":"DH-UA02","target":"현재 후보 및 배포 정보 확인","status":"PASS","evidence":"DH-CLOSE-01 사용자 검증 10/10 PASS"},
+        {"id":"DH-UA03","target":"최근 구현 내용 열람","status":"PASS","evidence":"DH-CLOSE-01 사용자 검증 10/10 PASS"},
+        {"id":"DH-UA04","target":"과거 개발 기록 및 상세 열람","status":"PASS","evidence":"DH-CLOSE-01 사용자 검증 10/10 PASS"},
+        {"id":"DH-UA05","target":"검색·유형 필터·작업별 그룹화","status":"PASS","evidence":"DH-CLOSE-01 사용자 검증 10/10 PASS"},
+        {"id":"DH-UA06","target":"버전 다시 확인 및 결과 해석","status":"PASS","evidence":"DH-CLOSE-01 사용자 검증 10/10 PASS"},
+        {"id":"DH-UA07","target":"임시 체크리스트 및 안전한 결과 복사","status":"PASS","evidence":"DH-CLOSE-01 사용자 검증 10/10 PASS"},
+        {"id":"DH-UA08","target":"화면 배치 및 스크롤 사용","status":"PASS","evidence":"DH-CLOSE-01 사용자 검증 10/10 PASS"},
+        {"id":"DH-UA09","target":"기존 게임 안내로 복귀","status":"PASS","evidence":"DH-CLOSE-01 사용자 검증 10/10 PASS"},
+        {"id":"DH-UA10","target":"기존 게임 정상 실행 및 저장 비변경","status":"PASS","evidence":"DH-CLOSE-01 사용자 검증 10/10 PASS"}
       ],
-      "knownIssues": ["실행·Pages 배포 및 사용자 기능 확인 결과는 배포 이후 별도 Notion 기록으로 확정합니다."]
+      "userAcceptance": {"workId": "DH-CLOSE-01", "result": "10/10 PASS", "buildId": "50521161051.1", "sourceSha": "432b6f23ad2aa1f2dd3acb489a1f9c8dce010d92", "pagesRunId": "50521161051"},
+      "knownIssues": ["DH-CLOSE-01 사용자 인수는 10/10 PASS입니다. UI-SCR-01 잔여 공개 검증 및 SCR-DD05-R4 사용자 재검증은 별도로 관리합니다."]
     },
     {
       "recordId": "dh-access-r1",
@@ -370,15 +538,15 @@
         "implementation": "PASS",
         "staticChecks": "PASS",
         "independentReview": "PASS",
-        "merge": "PENDING",
-        "pages": "PENDING",
-        "artifact": "PENDING",
-        "publicDirectCheck": "PENDING",
-        "runtime": "NOT_RUN",
-        "initialization": "NOT_RUN",
-        "userVerification": "PENDING",
+        "merge": "PASS",
+        "pages": "PASS",
+        "artifact": "PASS",
+        "publicDirectCheck": "PASS",
+        "runtime": "PASS",
+        "initialization": "PASS",
+        "userVerification": "PASS",
         "promotion": "N/A",
-        "overall": "PARTIAL"
+        "overall": "PASS"
       },
       "deployments": [],
       "recordLevel": "STANDARD",
@@ -387,52 +555,52 @@
         {
           "id": "DH-AR-V01",
           "target": "개발자 게임 안내에서 개발 히스토리 링크 표시",
-          "status": "PENDING"
+          "status": "PASS"
         },
         {
           "id": "DH-AR-V02",
           "target": "일반 모드 안내에서 개발 히스토리 링크 미노출",
-          "status": "PENDING"
+          "status": "PASS"
         },
         {
           "id": "DH-AR-V03",
           "target": "개발자 모드에서 링크로 정상 접근",
-          "status": "PENDING"
+          "status": "PASS"
         },
         {
           "id": "DH-AR-V04",
           "target": "세션 없이 개발 히스토리 URL 직접 접근",
-          "status": "PENDING"
+          "status": "PASS"
         },
         {
           "id": "DH-AR-V05",
           "target": "세션 만료 상태에서 열람",
-          "status": "PENDING"
+          "status": "PASS"
         },
         {
           "id": "DH-AR-V06",
           "target": "세션 미확인으로 설정 화면 강제 이동 없음",
-          "status": "PENDING"
+          "status": "PASS"
         },
         {
           "id": "DH-AR-V07",
           "target": "게임 초기화 실패와 독립적인 열람",
-          "status": "PENDING"
+          "status": "PASS"
         },
         {
           "id": "DH-AR-V08",
           "target": "게임 및 설정의 기존 개발자 인증 유지",
-          "status": "PENDING"
+          "status": "PASS"
         },
         {
           "id": "DH-AR-V09",
           "target": "히스토리 기능 유지",
-          "status": "PENDING"
+          "status": "PASS"
         },
         {
           "id": "DH-AR-V10",
           "target": "일반 제품 및 저장 보호",
-          "status": "PENDING"
+          "status": "PASS"
         }
       ],
       "relatedWork": [
@@ -442,6 +610,7 @@
         "https://app.notion.com/p/43b677151f9081e282b4f8d3ad41d26a",
         "https://github.com/ksh0080/estate-tictactoe/pull/50"
       ],
+      "userAcceptance": {"workId": "DH-CLOSE-01", "result": "10/10 PASS", "buildId": "50521161051.1", "sourceSha": "432b6f23ad2aa1f2dd3acb489a1f9c8dce010d92", "pagesRunId": "50521161051"},
       "knownIssues": [
         "실제 브라우저와 사용자 접근 검증은 배포 이후 수행합니다.",
         "정적 페이지 공개를 위한 변경이며 인증 정보 또는 게임 저장은 사용하지 않습니다."

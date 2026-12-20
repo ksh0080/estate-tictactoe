@@ -1625,17 +1625,25 @@ function isDesktopView() {
 }
 function syncDocumentInteraction() {
   const play=document.querySelector('#play');
+  const drawer=document.querySelector('#drawer');
   const isDocument=play.classList.contains('document-open');
+  const useInlinePortraitPanel=play.dataset.view==='portrait' && !play.hasAttribute('data-tutorial') &&
+    ['ledger','invest','trade'].includes(UIState.system) && !UIState.review;
+  if (useInlinePortraitPanel && drawer.parentElement!==play) play.append(drawer);
+  else if (!useInlinePortraitPanel && drawer.parentElement===play) {
+    document.querySelector('#drawerBackdrop').after(drawer);
+  }
+  const inlinePortraitPanel=useInlinePortraitPanel && drawer.parentElement===play;
   for (const element of play.children) {
     if (element.matches('.landscape-left,.landscape-right')) {
       for (const module of element.children) {
-        module.inert=isDocument && !module.matches('.access,#drawer,#managementPanel');
+        module.inert=isDocument && !inlinePortraitPanel && !module.matches('.access,#drawer,#managementPanel');
       }
     } else {
-      element.inert=isDocument && !element.matches('.access,#drawer,#managementPanel');
+      element.inert=isDocument && !inlinePortraitPanel && !element.matches('.access,#drawer,#managementPanel');
     }
   }
-  document.querySelector('#drawerBackdrop').hidden=!isDocument || play.dataset.dock==='true';
+  document.querySelector('#drawerBackdrop').hidden=!isDocument || inlinePortraitPanel || play.dataset.dock==='true';
 }
 function closeDrawer() {
   const wasManagement = UIState.system === 'status';
@@ -1646,6 +1654,9 @@ function closeDrawer() {
   document.querySelector('#drawer').hidden = true;
   document.querySelector('#drawerBackdrop').hidden = true;
   document.querySelector('#play').classList.remove('document-open');
+  if (systemDrawer.parentElement===document.querySelector('#play')) {
+    document.querySelector('#drawerBackdrop').after(systemDrawer);
+  }
   syncDocumentInteraction();
   document.querySelectorAll('[data-system]').forEach(b => b.setAttribute('aria-expanded','false'));
 }
@@ -1696,6 +1707,10 @@ function openSystem(k,event){
   drawer.setAttribute('aria-label',systems[k]);
   document.querySelector('#drawerLegacyTitle').textContent=systems[k];
   drawer.hidden=false;
+  const play=document.querySelector('#play');
+  if (play.dataset.view==='portrait' && !play.hasAttribute('data-tutorial')) {
+    managementPanel.hidden=true;
+  }
   const isDocument = k === 'ledger' || k === 'invest' || !lesson && k === 'trade';
   drawer.setAttribute('role','region');
   document.querySelector('#play').classList.toggle('document-open',isDocument);

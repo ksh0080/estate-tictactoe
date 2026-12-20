@@ -14,26 +14,17 @@
   },
   "productVersion": "0.6.2",
   "candidateSource": {
-    "commit": "0cf39898b51dfe07437afc75be1a639530de09a7",
-    "pullRequest": "https://github.com/ksh0080/estate-tictactoe/pull/44",
-    "description": "UI-SCR-01 responsive panels and report scrolling"
+    "commit": "bbc332546046d8f11c8bcff4dcdb92c46c59cb3b",
+    "pullRequest": "https://github.com/ksh0080/estate-tictactoe/pull/51",
+    "description": "SCR-DD05-R4 developer-only portrait system panels and centered landscape turn-end review"
   },
   "remediation": {
-    "id": "SCR-DD05-R2",
-    "description": "Fix the developer candidate startup link lookup that threw before game state initialization; report initialization failures with a developer-only stage code.",
-    "candidateMarker": "DEVELOPER MODE · UI-SCR-01 · SCR-DD05-R3",
-    "candidateAssetQuery": "v=scr-dd05-r3",
-    "diagnosticsAssetQuery": "v=dh-imp-01",
-    "followUp": {
-      "id": "SCR-DD05-R3",
-      "description": "Unify first and repeated landscape/PC turn report placement on the right, and let an expanded deed use its full vertical content height without moving or widening it.",
-      "candidateMarker": "DEVELOPER MODE · UI-SCR-01 · SCR-DD05-R3",
-      "candidateAssetQuery": "v=scr-dd05-r3",
-      "previousCandidateMarker": "DEVELOPER MODE · UI-SCR-01 · SCR-DD05-R2",
-      "previousCandidateAssetQuery": "v=scr-dd05-r2"
-    }
+    "id": "SCR-DD05-R4",
+    "description": "Reorder the portrait rival, board, and player panels; render ledger, investment, and trade in-flow without a blocking backdrop; keep the mobile landscape turn-end review centered on every opening.",
+    "candidateMarker": "DEVELOPER MODE · UI-SCR-01 · SCR-DD05-R4",
+    "candidateAssetQuery": "v=scr-dd05-r4"
   },
-  "normalStableMainSha": "57a1e401d49575aa96f1437b9f565ca34470d10f",
+  "normalStableMainSha": "432b6f23ad2aa1f2dd3acb489a1f9c8dce010d92",
   "versionedPaths": [
     "dev/game/index.html",
     "dev/assets/game.js",

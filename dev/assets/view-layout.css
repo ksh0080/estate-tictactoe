@@ -42,19 +42,39 @@
   padding-block-start:max(12px,env(safe-area-inset-top));
   padding-block-end:max(16px,env(safe-area-inset-bottom))
 }
-#play[data-view="portrait"]:not([data-tutorial]) .rival,
-#play[data-view="portrait"]:not([data-tutorial]) .player-property{order:2}
-#play[data-view="portrait"]:not([data-tutorial]) #turn{order:3}
-#play[data-view="portrait"]:not([data-tutorial]) #rivalActivity{order:4}
-#play[data-view="portrait"]:not([data-tutorial]) .turn-buttons{order:5}
-#play[data-view="portrait"]:not([data-tutorial]) .actions{order:6}
-#play[data-view="portrait"]:not([data-tutorial]) .boardwrap{order:7}
+#play[data-view="portrait"]:not([data-tutorial]) .rival{order:2}
+#play[data-view="portrait"]:not([data-tutorial]) .boardwrap{order:3}
+#play[data-view="portrait"]:not([data-tutorial]) .player-property{order:4}
+#play[data-view="portrait"]:not([data-tutorial]) #turn{order:5}
+#play[data-view="portrait"]:not([data-tutorial]) #rivalActivity{order:6}
+#play[data-view="portrait"]:not([data-tutorial]) .turn-buttons{order:7}
+#play[data-view="portrait"]:not([data-tutorial]) .actions{order:8}
 #play[data-view="portrait"]:not([data-tutorial]) #deed{order:8}
-#play[data-view="portrait"]:not([data-tutorial]) #managementPanel{order:9}
+#play[data-view="portrait"]:not([data-tutorial]) #managementPanel,
+#play[data-view="portrait"]:not([data-tutorial]) #drawer{order:9}
 #play[data-view="portrait"]:not([data-tutorial]) #actionPanel{order:10}
 #play[data-view="portrait"]:not([data-tutorial]) .access{order:11}
 #play[data-view="portrait"]:not([data-tutorial]) #gameVersion{order:12}
 #play[data-view="portrait"] #managementPanel .scroll{max-height:none;overflow:visible}
+
+/* LA: portrait system documents join the in-flow management area without a modal backdrop. */
+#play[data-view="portrait"]:not([data-tutorial]) > #drawer:not([hidden]){
+  position:relative;inset:auto;z-index:auto;transform:none;
+  width:100%;max-width:430px;max-height:none;margin:7px auto 0;
+  overflow:visible;border-radius:7px;box-shadow:none
+}
+#play[data-view="portrait"]:not([data-tutorial]).document-open .access{
+  position:static;inset:auto;transform:none;width:100%;padding:0
+}
+#play[data-view="portrait"]:not([data-tutorial]) #drawer[data-system-panel="ledger"] .paper{
+  height:auto;min-height:0;max-height:none
+}
+#play[data-view="portrait"]:not([data-tutorial]) #drawer[data-system-panel="ledger"] .scroll{
+  max-height:min(38dvh,320px)
+}
+#play[data-view="portrait"]:not([data-tutorial]) #drawer[data-system-panel="invest"] .content{
+  height:auto;min-height:0;max-height:min(38dvh,320px)
+}
 
 /* SCR-01 gives reports one content scroll owner and keeps their controls visible. */
 #report[open]{
@@ -307,6 +327,16 @@ body:has(#play[data-view="desktop"]:not([data-dock="true"])) > :is(#report,#turn
 /* Keep the save control in the existing row at the compact landscape boundary. */
 @media(max-width:600px) and (orientation:landscape){
   #play[data-view="landscape"] #gameSaveStatus{width:36px;min-height:36px}
+}
+
+/* SCR-LA-H4 keeps every mobile landscape turn-end review centered. */
+body:has(#play[data-view="landscape"]) > #turnReview{
+  inset:50% auto auto 50%;
+  transform:translate(-50%,-50%);
+  width:min(430px,calc(100% - 2 * var(--landscape-end)));
+  max-width:430px;
+  max-height:calc(100dvh - 2 * var(--landscape-top));
+  margin:0
 }
 
 /* PC keeps LDE-3's enlarged deed; its existing right column owns the scroll. */
