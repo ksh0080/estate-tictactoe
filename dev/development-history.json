@@ -323,7 +323,7 @@
       "status": {
         "implementation": "PASS",
         "staticChecks": "PASS",
-        "independentReview": "PENDING",
+        "independentReview": "PASS",
         "merge": "PENDING",
         "pages": "PENDING",
         "artifact": "PENDING",
@@ -336,6 +336,9 @@
       },
       "deployments": [],
       "recordLevel": "STANDARD",
+      "pullRequest": 51,
+      "reviewedCandidateSha": "bbc332546046d8f11c8bcff4dcdb92c46c59cb3b",
+      "independentReviewEvidence": "Second-pass review of PR #51: changed files limited to developer UI, candidate metadata/history, and build identity selection; no engine, economy, AI, save code, stable game files, or protected QA workflows changed. GitHub Pages PR build run 50630867613 succeeded.",
       "normalStableMainSha": "432b6f23ad2aa1f2dd3acb489a1f9c8dce010d92",
       "previousUiScrVerification": {
         "pcBasic": "12/12 정상; SCR-KEEP-01 증서 높이 현상은 보류",
@@ -453,7 +456,8 @@
         "DEV-HIST-01"
       ],
       "evidenceLinks": [
-        "https://github.com/ksh0080/estate-tictactoe",
+        "https://github.com/ksh0080/estate-tictactoe/pull/51",
+        "https://github.com/ksh0080/estate-tictactoe/actions/runs/50630867613",
         "https://ksh0080.github.io/estate-tictactoe/dev/history/",
         "https://app.notion.com/p/42e677151f908135a3ebee1d98f2bc9f"
       ],

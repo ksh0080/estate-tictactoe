@@ -14,8 +14,8 @@
   },
   "productVersion": "0.6.2",
   "candidateSource": {
-    "commit": "432b6f23ad2aa1f2dd3acb489a1f9c8dce010d92",
-    "pullRequest": "PENDING",
+    "commit": "bbc332546046d8f11c8bcff4dcdb92c46c59cb3b",
+    "pullRequest": "https://github.com/ksh0080/estate-tictactoe/pull/51",
     "description": "SCR-DD05-R4 developer-only portrait system panels and centered landscape turn-end review"
   },
   "remediation": {
