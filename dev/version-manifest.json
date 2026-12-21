@@ -15,7 +15,7 @@
   "productVersion": "0.6.2",
   "candidateSource": {
     "commit": "b9e6acf196d832bbd4439328424a1eafa9f1f9c6",
-    "pullRequest": "PENDING",
+    "pullRequest": "https://github.com/ksh0080/estate-tictactoe/pull/52",
     "description": "SCR-LAYOUT-FINAL developer-only mobile portrait layout from the verified main baseline"
   },
   "remediation": {

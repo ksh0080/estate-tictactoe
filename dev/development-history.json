@@ -784,13 +784,15 @@
       ],
       "evidenceLinks": [
         "https://github.com/ksh0080/estate-tictactoe",
-        "https://app.notion.com/p/42b677151f9081ab803afeeef55faa74"
+        "https://app.notion.com/p/42b677151f9081ab803afeeef55faa74",
+        "https://github.com/ksh0080/estate-tictactoe/pull/52"
       ],
       "knownIssues": [
         "실제 브라우저 UI 및 LD-V16 여덟 상태 검증 미실행.",
         "LD-V18 초기화/기본 조작은 환경 및 검사 결과 확인 전까지 판정 대기.",
         "SCR-KEEP-01/02, UI-IMP-07 BLOCKED, UI-SCR-01 PARTIAL, 일반 모드 승격 HOLD와 PR #42/#44 보존."
-      ]
+      ],
+      "pullRequest": 52
     }
   ]
 }
