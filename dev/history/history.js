@@ -372,10 +372,11 @@
       ['공개 버전 일치',stateLabel(state)],
       ['일반 안정 제품 기준',buildInfo?.normalStableMainSha || manifest?.normalStableMainSha || '미확인']
     ]);
-    const runtimeText=runtime?.initialized && runtime.executedCode?.buildId===buildInfo?.buildId
-      ? `이 브라우저 탭에서 실행된 후보 코드(${runtime.executedCode.buildId})와 공개 빌드가 일치하고 게임 초기화가 완료되었습니다. 실행 식별자만 sessionStorage에 기록하며 게임 저장은 읽지 않습니다.`
+    const runtimeMatches=Boolean(runtime?.initialized && runtime.executedCode?.buildId===buildInfo?.buildId && runtime.executedCode?.sourceSha===buildInfo?.sourceSha);
+    const runtimeText=runtimeMatches
+      ? `이 브라우저 탭에서 실행된 후보 코드(Build ID ${runtime.executedCode.buildId}, source SHA ${runtime.executedCode.sourceSha})와 공개 빌드가 일치하고 게임 초기화가 완료되었습니다. 실행 식별자만 sessionStorage에 기록하며 게임 저장은 읽지 않습니다.`
       : runtime?.initialized && runtime.executedCode
-        ? `이 탭에서 초기화된 코드(${runtime.executedCode.buildId})와 현재 공개 빌드(${buildInfo?.buildId || '미확인'})가 다릅니다. 요약은 공개 빌드 기준이며 실행 중인 코드에 적용됐다고 단정하지 않습니다.`
+        ? `이 탭의 실행 식별 정보(Build ID ${runtime.executedCode.buildId || '미확인'}, source SHA ${runtime.executedCode.sourceSha || '미확인'})와 공개 빌드(Build ID ${buildInfo?.buildId || '미확인'}, source SHA ${buildInfo?.sourceSha || '미확인'})가 일치하지 않습니다. 요약은 공개 빌드 기준이며 실행 중인 코드에 적용됐다고 단정하지 않습니다.`
         : '현재 이 탭에서 실행된 후보 코드의 빌드 식별 및 게임 초기화는 확인되지 않았습니다. 요약은 공개 빌드 기준이며 실행 완료를 뜻하지 않습니다.';
     el('runtimeMessage').textContent=runtimeText;
   }
@@ -402,7 +403,7 @@
 
     const publicCandidate=buildInfo.candidateId;
     const publicRunId=String(buildInfo.githubRun?.id || '');
-    const pullRequestMatch=String(manifest.candidateSource?.pullRequest || '').match(/\\/pull\\/(\\d+)/);
+    const pullRequestMatch=String(manifest.candidateSource?.pullRequest || '').match(/\/pull\/(\d+)/);
     const publicPullRequest=pullRequestMatch ? Number(pullRequestMatch[1]) : null;
     const matches=records.filter(record=>{
       if(!workIds.includes(record.workId)) return false;
