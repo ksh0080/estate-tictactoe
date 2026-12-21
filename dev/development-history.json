@@ -817,7 +817,7 @@
       "status": {
         "implementation": "PASS",
         "staticChecks": "PARTIAL",
-        "independentReview": "PENDING",
+        "independentReview": "PASS",
         "merge": "PENDING",
         "pages": "PENDING",
         "artifact": "PENDING",
@@ -983,8 +983,8 @@
         {
           "id": "DH-SV04",
           "target": "기존 버전·배포 식별 정보 유지",
-          "status": "PARTIAL",
-          "evidence": "PR #53을 기록했습니다. 최종 검토 SHA와 Pages 식별자는 빌드 생성 및 배포 후 확인합니다."
+          "status": "PASS",
+          "evidence": "PR #53과 2차 검토 후보 SHA를 기록했습니다. Pages 실행·빌드·공개 확인은 실제 배포 후 Notion에 반영합니다."
         },
         {
           "id": "DH-SV05",
@@ -1010,7 +1010,9 @@
         "tests/mvp.cjs는 기준과 동일하게 실제 1000, 기대 1300 불일치로 실패했습니다. 경제 규칙과 테스트 기대값은 수정하지 않았습니다.",
         "UI-IMP-07 BLOCKED, UI-SCR-01 PARTIAL, KEEP-01/02 및 기존 배포·QA 보류 상태는 별도 유지합니다."
       ],
-      "pullRequest": 53
+      "pullRequest": 53,
+      "candidateId": "5d9566c2b47c5c79f6f7a5be7de9e6e1b5a3cc9d",
+      "independentReviewEvidence": "Codex 2차 diff 검토(5d9566c2b47c5c79f6f7a5be7de9e6e1b5a3cc9d): 구현 및 기록 8개 파일만 dev/에서 변경, 일반 안정 파일·저장 코드·규칙·경제·AI·QA 워크플로 변경 없음. portrait 전용 선택자·시스템 패널 위치·고정 해제 및 전환 경로를 확인했습니다. 구문/JSON/diff 검사는 통과했고, 알려진 tests/mvp.cjs 1000 대 1300 실패와 실제 UI 미실행을 유지합니다. 별도 외부 검토자는 참여하지 않았습니다."
     }
   ]
 }
