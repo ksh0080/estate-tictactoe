@@ -1089,6 +1089,143 @@
       "normalStableMainSha": "432b6f23ad2aa1f2dd3acb489a1f9c8dce010d92",
       "reviewedCandidateSha": "c1339a620d750a9cdb300e9002ef67b062ff4fd6",
       "independentReviewEvidence": "독립 검토: PR #54 후보 c1339a620d750a9cdb300e9002ef67b062ff4fd6에서 일반 후보와 이전 버전 복구 연결, 모호한 연결 처리, 예외 경로 및 변경 범위를 확인했습니다. V8 구문 검사와 development-history.json/version-manifest.json JSON 파싱 PASS. Pages PR build #31 / 50757674439 성공. 실제 브라우저 렌더링 및 사용자 검증은 별도 미실행."
+    },
+    {
+      "recordId": "dh-copy-d01-r1",
+      "workId": "DH-COPY-D01-R1",
+      "parentWorkId": "DEV-HIST-01",
+      "title": "개발 히스토리 텍스트 선택 및 복사 편의 개선",
+      "type": "IMPROVEMENT",
+      "secondaryTypes": [
+        "BUGFIX",
+        "DOCS"
+      ],
+      "summary": "개발 히스토리의 읽기용 텍스트에서 브라우저 기본 선택과 복사를 사용할 수 있도록 페이지 전용 스타일을 보완합니다. 별도의 복사 버튼은 추가하지 않습니다.",
+      "purposeDetail": "공통 스타일의 전역 텍스트 선택 제한 때문에 개발 히스토리의 표시 텍스트를 드래그하거나 길게 눌러 선택할 수 없었습니다. 기존 진단 정보 복사 버튼은 유지하면서 페이지 안의 일반 텍스트 선택을 허용합니다.",
+      "changes": [
+        "개발 히스토리 전용 CSS에서 페이지 텍스트에 브라우저 기본 선택과 모바일 터치 호출을 허용합니다.",
+        "기존 버튼과 접기(summary) 조작 요소의 기본 동작 및 비선택 상태를 유지합니다.",
+        "기존 표준 진단 정보 복사, 검색·필터, 기록 개폐 및 화면 배치를 변경하지 않습니다."
+      ],
+      "targetMode": "DEVELOPER",
+      "status": {
+        "implementation": "PASS",
+        "staticChecks": "PASS",
+        "independentReview": "PENDING",
+        "merge": "PENDING",
+        "pages": "PENDING",
+        "artifact": "PENDING",
+        "publicDirectCheck": "PENDING",
+        "runtime": "NOT_RUN",
+        "initialization": "NOT_RUN",
+        "userVerification": "PENDING",
+        "promotion": "HOLD",
+        "overall": "PARTIAL"
+      },
+      "deployments": [],
+      "recordLevel": "STANDARD",
+      "baseMainSha": "2c9138a301e34bc0bb4e4e643179951dc50e7ee0",
+      "normalStableMainSha": "432b6f23ad2aa1f2dd3acb489a1f9c8dce010d92",
+      "pullRequest": 55,
+      "relatedWork": [
+        "DH-SUMMARY-01",
+        "DH-SUMMARY-FINAL",
+        "DEV-HIST-01"
+      ],
+      "designReferences": [
+        "DH-COPY-D01-R1",
+        "DHC-R1-A-4",
+        "DHC-R1-B-4",
+        "DHC-R1-C-4",
+        "DHC-R1-D-4",
+        "DHC-R1-E-4",
+        "DHC-R1-F-4",
+        "DHC-R1-G-4"
+      ],
+      "verificationItems": [
+        {
+          "id": "DHC-V01",
+          "target": "현재 버전 및 개선 요약 텍스트 선택",
+          "status": "PARTIAL",
+          "evidence": "페이지 전용 CSS에서 선택 허용을 정적으로 확인했습니다. 실제 브라우저 조작은 별도 검증 대기입니다."
+        },
+        {
+          "id": "DHC-V02",
+          "target": "상세 기술 정보 및 식별 코드 선택",
+          "status": "PARTIAL",
+          "evidence": "페이지 전용 CSS에서 선택 허용을 정적으로 확인했습니다. 실제 브라우저 조작은 별도 검증 대기입니다."
+        },
+        {
+          "id": "DHC-V03",
+          "target": "최근 변경 사항 및 전체 개발 기록 선택",
+          "status": "PARTIAL",
+          "evidence": "페이지 전용 CSS에서 선택 허용을 정적으로 확인했습니다. 실제 브라우저 조작은 별도 검증 대기입니다."
+        },
+        {
+          "id": "DHC-V04",
+          "target": "개별 기록 상세 및 여러 문단 선택",
+          "status": "PARTIAL",
+          "evidence": "텍스트를 포함하는 페이지 하위 요소에 native selection을 허용했습니다. 실제 브라우저 조작은 별도 검증 대기입니다."
+        },
+        {
+          "id": "DHC-V05",
+          "target": "모바일 길게 누르기 및 선택 범위 조절",
+          "status": "NOT_RUN",
+          "evidence": "실제 모바일 브라우저 검증을 수행하지 않았습니다."
+        },
+        {
+          "id": "DHC-V06",
+          "target": "PC 마우스 드래그 및 기본 복사",
+          "status": "NOT_RUN",
+          "evidence": "실제 PC 브라우저 조작 검증을 수행하지 않았습니다."
+        },
+        {
+          "id": "DHC-V07",
+          "target": "선택 중 의도하지 않은 버튼 실행 및 화면 이동 방지",
+          "status": "NOT_RUN",
+          "evidence": "실제 브라우저 조작 검증 대기입니다. 기존 JS 이벤트 처리에는 selectstart 및 터치 선택 차단 처리가 확인되지 않았습니다."
+        },
+        {
+          "id": "DHC-V08",
+          "target": "기존 진단 정보 복사 및 버전 확인 유지",
+          "status": "PARTIAL",
+          "evidence": "HTML 및 JS 파일을 변경하지 않았습니다. 실제 브라우저 조작 검증은 별도입니다."
+        },
+        {
+          "id": "DHC-V09",
+          "target": "기존 스크롤·검색·필터·개폐·체크리스트 유지",
+          "status": "PARTIAL",
+          "evidence": "HTML 및 JS 파일을 변경하지 않았습니다. 실제 브라우저 조작 검증은 별도입니다."
+        },
+        {
+          "id": "DHC-V10",
+          "target": "모바일 세로·가로 및 PC 기존 배치 보호",
+          "status": "PARTIAL",
+          "evidence": "history.css의 선택 관련 선언만 바꾸고 배치 규칙은 추가하지 않았습니다. 화면별 실브라우저 검증 대기입니다."
+        },
+        {
+          "id": "DHC-V11",
+          "target": "일반 안정 모드·게임 화면·저장 보호",
+          "status": "PASS",
+          "evidence": "변경 파일은 dev/history 전용 자산과 개발 히스토리 후보 기록·manifest이며 일반 게임 및 저장 파일은 변경하지 않았습니다."
+        },
+        {
+          "id": "DHC-V12",
+          "target": "개발 히스토리 요약 및 공개 배포 확인",
+          "status": "PENDING",
+          "evidence": "최종 후보의 PR 빌드 및 배포 확인 대기입니다."
+        }
+      ],
+      "evidenceLinks": [
+        "https://github.com/ksh0080/estate-tictactoe",
+        "https://app.notion.com/p/42b677151f9081ab803afeeef55faa74",
+        "https://github.com/ksh0080/estate-tictactoe/pull/55"
+      ],
+      "knownIssues": [
+        "실제 PC 드래그, 모바일 길게 누르기 및 선택 범위 조절은 사용자 재검증 대기입니다.",
+        "공통 assets/style.css에는 전역 user-select:none 및 -webkit-touch-callout:none이 있지만 이 파일은 변경하지 않고 개발 히스토리 전용 CSS에서만 덮습니다.",
+        "UI-SCR-01 PARTIAL, UI-IMP-07 BLOCKED, 기존 QA·ZIP·자동화 HOLD, 일반 모드 승격 HOLD와 SCR-KEEP-01/02는 그대로 유지합니다."
+      ]
     }
   ]
 }
