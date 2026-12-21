@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#DFE5D8">
   <title>개발 히스토리 · 부동산 틱택토</title>
   <link rel="stylesheet" href="../../assets/style.css">
-  <link rel="stylesheet" href="history.css?v=dh-summary-sys-final">
-  <script src="history.js?v=dh-summary-sys-final" defer></script>
+  <link rel="stylesheet" href="history.css?v=dh-summary-final">
+  <script src="history.js?v=dh-summary-final" defer></script>
 </head>
 <body>
   <main class="history-shell">
@@ -19,10 +19,20 @@
     <section class="history-card current-card" aria-labelledby="currentTitle">
       <div class="section-heading"><div><p class="eyebrow">실행 및 배포 확인</p><h2 id="currentTitle">현재 버전</h2></div><span id="versionState" class="status-chip unverified">미확인</span></div>
       <p id="versionSummary" class="muted">공개 빌드 정보를 불러오는 중입니다.</p>
-      <dl id="versionFacts" class="facts-grid"></dl>
+      <dl id="versionCoreFacts" class="facts-grid"></dl>
+      <section id="currentImprovement" class="current-improvement" aria-labelledby="improvementTitle" aria-live="polite">
+        <h3 id="improvementTitle">이번 버전의 개선 내용</h3>
+        <p id="improvementState" class="muted">공개 빌드와 대응 기록을 확인하는 중입니다.</p>
+        <div id="improvementRecords"></div>
+      </section>
+      <dl id="versionBuildFacts" class="facts-grid"></dl>
+      <p id="runtimeMessage" class="runtime-note"></p>
+      <details class="technical-details">
+        <summary>상세 버전 및 배포 정보</summary>
+        <dl id="versionFacts" class="facts-grid"></dl>
+      </details>
       <div class="action-row"><button id="recheckVersion" class="primary" type="button">버전 다시 확인</button><button id="copyDiagnostics" type="button">표준 진단 정보 복사</button></div>
       <p id="versionMessage" class="message" role="status" aria-live="polite"></p>
-      <p id="runtimeMessage" class="runtime-note"></p>
     </section>
 
     <div class="overview-grid">
