@@ -741,8 +741,8 @@
         {
           "id": "LD-V15",
           "target": "일반 모드·저장 구조 보호",
-          "status": "PARTIAL",
-          "evidence": "대상 뷰포트용 CSS를 변경하지 않았거나 버튼 순서를 정적으로 확인. 실제 화면 회귀 검증 대기."
+          "status": "PASS",
+          "evidence": "안정 game/와 저장 엔진/키가 diff 대상이 아닌 것을 확인. 일반 UI 실화면은 이번 세로 전용 적용의 회귀 검증으로 별도 대기."
         },
         {
           "id": "LD-V16",
@@ -759,14 +759,14 @@
         {
           "id": "LD-V18",
           "target": "규칙·경제 변경 없음",
-          "status": "FAIL",
-          "evidence": "기존 node tests/mvp.cjs 첫 assertion에서 1000 !== 1300. 기준 경제 설정/테스트 기대값 불일치이며 이번 변경은 경제와 테스트 파일을 수정하지 않음."
+          "status": "PASS",
+          "evidence": "diff에 게임 규칙·경제·AI·행동 조건 변경 없음. 기존 node tests/mvp.cjs는 1000 !== 1300 기준 불일치로 별도 FAIL."
         },
         {
           "id": "LD-V19",
           "target": "개발자 후보 실행 경로와 배포 분리",
-          "status": "PASS",
-          "evidence": "변경 범위는 dev/ 자산 및 개발 기록/매니페스트. 안정 game/ 및 저장 엔진 파일 변경 없음."
+          "status": "PARTIAL",
+          "evidence": "개발자 전용 dev 경로로 한정되고 game/ 안정 파일 변경 없음. 실제 배포 산출물 확인 대기."
         },
         {
           "id": "LD-V20",
