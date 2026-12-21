@@ -34,6 +34,51 @@
 
 .board-stage{display:contents}
 
+/* SCR-01 keeps the portrait game flow in a predictable, board-first order.
+   The existing panels and controls remain in the DOM and retain their state. */
+#play[data-view="portrait"]:not([data-tutorial]){
+  min-height:100dvh;
+  gap:6px;
+  padding-block-start:max(12px,env(safe-area-inset-top));
+  padding-block-end:max(16px,env(safe-area-inset-bottom))
+}
+#play[data-view="portrait"]:not([data-tutorial]) .rival,
+#play[data-view="portrait"]:not([data-tutorial]) .player-property{order:2}
+#play[data-view="portrait"]:not([data-tutorial]) #turn{order:3}
+#play[data-view="portrait"]:not([data-tutorial]) #rivalActivity{order:4}
+#play[data-view="portrait"]:not([data-tutorial]) .turn-buttons{order:5}
+#play[data-view="portrait"]:not([data-tutorial]) .actions{order:6}
+#play[data-view="portrait"]:not([data-tutorial]) .boardwrap{order:7}
+#play[data-view="portrait"]:not([data-tutorial]) #deed{order:8}
+#play[data-view="portrait"]:not([data-tutorial]) #managementPanel{order:9}
+#play[data-view="portrait"]:not([data-tutorial]) #actionPanel{order:10}
+#play[data-view="portrait"]:not([data-tutorial]) .access{order:11}
+#play[data-view="portrait"]:not([data-tutorial]) #gameVersion{order:12}
+#play[data-view="portrait"] #managementPanel .scroll{max-height:none;overflow:visible}
+
+/* SCR-01 gives reports one content scroll owner and keeps their controls visible. */
+#report[open]{
+  display:flex;flex-direction:column;
+  max-height:calc(100dvh - 20px);overflow:hidden
+}
+#report[open] .ledger{
+  flex:1 1 auto;min-height:0;grid-template-rows:minmax(0,1fr);align-items:stretch
+}
+#report[open] .ledger > #reportBody{
+  min-height:0;height:auto;max-height:min(58dvh,560px);
+  overflow-y:auto;overscroll-behavior:contain
+}
+
+/* Turn review tabs and footer stay fixed while the selected review content scrolls. */
+#turnReview[open]{display:flex;flex-direction:column;overflow:hidden}
+#turnReview[open] #reviewContent{
+  flex:1 1 auto;min-height:0;max-height:none;overflow:auto;overscroll-behavior:contain
+}
+#turnReview[open] #reviewContent #drawer .content,
+#turnReview[open] #reviewContent #managementPanel .scroll{
+  height:auto;min-height:0;max-height:none;overflow:visible
+}
+
 /* ML-1 and LS-2 share the original modules and are scoped to developer landscape. */
 body:has(#play[data-view="landscape"]){
   --landscape-left:clamp(148px,25vw,220px);
@@ -94,7 +139,7 @@ body:has(#play[data-view="landscape"]) > #drawer,
 }
 body:has(#play[data-view="landscape"]) > #drawer{width:min(430px,calc(100% - 2 * var(--landscape-end)))}
 #play[data-view="landscape"] #managementPanel{width:var(--landscape-right);z-index:5}
-#play[data-view="landscape"] #managementPanel .scroll{max-height:min(280px,40dvh)}
+#play[data-view="landscape"] #managementPanel .scroll{max-height:none;overflow:visible}
 #play[data-view="landscape"] #managementPanel .modes{grid-template-columns:repeat(3,minmax(0,1fr))}
 body:has(#play[data-view="landscape"]) > #drawer[data-system-panel="invest"] .content{
   height:clamp(90px,calc(100dvh - 110px),330px);overflow:auto
@@ -131,6 +176,7 @@ body:has(#play[data-view="desktop"]){
 #play[data-view="desktop"] #board{width:min(100%,640px,calc(100cqh * 320 / 326))}
 #play[data-view="desktop"] .access{position:relative;inset:auto;transform:none;width:100%;padding:0}
 #play[data-view="desktop"] :is(#managementPanel,#drawer) .scroll{max-height:min(420px,55dvh)}
+#play[data-view="desktop"] #managementPanel .scroll{max-height:none;overflow:visible}
 #play[data-view="desktop"] > #managementPanel,
 #play[data-view="desktop"] > #drawer[data-system-panel="trade"]{
   grid-row:4;
@@ -245,3 +291,6 @@ body:has(#play[data-view="desktop"][data-dock="true"]) > :is(#report,#turnReview
 @media(max-width:600px) and (orientation:landscape){
   #play[data-view="landscape"] #gameSaveStatus{width:36px;min-height:36px}
 }
+
+/* PC keeps LDE-3's enlarged deed; its existing right column owns the scroll. */
+#play[data-view="desktop"]:not([data-tutorial]) .landscape-right > #deed{overflow:visible}
