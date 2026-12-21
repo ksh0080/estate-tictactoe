@@ -1034,8 +1034,8 @@
       "targetMode": "DEVELOPER",
       "status": {
         "implementation": "PASS",
-        "staticChecks": "PENDING",
-        "independentReview": "PENDING",
+        "staticChecks": "PASS",
+        "independentReview": "PASS",
         "merge": "PENDING",
         "pages": "PENDING",
         "artifact": "PENDING",
@@ -1084,7 +1084,10 @@
         "기준 개발 환경이 오프라인으로 보고되어 로컬 브라우저 검증은 실행하지 않았습니다.",
         "실제 브라우저 렌더링 및 LD-UV01-R2 사용자 검증 전까지 전체 작업 판정은 PARTIAL이며 일반 모드 승격은 수행하지 않습니다."
       ],
-      "pullRequest": 54
+      "pullRequest": 54,
+      "reviewedCandidateSha": "24013cc2733b14572f255454946056c5fa687962",
+      "independentReviewEvidence": "독립 검토: PR #54 후보 24013cc2733b14572f255454946056c5fa687962에서 현재 공개 빌드 연결, 예외 처리, 기존 히스토리 기능 보호 및 개발자 전용 범위를 검토했습니다. 초안의 정규식 구문 오류와 Build ID만 비교하던 실행 일치 판정을 발견해 수정했고, 수정 후보 재검토에서 두 결함 해결과 추가 BLOCKER 없음이 확인되었습니다. V8 구문 검사와 JSON 파싱 PASS, Pages PR build #29 / 50756958437 성공. 실제 브라우저 렌더링 및 사용자 검증은 미실행.",
+      "normalStableMainSha": "432b6f23ad2aa1f2dd3acb489a1f9c8dce010d92"
     }
   ]
 }
