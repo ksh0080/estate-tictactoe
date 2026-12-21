@@ -242,6 +242,9 @@
     if (record.verificationItems?.length) {
       appendSection(host,'확인 항목',record.verificationItems.map(item=>`${item.id} · ${item.target} — ${stateLabel(item.status)}${item.evidence ? ` (${item.evidence})` : ''}`));
     }
+    if (record.historySummaryChecks?.length) {
+      appendSection(host,'개발 히스토리 요약 검증',record.historySummaryChecks.map(item=>`${item.id} · ${item.target} — ${stateLabel(item.status)}${item.evidence ? ` (${item.evidence})` : ''}`));
+    }
     if (record.knownIssues?.length) appendSection(host,'제한 및 미확인 사항',record.knownIssues);
     if (record.promotedFrom || record.rollbackTarget || record.sourceSha || record.candidateId || record.pullRequest || record.pagesRunId || record.deployedAt) {
       const meta = [];

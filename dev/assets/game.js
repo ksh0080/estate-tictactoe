@@ -1620,8 +1620,34 @@ managementConfirm.addEventListener('cancel', event=>event.preventDefault());
 managementConfirm.querySelectorAll('[data-confirm-close]').forEach(button=>button.onclick=()=>managementConfirm.close());
 const systems={ledger:'DEVELOPMENT LEDGER',invest:'INVESTOR REVIEW',status:'현황표 · MS-4',trade:'거래 · GP-8'};
 let documentReturnScroll=null;
+const systemPanelScroll=new Map();
 function isDesktopView() {
   return document.querySelector('#play').dataset.view==='desktop';
+}
+function captureSystemPanelScroll(system) {
+  if (!system) return;
+  const play=document.querySelector('#play');
+  if (play.dataset.view!=='portrait' || play.hasAttribute('data-tutorial')) return;
+  const panel=system==='status'?managementPanel:systemDrawer;
+  if (!panel) return;
+  const state={panel:[panel.scrollTop,panel.scrollLeft]};
+  for (const selector of ['.scroll','.content','.tabs','.index']) {
+    state[selector]=[...panel.querySelectorAll(selector)].map(node=>[node.scrollTop,node.scrollLeft]);
+  }
+  systemPanelScroll.set(system,state);
+}
+function restoreSystemPanelScroll(system) {
+  const panel=system==='status'?managementPanel:systemDrawer;
+  const saved=systemPanelScroll.get(system);
+  const play=document.querySelector('#play');
+  if (!panel || !saved || play.dataset.view!=='portrait' || play.hasAttribute('data-tutorial')) return;
+  [panel.scrollTop,panel.scrollLeft]=saved.panel;
+  for (const selector of ['.scroll','.content','.tabs','.index']) {
+    const nodes=panel.querySelectorAll(selector);
+    (saved[selector] ?? []).forEach(([top,left],index)=>{
+      if (nodes[index]) { nodes[index].scrollTop=top;nodes[index].scrollLeft=left; }
+    });
+  }
 }
 function syncDocumentInteraction() {
   const play=document.querySelector('#play');
@@ -1646,6 +1672,7 @@ function syncDocumentInteraction() {
   document.querySelector('#drawerBackdrop').hidden=!isDocument || inlinePortraitPanel || play.dataset.dock==='true';
 }
 function closeDrawer() {
+  captureSystemPanelScroll(UIState.system);
   const wasManagement = UIState.system === 'status';
   UIState.system = null;
   documentReturnScroll = null;
@@ -1653,7 +1680,7 @@ function closeDrawer() {
   if (wasManagement) renderBoard();
   document.querySelector('#drawer').hidden = true;
   document.querySelector('#drawerBackdrop').hidden = true;
-  document.querySelector('#play').classList.remove('document-open');
+  document.querySelector('#play').classList.remove('document-open','system-open');
   if (systemDrawer.parentElement===document.querySelector('#play')) {
     document.querySelector('#drawerBackdrop').after(systemDrawer);
   }
@@ -1662,8 +1689,10 @@ function closeDrawer() {
 }
 function refreshOpenSystem(){if(UIState.system==='ledger')renderLedger();else if(UIState.system==='invest')renderInvestor();else if(UIState.system==='status')renderStatus();else if(UIState.system==='trade')renderTrade()}
 function openSystem(k,event){
+  const play=document.querySelector('#play');
   if (!lessonSystem(k) || UIState.review || reportLink || Game.actor !== 1 || Game.result) return;
   if(UIState.system===k){dismissDrawer(event);return}
+  const previousSystem=UIState.system;
   const returnScroll=!lesson && ['ledger','invest','status','trade'].includes(k)
     ? documentReturnScroll ?? [
       document.scrollingElement,
@@ -1681,6 +1710,8 @@ function openSystem(k,event){
     renderActionPanel();
   }
   UIState.system=k;
+  const portraitInline=play.dataset.view==='portrait' && !play.hasAttribute('data-tutorial');
+  play.classList.toggle('system-open',portraitInline);
   renderQuickActions();
   if (k === 'status') {
     if (!lesson) retainEligibleManagementTargets();
@@ -1699,15 +1730,15 @@ function openSystem(k,event){
       renderPlay();
     }
     if (isDesktopView() && managementPanel.parentElement.id==='play') managementPanel.scrollIntoView({block:'nearest'});
+    restoreSystemPanelScroll(k);
     focusAfterKeyboard(event,managementPanel.querySelector('#managementTitle'));
     return;
   }
   const drawer = document.querySelector('#drawer');
   drawer.dataset.systemPanel = k;
   drawer.setAttribute('aria-label',systems[k]);
-  document.querySelector('#drawerLegacyTitle').textContent=systems[k];
+  document.querySelector('#systemPanelTitle').textContent=systems[k];
   drawer.hidden=false;
-  const play=document.querySelector('#play');
   if (play.dataset.view==='portrait' && !play.hasAttribute('data-tutorial')) {
     managementPanel.hidden=true;
   }
@@ -1717,9 +1748,9 @@ function openSystem(k,event){
   if (isDesktopView()) GameView.placeSystemPanels();
   syncDocumentInteraction();
   document.querySelectorAll('[data-system]').forEach(b=>b.setAttribute('aria-expanded',String(b.dataset.system===k)));
-  if(k==='ledger'){renderLedger()}else if(k==='invest'){renderInvestor()}else { resetTrade(); renderTrade(); }
+  if(k==='ledger'){renderLedger()}else if(k==='invest'){renderInvestor()}else { if(!previousSystem) resetTrade(); renderTrade(); }
   document.querySelector('#systemFoot').textContent=k==='trade'?'거래 가격은 MVP 잠정 기준입니다.':'실제 게임 데이터 · —는 공식 산식 미확정';
-  drawer.scrollTop=0;
+  restoreSystemPanelScroll(k);
   focusAfterKeyboard(event,drawer);
 }
 document.querySelectorAll('[data-system]').forEach(b=>b.onclick=event=>openSystem(b.dataset.system,event));
@@ -1741,8 +1772,12 @@ function dismissDrawer(event) {
   focusAfterKeyboard(event,document.querySelector(`[data-system="${system}"]`));
 }
 const systemDrawer = document.querySelector('#drawer');
+document.querySelector('#systemPanelClose').addEventListener('click',event=>{
+  if (UIState.review) cancelTurnReview(event);
+  else dismissDrawer(event);
+});
 systemDrawer.addEventListener('click', e => {
-  if (!e.target.closest('#drawerClose, #drawerLegacyClose')) return;
+  if (!e.target.closest('#drawerClose')) return;
   if (UIState.review) cancelTurnReview(e);
   else dismissDrawer(e);
 });
