@@ -31,6 +31,7 @@
   let lastBuildRun = null;
   let selectedRecordId = '';
   let lastVersionReport = null;
+  let historyAvailable = false;
 
   // This static history page contains only public development records.
   // Keep it independent from developer game sessions and game initialization.
@@ -44,8 +45,10 @@
     ]);
     if (historyResult.status === 'fulfilled' && validateHistory(historyResult.value)) {
       records = historyResult.value.records;
+      historyAvailable = true;
     } else {
       records = [];
+      historyAvailable = false;
       el('recentChanges').textContent = '개발 히스토리 자료를 읽지 못했습니다. 게임 실행 정보는 이 오류와 분리되어 있습니다.';
     }
     buildInfo = buildResult.status === 'fulfilled' ? buildResult.value : null;
@@ -329,7 +332,7 @@
       lastBuildRun=run;
       const message=`공개 파일 무결성 ${checks.filter(item=>item.state==='MATCH').length}/${checks.length} 일치 · Pages 실행 ${stateLabel(publicState)} · 이 탭의 게임 초기화 ${runtimeMatches?'확인':'미확인/다른 빌드'}.`;
       lastVersionReport={state,checks,run,runtime,runtimeMatches,checkedAt:new Date().toISOString(),message};
-      buildInfo=nextBuild; manifest=nextManifest; records=nextHistory.records;
+      buildInfo=nextBuild; manifest=nextManifest; records=nextHistory.records; historyAvailable=true;
       renderOverview(); renderArchive();
       renderCurrentVersion({state,message,run,runtime,runtimeMatches,checks});
       el('versionMessage').textContent=state==='MATCH'?'공개 파일, 매니페스트, Pages 실행 및 이 탭의 초기화 기록이 일치합니다.':message;
@@ -346,30 +349,133 @@
     chip.textContent=stateLabel(state);
     chip.className=`status-chip ${String(state).toLowerCase().replace('_','-')}`;
     el('versionSummary').textContent=report.message || '버전 정보를 확인할 수 없습니다.';
-    const facts=el('versionFacts'); facts.replaceChildren();
     const runtime=report.runtime || readRuntime();
     const run=report.run || lastBuildRun || null;
+    const buildId=buildInfo?.buildId || '미확인';
     const source=buildInfo?.sourceSha || '미확인';
-    const items=[
+
+    renderCurrentImprovement();
+    renderFactList(el('versionCoreFacts'),[
       ['실행 모드','개발자 후보'],
-      ['제품 버전',manifest?.productVersion || '기존 제품 버전 표기 유지'],
-      ['작업·후보 코드',`DEV-HIST-01 · ${buildInfo?.candidateId || '빌드에서 확인'}`],
+      ['제품 버전',manifest?.productVersion || '미확인'],
+      ['작업·후보 코드',`${manifest?.remediation?.id || '연결 미확인'} · ${buildInfo?.candidateId || '후보 미확인'}`]
+    ]);
+    renderFactList(el('versionBuildFacts'),[
+      ['Build ID',buildId],
+      ['실제 코드 실행',runtime?.initialized ? `초기화 완료 · ${runtime.buildId || '빌드 미확인'}` : stateLabel(runtime?.state || 'NOT_RUN')]
+    ]);
+    renderFactList(el('versionFacts'),[
       ['소스 SHA',source],
-      ['빌드 식별 정보',buildInfo?.buildId || '미확인'],
       ['Pages 실행',buildInfo?.githubRun?.id ? `#${buildInfo.githubRun.number || '—'} · ${buildInfo.githubRun.id}` : '미확인'],
       ['배포 결과',stateLabel(run?.state || 'UNVERIFIED')],
       ['배포 확인 시각',run?.updatedAt || '배포 후 확인 시 미확인'],
       ['공개 버전 일치',stateLabel(state)],
-      ['실제 코드 실행',runtime?.initialized ? `초기화 완료 · ${runtime.buildId || '빌드 미확인'}` : stateLabel(runtime?.state || 'NOT_RUN')],
       ['일반 안정 제품 기준',buildInfo?.normalStableMainSha || manifest?.normalStableMainSha || '미확인']
-    ];
-    for(const [label,value] of items){const wrap=document.createElement('div');const dt=document.createElement('dt');dt.textContent=label;const dd=document.createElement('dd');dd.textContent=value;wrap.append(dt,dd);facts.append(wrap);}
+    ]);
     const runtimeText=runtime?.initialized && runtime.executedCode?.buildId===buildInfo?.buildId
       ? `이 브라우저 탭에서 실행된 후보 코드(${runtime.executedCode.buildId})와 공개 빌드가 일치하고 게임 초기화가 완료되었습니다. 실행 식별자만 sessionStorage에 기록하며 게임 저장은 읽지 않습니다.`
       : runtime?.initialized && runtime.executedCode
-        ? `이 탭에서 초기화된 코드(${runtime.executedCode.buildId})와 현재 공개 빌드(${buildInfo?.buildId || '미확인'})가 다릅니다. 실행 중인 제품과 새 공개 파일을 구분해 다시 확인하세요.`
-        : '현재 이 탭에서 실행된 후보 코드의 빌드 식별 및 게임 초기화는 확인되지 않았습니다. 표식이나 공개 파일 응답만으로 실행 완료를 표시하지 않습니다.';
+        ? `이 탭에서 초기화된 코드(${runtime.executedCode.buildId})와 현재 공개 빌드(${buildInfo?.buildId || '미확인'})가 다릅니다. 요약은 공개 빌드 기준이며 실행 중인 코드에 적용됐다고 단정하지 않습니다.`
+        : '현재 이 탭에서 실행된 후보 코드의 빌드 식별 및 게임 초기화는 확인되지 않았습니다. 요약은 공개 빌드 기준이며 실행 완료를 뜻하지 않습니다.';
     el('runtimeMessage').textContent=runtimeText;
+  }
+
+  function renderFactList(host,items) {
+    host.replaceChildren();
+    for(const [label,value] of items){
+      const wrap=document.createElement('div');
+      const dt=document.createElement('dt');dt.textContent=label;
+      const dd=document.createElement('dd');dd.textContent=value;
+      wrap.append(dt,dd);host.append(wrap);
+    }
+  }
+
+  function resolveCurrentRecords() {
+    if(!historyAvailable) return {state:'LOAD_ERROR',records:[]};
+    if(!buildInfo || !manifest) return {state:'UNRESOLVED',records:[]};
+    const identity=manifest.remediation;
+    if(!manifest.build || manifest.build.id!==buildInfo.buildId || manifest.build.sourceSha!==buildInfo.sourceSha) {
+      return {state:'UNRESOLVED',records:[]};
+    }
+    const workIds=[identity?.id,...(Array.isArray(identity?.workIds)?identity.workIds:[])].filter(value=>typeof value==='string'&&value);
+    if(!workIds.length) return {state:'UNRESOLVED',records:[]};
+
+    const publicCandidate=buildInfo.candidateId;
+    const publicRunId=String(buildInfo.githubRun?.id || '');
+    const matches=records.filter(record=>{
+      if(!workIds.includes(record.workId)) return false;
+      if(publicCandidate && record.candidateId && record.candidateId!==publicCandidate) return false;
+      const recordedRuns=[
+        record.pagesRunId,
+        ...(record.deployments||[]).map(item=>item.pagesRunId)
+      ].filter(Boolean).map(String);
+      if(publicRunId && recordedRuns.length && !recordedRuns.includes(publicRunId)) return false;
+      return true;
+    });
+    if(!matches.length) return {state:'UNRESOLVED',records:[]};
+    if(matches.length!==workIds.length) return {state:'UNRESOLVED',records:[]};
+    if(matches.some(record=>!String(record.summary||'').trim())) return {state:'NO_SUMMARY',records:matches};
+    return {state:'MATCH',records:matches};
+  }
+
+  function renderCurrentImprovement() {
+    const state=el('improvementState');
+    const host=el('improvementRecords');
+    host.replaceChildren();
+    const resolved=resolveCurrentRecords();
+    if(resolved.state==='LOAD_ERROR') {
+      state.textContent='개선 요약 자료를 불러오지 못했습니다. 버전 확인과 진단 복사 기능은 계속 사용할 수 있습니다.';
+      return;
+    }
+    if(resolved.state==='NO_SUMMARY') {
+      state.textContent='이 공개 빌드에 대응하는 기록은 있지만 개선 요약이 등록되어 있지 않습니다. 전체 개발 기록에서 세부 정보를 확인하세요.';
+      appendCurrentRecordLink(host,resolved.records[0]);
+      return;
+    }
+    if(resolved.state!=='MATCH') {
+      state.textContent='현재 공개 빌드와 대응하는 개발 기록을 확인하지 못했습니다. 다른 기록을 임의로 대신 표시하지 않습니다.';
+      return;
+    }
+    state.textContent='아래 내용은 현재 공개 빌드에 선언된 작업 코드와 일치하는 개발 기록입니다. 검증 상태는 각 기록에 등록된 결과를 따릅니다.';
+    for(const record of resolved.records) {
+      const section=document.createElement('article');
+      section.className='improvement-record';
+      const title=document.createElement('h4');title.textContent=`${record.workId} · ${record.title}`;
+      const purpose=document.createElement('p');
+      purpose.textContent=record.purposeDetail || record.summary;
+      section.append(title,purpose);
+      const list=document.createElement('ul');
+      for(const change of (record.changes||[])) {
+        const item=document.createElement('li');item.textContent=change;list.append(item);
+      }
+      if(list.childElementCount) section.append(list);
+      const scope=document.createElement('p');
+      scope.className='improvement-meta';
+      scope.textContent=`적용 범위: ${record.targetMode==='DEVELOPER'?'개발자 모드':record.targetMode==='NORMAL'?'일반 모드':'전체 모드'} · 검증: ${stateLabel(record.status?.overall || 'UNVERIFIED')} · 사용자 검증: ${stateLabel(record.status?.userVerification || 'UNVERIFIED')}`;
+      section.append(scope);
+      if(record.knownIssues?.length) {
+        const limits=document.createElement('ul');limits.className='improvement-limits';
+        for(const issue of record.knownIssues) {const item=document.createElement('li');item.textContent=issue;limits.append(item);}
+        section.append(limits);
+      }
+      appendCurrentRecordLink(section,record);
+      host.append(section);
+    }
+  }
+
+  function appendCurrentRecordLink(host,record) {
+    if(!record) return;
+    const link=document.createElement('a');
+    link.className='record-link';
+    link.href='#recordDetail';
+    link.textContent='상세 개발 기록 보기';
+    link.addEventListener('click',event=>{
+      event.preventDefault();
+      selectedRecordId=record.recordId;
+      renderDetail(record);
+      el('recordDetail').scrollIntoView({block:'start',behavior:'smooth'});
+    });
+    host.append(link);
   }
 
   async function getRunStatus(id) {
