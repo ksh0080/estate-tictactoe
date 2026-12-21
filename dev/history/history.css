@@ -18,3 +18,21 @@
 @media(max-width:760px){.overview-grid{grid-template-columns:minmax(0,1fr)}.archive-layout{grid-template-columns:minmax(0,1fr)}.facts-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.history-shell{padding:14px 12px 24px}.history-header{align-items:flex-start;flex-direction:column}.history-header h1{font-size:21px}.history-header .button{width:100%}.history-card{padding:13px}.section-heading h2{font-size:17px}.facts-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.search-tools{grid-template-columns:minmax(0,1fr)}.check-row{grid-template-columns:minmax(0,1fr)}.check-row select{width:100%}.history-footer{align-items:flex-start;flex-direction:column}}
 .current-improvement{margin:12px 0;padding:13px;background:#f2f2e9;border:1px solid #d4d8c9;border-radius:7px}.current-improvement h3{margin:0 0 7px;color:#405a42;font-size:15px}.improvement-record{padding:10px 0;border-top:1px solid #d4d8c9}.improvement-record:first-child{border-top:0}.improvement-record h4{margin:0 0 6px;font-size:14px;line-height:1.45;overflow-wrap:anywhere}.improvement-record p,.improvement-record li{font-size:12px;line-height:1.55;overflow-wrap:anywhere}.improvement-record ul{margin:7px 0;padding-left:19px}.improvement-record li+li{margin-top:4px}.improvement-meta{color:#586153;font-weight:650}.improvement-limits{color:#71551b}.record-link{display:inline-flex;min-height:40px;align-items:center;margin-top:4px;padding:7px 11px;border:1px solid #9d9f8c;border-radius:5px;background:#fffdf8;color:#345c47;font-size:12px;font-weight:700;text-decoration:none}.record-link:hover{border-color:#657d63;background:#f3f4eb}.technical-details{margin:10px 0 12px;padding:0 11px;border:1px solid #d4d8c9;border-radius:6px;background:#fbfaf5}.technical-details>summary{min-height:40px;display:flex;align-items:center;cursor:pointer;color:#405a42;font-size:12px;font-weight:750}.technical-details .facts-grid{margin:0 0 11px}@media(max-width:480px){.current-improvement{padding:10px}.improvement-record{padding:8px 0}.record-link{width:100%;justify-content:center}}
+
+
+/* DHC-R1: allow native selection in the history page while leaving controls unchanged. */
+.history-shell,
+.history-shell * {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
+
+.history-shell button,
+.history-shell button *,
+.history-shell summary,
+.history-shell summary * {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}

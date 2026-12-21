@@ -14,15 +14,15 @@
   },
   "productVersion": "0.6.2",
   "candidateSource": {
-    "commit": "171b2eaaf3ed1aeab14ac13ad6e99f3655ab7227",
-    "description": "DH-SUMMARY-FINAL developer-only current-version summary from main",
-    "pullRequest": "https://github.com/ksh0080/estate-tictactoe/pull/54"
+    "commit": "2c9138a301e34bc0bb4e4e643179951dc50e7ee0",
+    "description": "DH-COPY-D01-R1 developer-history native text selection from main",
+    "pullRequest": "https://github.com/ksh0080/estate-tictactoe/pull/55"
   },
   "remediation": {
-    "id": "DH-SUMMARY-FINAL",
-    "description": "Show the current public build's matching improvement summary on the developer history page.",
-    "candidateMarker": "DEVELOPER MODE · DH-SUMMARY-FINAL",
-    "candidateAssetQuery": "v=dh-summary-final"
+    "id": "DH-COPY-D01-R1",
+    "description": "Allow browser-native selection and copy for readable developer-history text.",
+    "candidateMarker": "DEVELOPER MODE · DH-COPY-D01-R1",
+    "candidateAssetQuery": "v=dh-copy-d01-r1"
   },
   "normalStableMainSha": "432b6f23ad2aa1f2dd3acb489a1f9c8dce010d92",
   "versionedPaths": [
