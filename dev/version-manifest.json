@@ -14,15 +14,15 @@
   },
   "productVersion": "0.6.2",
   "candidateSource": {
-    "commit": "bbc332546046d8f11c8bcff4dcdb92c46c59cb3b",
-    "pullRequest": "https://github.com/ksh0080/estate-tictactoe/pull/51",
-    "description": "SCR-DD05-R4 developer-only portrait system panels and centered landscape turn-end review"
+    "commit": "b9e6acf196d832bbd4439328424a1eafa9f1f9c6",
+    "pullRequest": "PENDING",
+    "description": "SCR-LAYOUT-FINAL developer-only mobile portrait layout from the verified main baseline"
   },
   "remediation": {
-    "id": "SCR-DD05-R4",
-    "description": "Reorder the portrait rival, board, and player panels; render ledger, investment, and trade in-flow without a blocking backdrop; keep the mobile landscape turn-end review centered on every opening.",
-    "candidateMarker": "DEVELOPER MODE · UI-SCR-01 · SCR-DD05-R4",
-    "candidateAssetQuery": "v=scr-dd05-r4"
+    "id": "SCR-LAYOUT-FINAL",
+    "description": "Manage the portrait game UI as twelve named layout regions so turn and property controls remain above the board while details and system panels stay below it.",
+    "candidateMarker": "DEVELOPER MODE · UI-SCR-01 · SCR-LAYOUT-FINAL",
+    "candidateAssetQuery": "v=scr-layout-final"
   },
   "normalStableMainSha": "432b6f23ad2aa1f2dd3acb489a1f9c8dce010d92",
   "versionedPaths": [

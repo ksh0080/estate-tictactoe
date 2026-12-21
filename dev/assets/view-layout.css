@@ -34,30 +34,32 @@
 
 .board-stage{display:contents}
 
-/* SCR-01 keeps the portrait game flow in a predictable, board-first order.
-   The existing panels and controls remain in the DOM and retain their state. */
+/* SCR-LAYOUT groups direct play children by named logical region so a panel
+   cannot acquire a later slot than the board through incidental DOM order. */
 #play[data-view="portrait"]:not([data-tutorial]){
   min-height:100dvh;
   gap:6px;
   padding-block-start:max(12px,env(safe-area-inset-top));
   padding-block-end:max(16px,env(safe-area-inset-bottom))
 }
-#play[data-view="portrait"]:not([data-tutorial]) .rival{order:2}
-#play[data-view="portrait"]:not([data-tutorial]) .boardwrap{order:3}
-#play[data-view="portrait"]:not([data-tutorial]) .player-property{order:4}
-#play[data-view="portrait"]:not([data-tutorial]) #turn{order:5}
-#play[data-view="portrait"]:not([data-tutorial]) #rivalActivity{order:6}
-#play[data-view="portrait"]:not([data-tutorial]) .turn-buttons{order:7}
-#play[data-view="portrait"]:not([data-tutorial]) .actions{order:8}
-#play[data-view="portrait"]:not([data-tutorial]) #deed{order:8}
-#play[data-view="portrait"]:not([data-tutorial]) #managementPanel,
-#play[data-view="portrait"]:not([data-tutorial]) #drawer{order:9}
-#play[data-view="portrait"]:not([data-tutorial]) #actionPanel{order:10}
-#play[data-view="portrait"]:not([data-tutorial]) .access{order:11}
-#play[data-view="portrait"]:not([data-tutorial]) #gameVersion{order:12}
+#play[data-view="portrait"]:not([data-tutorial]) > [data-layout-region="top"]{order:1}
+#play[data-view="portrait"]:not([data-tutorial]) > [data-layout-region="rival"]{order:2}
+#play[data-view="portrait"]:not([data-tutorial]) > [data-layout-region="turn-info"]{order:3}
+#play[data-view="portrait"]:not([data-tutorial]) > [data-layout-region="turn-controls"]{order:4}
+#play[data-view="portrait"]:not([data-tutorial]) > [data-layout-region="property-controls"]{order:5}
+#play[data-view="portrait"]:not([data-tutorial]) > [data-layout-region="board"]{order:6}
+#play[data-view="portrait"]:not([data-tutorial]) > [data-layout-region="player"]{order:7}
+#play[data-view="portrait"]:not([data-tutorial]) > [data-layout-region="deed"]{order:8}
+#play[data-view="portrait"]:not([data-tutorial]) > [data-layout-region="property-details"]{order:9}
+#play[data-view="portrait"]:not([data-tutorial]) > [data-layout-region="system-controls"]{order:10}
+#play[data-view="portrait"]:not([data-tutorial]) > [data-layout-region="system-details"]{order:11}
+#play[data-view="portrait"]:not([data-tutorial]) > [data-layout-region="version"]{order:12}
+#play[data-view="portrait"]:not([data-tutorial]) :is(.turn-buttons,.actions){
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));min-width:0
+}
 #play[data-view="portrait"] #managementPanel .scroll{max-height:none;overflow:visible}
 
-/* LA: portrait system documents join the in-flow management area without a modal backdrop. */
+/* Portrait documents stay in the final logical region while buttons retain their slots. */
 #play[data-view="portrait"]:not([data-tutorial]) > #drawer:not([hidden]){
   position:relative;inset:auto;z-index:auto;transform:none;
   width:100%;max-width:430px;max-height:none;margin:7px auto 0;

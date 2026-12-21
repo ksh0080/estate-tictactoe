@@ -615,6 +615,182 @@
         "실제 브라우저와 사용자 접근 검증은 배포 이후 수행합니다.",
         "정적 페이지 공개를 위한 변경이며 인증 정보 또는 게임 저장은 사용하지 않습니다."
       ]
+    },
+    {
+      "recordId": "scr-layout-final-pending",
+      "workId": "SCR-LAYOUT-FINAL",
+      "parentWorkId": "UI-SCR-01",
+      "title": "모바일 세로형 통합 UI 배치 및 버튼 순서 개선",
+      "type": "IMPROVEMENT",
+      "secondaryTypes": [
+        "UI",
+        "DEPLOY"
+      ],
+      "summary": "12개 논리적 배치 영역을 명시적으로 관리해 턴 보고서·턴 종료·구입·관리 접근 버튼이 게임판 위에 유지되도록 하고, 증서·상세 패널·시스템 접근과 시스템 상세를 확정 순서로 배치합니다.",
+      "purposeDetail": "SCR-LAYOUT-D01~D06 및 SCR-LAYOUT-FINAL의 72개 확정 결정 적용. 모바일 세로형 개발자 후보만 변경하고 일반 모드 승격은 하지 않습니다.",
+      "changes": [
+        "R4 원인 확인: 기존 portrait order에서 boardwrap=3, turn-buttons=7, actions=8로 되어 주요 조작 버튼이 게임판 뒤에 배치됐습니다.",
+        "직접 자식에 top/rival/turn-info/turn-controls/property-controls/board/player/deed/property-details/system-controls/system-details/version 영역 이름을 지정했습니다.",
+        "CSS 한 블록에서 12개 영역을 order 1~12로 매핑해 턴·구입·관리 버튼을 보드 앞에 두고, 패널 영역을 접근 버튼 뒤에 배치했습니다.",
+        "화면 크기별 실브라우저 및 사용자 검증은 배포 후 별도 수행합니다."
+      ],
+      "targetMode": "DEVELOPER",
+      "status": {
+        "implementation": "PASS",
+        "staticChecks": "PASS",
+        "independentReview": "PENDING",
+        "merge": "PENDING",
+        "pages": "PENDING",
+        "artifact": "PENDING",
+        "publicDirectCheck": "PENDING",
+        "runtime": "NOT_RUN",
+        "initialization": "NOT_RUN",
+        "userVerification": "PENDING",
+        "promotion": "HOLD",
+        "overall": "PARTIAL"
+      },
+      "deployments": [],
+      "recordLevel": "STANDARD",
+      "baseMainSha": "b9e6acf196d832bbd4439328424a1eafa9f1f9c6",
+      "normalStableMainSha": "b9e6acf196d832bbd4439328424a1eafa9f1f9c6",
+      "verificationItems": [
+        {
+          "id": "LD-V01",
+          "target": "전체 12개 논리 영역 순서가 지정 슬롯과 일치",
+          "status": "PASS",
+          "evidence": "12개 data-layout-region 슬롯과 order 1~12를 코드에서 대조. 화면 배치는 실기 확인 대기."
+        },
+        {
+          "id": "LD-V02",
+          "target": "기존 게임판 비율과 가로·세로 스케일 유지",
+          "status": "NOT_RUN",
+          "evidence": "실제 브라우저 확인 대기"
+        },
+        {
+          "id": "LD-V03",
+          "target": "주요 버튼 및 패널 잘림·겹침 여부",
+          "status": "NOT_RUN",
+          "evidence": "실제 브라우저 확인 대기"
+        },
+        {
+          "id": "LD-V04",
+          "target": "패널 개폐 전후 게임판 위치 안정성",
+          "status": "NOT_RUN",
+          "evidence": "실제 브라우저 확인 대기"
+        },
+        {
+          "id": "LD-V05",
+          "target": "상세 증서 확장과 동시 열람",
+          "status": "NOT_RUN",
+          "evidence": "실제 브라우저 확인 대기"
+        },
+        {
+          "id": "LD-V06",
+          "target": "구입·관리 상세 패널이 증서 아래에서 접근 가능",
+          "status": "NOT_RUN",
+          "evidence": "실제 브라우저 확인 대기"
+        },
+        {
+          "id": "LD-V07",
+          "target": "네 시스템 패널의 하단 인라인 표시",
+          "status": "NOT_RUN",
+          "evidence": "실제 브라우저 확인 대기"
+        },
+        {
+          "id": "LD-V08",
+          "target": "시스템 전환·닫기 및 열람 상태 복귀",
+          "status": "NOT_RUN",
+          "evidence": "실제 브라우저 확인 대기"
+        },
+        {
+          "id": "LD-V09",
+          "target": "주 스크롤과 중첩 스크롤",
+          "status": "NOT_RUN",
+          "evidence": "실제 브라우저 확인 대기"
+        },
+        {
+          "id": "LD-V10",
+          "target": "긴 문서와 320×568 화면 안전 대응",
+          "status": "NOT_RUN",
+          "evidence": "실제 브라우저 확인 대기"
+        },
+        {
+          "id": "LD-V11",
+          "target": "보고서와 행동 확인창 접근성",
+          "status": "NOT_RUN",
+          "evidence": "실제 브라우저 확인 대기"
+        },
+        {
+          "id": "LD-V12",
+          "target": "행동 제한 및 확인 절차 유지",
+          "status": "NOT_RUN",
+          "evidence": "실제 브라우저 확인 대기"
+        },
+        {
+          "id": "LD-V13",
+          "target": "회전 및 크기 변경 후 상태 보존",
+          "status": "NOT_RUN",
+          "evidence": "실제 브라우저 확인 대기"
+        },
+        {
+          "id": "LD-V14",
+          "target": "가로형·PC 기존 배치 보호",
+          "status": "PARTIAL",
+          "evidence": "대상 뷰포트용 CSS를 변경하지 않았거나 버튼 순서를 정적으로 확인. 실제 화면 회귀 검증 대기."
+        },
+        {
+          "id": "LD-V15",
+          "target": "일반 모드·저장 구조 보호",
+          "status": "PARTIAL",
+          "evidence": "대상 뷰포트용 CSS를 변경하지 않았거나 버튼 순서를 정적으로 확인. 실제 화면 회귀 검증 대기."
+        },
+        {
+          "id": "LD-V16",
+          "target": "상단 4개 버튼이 기본/패널 개폐/회전 복귀에서 보드 위 유지",
+          "status": "PARTIAL",
+          "evidence": "대상 뷰포트용 CSS를 변경하지 않았거나 버튼 순서를 정적으로 확인. 실제 화면 회귀 검증 대기."
+        },
+        {
+          "id": "LD-V17",
+          "target": "개발자 게임 초기화와 기본 조작",
+          "status": "NOT_RUN",
+          "evidence": "실제 브라우저 확인 대기"
+        },
+        {
+          "id": "LD-V18",
+          "target": "규칙·경제 변경 없음",
+          "status": "FAIL",
+          "evidence": "기존 node tests/mvp.cjs 첫 assertion에서 1000 !== 1300. 기준 경제 설정/테스트 기대값 불일치이며 이번 변경은 경제와 테스트 파일을 수정하지 않음."
+        },
+        {
+          "id": "LD-V19",
+          "target": "개발자 후보 실행 경로와 배포 분리",
+          "status": "PASS",
+          "evidence": "변경 범위는 dev/ 자산 및 개발 기록/매니페스트. 안정 game/ 및 저장 엔진 파일 변경 없음."
+        },
+        {
+          "id": "LD-V20",
+          "target": "히스토리·버전 식별 일치",
+          "status": "NOT_RUN",
+          "evidence": "실제 브라우저 확인 대기"
+        }
+      ],
+      "relatedWork": [
+        "SCR-LAYOUT-D01~D06",
+        "SCR-LAYOUT-FINAL",
+        "SCR-DD05-R1~R4",
+        "UI-SCR-01",
+        "DEV-HIST-01"
+      ],
+      "evidenceLinks": [
+        "https://github.com/ksh0080/estate-tictactoe",
+        "https://app.notion.com/p/42b677151f9081ab803afeeef55faa74"
+      ],
+      "knownIssues": [
+        "실제 브라우저 UI 및 LD-V16 여덟 상태 검증 미실행.",
+        "LD-V18 초기화/기본 조작은 환경 및 검사 결과 확인 전까지 판정 대기.",
+        "SCR-KEEP-01/02, UI-IMP-07 BLOCKED, UI-SCR-01 PARTIAL, 일반 모드 승격 HOLD와 PR #42/#44 보존."
+      ]
     }
   ]
 }

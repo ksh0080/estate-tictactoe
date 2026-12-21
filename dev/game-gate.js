@@ -22,7 +22,7 @@ if (!validSnapshot && !validTutorial) {
 
   load('../../assets/property-presentation.js', 'INIT-04')
     .then(() => load('../../assets/game-graphics.js', 'INIT-04'))
-    .then(() => load('../assets/game.js?v=scr-dd05-r4', 'INIT-05'))
+    .then(() => load('../assets/game.js?v=scr-layout-final', 'INIT-05'))
     .catch(error => {
       window.__estateGameInit?.fail('INIT-LOAD', error.message);
     });
