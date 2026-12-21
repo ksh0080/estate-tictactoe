@@ -84,8 +84,8 @@
   display:flex;min-height:42px;margin:0;padding:5px 10px;align-items:center;
   background:#F8F5EB;border-bottom:1px solid #C5C9B9;border-radius:7px 7px 0 0
 }
-#play[data-view="portrait"]:not([data-tutorial]) > #drawer #systemPanelTitle{font-weight:750}
-#play[data-view="portrait"]:not([data-tutorial]) > #drawer #systemPanelClose{
+#play[data-view="portrait"]:not([data-tutorial]) > #drawer #drawerLegacyTitle{font-weight:750}
+#play[data-view="portrait"]:not([data-tutorial]) > #drawer #drawerLegacyClose{
   width:36px;min-height:32px;margin:0;padding:3px 8px;box-shadow:none
 }
 #play[data-view="portrait"]:not([data-tutorial]) > #drawer #drawerBody{padding:8px}
