@@ -15,7 +15,8 @@
   "productVersion": "0.6.2",
   "candidateSource": {
     "commit": "c47f6b8c996b716f19bc10b706d4630ec9933f66",
-    "description": "SCR-LAYOUT-SYS-FINAL developer-only portrait systems baseline from main"
+    "description": "SCR-LAYOUT-SYS-FINAL developer-only portrait systems baseline from main",
+    "pullRequest": "https://github.com/ksh0080/estate-tictactoe/pull/53"
   },
   "remediation": {
     "id": "SCR-LAYOUT-SYS-FINAL",
