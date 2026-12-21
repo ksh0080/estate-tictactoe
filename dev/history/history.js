@@ -398,28 +398,36 @@
     if(!manifest.build || manifest.build.id!==buildInfo.buildId || manifest.build.sourceSha!==buildInfo.sourceSha) {
       return {state:'UNRESOLVED',records:[]};
     }
-    const workIds=[identity?.id,...(Array.isArray(identity?.workIds)?identity.workIds:[])].filter(value=>typeof value==='string'&&value);
+    const workIds=[...new Set([identity?.id,...(Array.isArray(identity?.workIds)?identity.workIds:[])].filter(value=>typeof value==='string'&&value))];
     if(!workIds.length) return {state:'UNRESOLVED',records:[]};
 
     const publicCandidate=buildInfo.candidateId;
     const publicRunId=String(buildInfo.githubRun?.id || '');
     const pullRequestMatch=String(manifest.candidateSource?.pullRequest || '').match(/\/pull\/(\d+)/);
     const publicPullRequest=pullRequestMatch ? Number(pullRequestMatch[1]) : null;
-    const matches=records.filter(record=>{
-      if(!workIds.includes(record.workId)) return false;
-      if(publicCandidate && record.candidateId && record.candidateId!==publicCandidate) return false;
-      if(publicPullRequest && record.pullRequest && Number(record.pullRequest)!==publicPullRequest) return false;
-      const recordedRuns=[
-        record.pagesRunId,
-        ...(record.deployments||[]).map(item=>item.pagesRunId)
-      ].filter(Boolean).map(String);
-      if(publicRunId && recordedRuns.length && !recordedRuns.includes(publicRunId)) return false;
-      return true;
-    });
-    if(!matches.length) return {state:'UNRESOLVED',records:[]};
-    if(matches.length!==workIds.length) return {state:'UNRESOLVED',records:[]};
-    if(matches.some(record=>!String(record.summary||'').trim())) return {state:'NO_SUMMARY',records:matches};
-    return {state:'MATCH',records:matches};
+    const selected=[];
+    for(const workId of workIds) {
+      const candidates=records.filter(record=>{
+        if(record.workId!==workId) return false;
+        if(publicCandidate && record.candidateId && record.candidateId!==publicCandidate) return false;
+        if(publicPullRequest && record.pullRequest && Number(record.pullRequest)!==publicPullRequest) return false;
+        return true;
+      });
+      if(!candidates.length) return {state:'UNRESOLVED',records:[]};
+      const exactRun=candidates.filter(record=>{
+        const recordedRuns=[
+          record.pagesRunId,
+          ...(record.deployments||[]).map(item=>item.pagesRunId)
+        ].filter(Boolean).map(String);
+        return publicRunId && recordedRuns.includes(publicRunId);
+      });
+      if(exactRun.length===1) selected.push(exactRun[0]);
+      else if(exactRun.length>1) return {state:'UNRESOLVED',records:[]};
+      else if(candidates.length===1) selected.push(candidates[0]);
+      else return {state:'UNRESOLVED',records:[]};
+    }
+    if(selected.some(record=>!String(record.summary||'').trim())) return {state:'NO_SUMMARY',records:selected};
+    return {state:'MATCH',records:selected};
   }
 
   function renderCurrentImprovement() {
