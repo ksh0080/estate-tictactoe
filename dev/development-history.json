@@ -794,6 +794,225 @@
       ],
       "pullRequest": 52,
       "independentReviewEvidence": "Second-pass review of PR #52 source head 3c5e93e21b5cce0f312f332b618078d3f7dba9b9: exact changed-file scope is dev UI/history/manifest only; named region mapping is 1–12 and turn/property controls precede board; stable product, save implementation, game rules, economy, AI, and QA workflows are unchanged. PR Pages build run #15 passed."
+    },
+    {
+      "recordId": "scr-layout-sys-final-pending",
+      "workId": "SCR-LAYOUT-SYS-FINAL",
+      "parentWorkId": "SCR-LAYOUT-FINAL",
+      "title": "시스템 패널 통합 개선",
+      "type": "IMPROVEMENT",
+      "secondaryTypes": [
+        "UI",
+        "DEPLOY"
+      ],
+      "summary": "모바일 세로형에서 회계장부·투자·현황표·거래를 같은 시스템 영역에 표시하고, 열람 중 시스템 접근 버튼을 하단에 고정하도록 개선합니다. 구현과 화면 검증은 별도 상태로 기록합니다.",
+      "purposeDetail": "LD-UV01에서 회계장부·투자·거래의 외부 배치 문제가 확인되어, 정상 동작한 현황표의 시스템 영역과 하단 접근 버튼 동작을 기준으로 통합합니다.",
+      "changes": [
+        "회계장부·투자·현황표·거래의 상세 패널을 모바일 세로형에서 같은 논리 영역에 표시합니다.",
+        "시스템 하나가 열려 있는 동안 네 접근 버튼을 화면 하단에 붙이고, 시스템 전환 중 고정 상태와 활성 표시를 유지합니다.",
+        "시스템 전환 뒤 유효한 문서 목차와 열람 위치를 복원하고, 기존 거래·유지보수 확인 절차를 유지합니다.",
+        "개발 히스토리에 실제 변경, 적용 범위와 검증 상태를 사용자 이해 중심으로 요약합니다."
+      ],
+      "targetMode": "DEVELOPER",
+      "status": {
+        "implementation": "PASS",
+        "staticChecks": "PARTIAL",
+        "independentReview": "PASS",
+        "merge": "PENDING",
+        "pages": "PENDING",
+        "artifact": "PENDING",
+        "publicDirectCheck": "PENDING",
+        "runtime": "NOT_RUN",
+        "initialization": "NOT_RUN",
+        "userVerification": "PENDING",
+        "promotion": "HOLD",
+        "overall": "PARTIAL"
+      },
+      "deployments": [],
+      "recordLevel": "STANDARD",
+      "baseMainSha": "c47f6b8c996b716f19bc10b706d4630ec9933f66",
+      "normalStableMainSha": "432b6f23ad2aa1f2dd3acb489a1f9c8dce010d92",
+      "verificationItems": [
+        {
+          "id": "SYS-V01",
+          "target": "회계장부가 현황표와 동일한 위치에 표시",
+          "status": "PARTIAL",
+          "evidence": "DOM/CSS/JS 구조와 상태 처리 코드를 정적으로 확인했습니다. 실제 모바일 화면 작동과 가림 여부는 저장 격리된 브라우저가 없어 미실행입니다."
+        },
+        {
+          "id": "SYS-V02",
+          "target": "투자가 현황표와 동일한 위치에 표시",
+          "status": "PARTIAL",
+          "evidence": "DOM/CSS/JS 구조와 상태 처리 코드를 정적으로 확인했습니다. 실제 모바일 화면 작동과 가림 여부는 저장 격리된 브라우저가 없어 미실행입니다."
+        },
+        {
+          "id": "SYS-V03",
+          "target": "거래가 현황표와 동일한 위치에 표시",
+          "status": "PARTIAL",
+          "evidence": "DOM/CSS/JS 구조와 상태 처리 코드를 정적으로 확인했습니다. 실제 모바일 화면 작동과 가림 여부는 저장 격리된 브라우저가 없어 미실행입니다."
+        },
+        {
+          "id": "SYS-V04",
+          "target": "네 시스템 외부 패널 구조 일치",
+          "status": "PARTIAL",
+          "evidence": "DOM/CSS/JS 구조와 상태 처리 코드를 정적으로 확인했습니다. 실제 모바일 화면 작동과 가림 여부는 저장 격리된 브라우저가 없어 미실행입니다."
+        },
+        {
+          "id": "SYS-V05",
+          "target": "불필요한 팝업용 손잡이 및 외피 제거",
+          "status": "PARTIAL",
+          "evidence": "DOM/CSS/JS 구조와 상태 처리 코드를 정적으로 확인했습니다. 실제 모바일 화면 작동과 가림 여부는 저장 격리된 브라우저가 없어 미실행입니다."
+        },
+        {
+          "id": "SYS-V06",
+          "target": "회계장부 열람 중 접근 버튼 고정",
+          "status": "PARTIAL",
+          "evidence": "DOM/CSS/JS 구조와 상태 처리 코드를 정적으로 확인했습니다. 실제 모바일 화면 작동과 가림 여부는 저장 격리된 브라우저가 없어 미실행입니다."
+        },
+        {
+          "id": "SYS-V07",
+          "target": "투자 열람 중 접근 버튼 고정",
+          "status": "PARTIAL",
+          "evidence": "DOM/CSS/JS 구조와 상태 처리 코드를 정적으로 확인했습니다. 실제 모바일 화면 작동과 가림 여부는 저장 격리된 브라우저가 없어 미실행입니다."
+        },
+        {
+          "id": "SYS-V08",
+          "target": "현황표 기존 고정 동작 유지",
+          "status": "PARTIAL",
+          "evidence": "DOM/CSS/JS 구조와 상태 처리 코드를 정적으로 확인했습니다. 실제 모바일 화면 작동과 가림 여부는 저장 격리된 브라우저가 없어 미실행입니다."
+        },
+        {
+          "id": "SYS-V09",
+          "target": "거래 열람 중 접근 버튼 고정",
+          "status": "PARTIAL",
+          "evidence": "DOM/CSS/JS 구조와 상태 처리 코드를 정적으로 확인했습니다. 실제 모바일 화면 작동과 가림 여부는 저장 격리된 브라우저가 없어 미실행입니다."
+        },
+        {
+          "id": "SYS-V10",
+          "target": "시스템 전환 중 고정 유지",
+          "status": "PARTIAL",
+          "evidence": "DOM/CSS/JS 구조와 상태 처리 코드를 정적으로 확인했습니다. 실제 모바일 화면 작동과 가림 여부는 저장 격리된 브라우저가 없어 미실행입니다."
+        },
+        {
+          "id": "SYS-V11",
+          "target": "시스템 닫기 이후 고정 해제",
+          "status": "PARTIAL",
+          "evidence": "DOM/CSS/JS 구조와 상태 처리 코드를 정적으로 확인했습니다. 실제 모바일 화면 작동과 가림 여부는 저장 격리된 브라우저가 없어 미실행입니다."
+        },
+        {
+          "id": "SYS-V12",
+          "target": "고정 버튼에 의한 콘텐츠 가림 없음",
+          "status": "NOT_RUN",
+          "evidence": "저장 격리가 입증된 실행 환경이 없어 실제 UI 검증은 미실행입니다."
+        },
+        {
+          "id": "SYS-V13",
+          "target": "기존 AC·IV 목차 및 내부 정보 유지",
+          "status": "PARTIAL",
+          "evidence": "DOM/CSS/JS 구조와 상태 처리 코드를 정적으로 확인했습니다. 실제 모바일 화면 작동과 가림 여부는 저장 격리된 브라우저가 없어 미실행입니다."
+        },
+        {
+          "id": "SYS-V14",
+          "target": "시스템별 유효한 열람 상태 복원",
+          "status": "PARTIAL",
+          "evidence": "DOM/CSS/JS 구조와 상태 처리 코드를 정적으로 확인했습니다. 실제 모바일 화면 작동과 가림 여부는 저장 격리된 브라우저가 없어 미실행입니다."
+        },
+        {
+          "id": "SYS-V15",
+          "target": "증서·행동·시스템 패널 동시 열람",
+          "status": "PARTIAL",
+          "evidence": "DOM/CSS/JS 구조와 상태 처리 코드를 정적으로 확인했습니다. 실제 모바일 화면 작동과 가림 여부는 저장 격리된 브라우저가 없어 미실행입니다."
+        },
+        {
+          "id": "SYS-V16",
+          "target": "거래·유지보수 확인 및 행동 제한 유지",
+          "status": "PARTIAL",
+          "evidence": "DOM/CSS/JS 구조와 상태 처리 코드를 정적으로 확인했습니다. 실제 모바일 화면 작동과 가림 여부는 저장 격리된 브라우저가 없어 미실행입니다."
+        },
+        {
+          "id": "SYS-V17",
+          "target": "주 스크롤 및 필요한 문서 스크롤 정상",
+          "status": "PARTIAL",
+          "evidence": "DOM/CSS/JS 구조와 상태 처리 코드를 정적으로 확인했습니다. 실제 모바일 화면 작동과 가림 여부는 저장 격리된 브라우저가 없어 미실행입니다."
+        },
+        {
+          "id": "SYS-V18",
+          "target": "회전 및 세로형 복귀 시 상태 유지",
+          "status": "NOT_RUN",
+          "evidence": "저장 격리가 입증된 실행 환경이 없어 실제 UI 검증은 미실행입니다."
+        },
+        {
+          "id": "SYS-V19",
+          "target": "기존 정상 24개 항목 회귀 방지",
+          "status": "PARTIAL",
+          "evidence": "기존 정상 24개는 사용자 기준으로 보존 대상으로 확인했습니다. 배포 후보에서 회귀 UI 실행 검증은 미실행입니다."
+        },
+        {
+          "id": "SYS-V20",
+          "target": "일반 모드·가로형·PC 및 저장 보호",
+          "status": "PARTIAL",
+          "evidence": "dev/ 경로에만 변경했고 일반 안정 자산·저장 키/형식은 diff에 없습니다. 실제 Pages 공개 자산의 해시 비교는 배포 후입니다."
+        }
+      ],
+      "designReferences": [
+        "SCR-LAYOUT-SYS-D01",
+        "SCR-LAYOUT-SYS-D02",
+        "SCR-LAYOUT-SYS-D03",
+        "SCR-LAYOUT-SYS-FINAL",
+        "DH-SUMMARY-01"
+      ],
+      "historySummaryChecks": [
+        {
+          "id": "DH-SV01",
+          "target": "이번 작업의 요약 설명 포함",
+          "status": "PASS",
+          "evidence": "workId/title/summary/changes가 기록되고 history.js에서 요약을 공개 목록·상세에 표시하는 코드가 확인됐습니다."
+        },
+        {
+          "id": "DH-SV02",
+          "target": "실제 구현 내용과 설명 일치",
+          "status": "PARTIAL",
+          "evidence": "실제 diff와 요약 설명을 대조했습니다. 공개 화면 표시와 배포 후 최종 일치는 대기입니다."
+        },
+        {
+          "id": "DH-SV03",
+          "target": "적용 범위 및 미검증 사항 명시",
+          "status": "PASS",
+          "evidence": "개발자 모드 적용 범위와 실제 화면 NOT_RUN, 사용자 검증 대기, 기존 제한을 knownIssues에 명시했습니다."
+        },
+        {
+          "id": "DH-SV04",
+          "target": "기존 버전·배포 식별 정보 유지",
+          "status": "PASS",
+          "evidence": "PR #53과 2차 검토 후보 SHA를 기록했습니다. Pages 실행·빌드·공개 확인은 실제 배포 후 Notion에 반영합니다."
+        },
+        {
+          "id": "DH-SV05",
+          "target": "공개 개발 히스토리에서 요약 열람 가능",
+          "status": "PARTIAL",
+          "evidence": "요약 표시 로직은 정적으로 확인했습니다. 배포 공개 페이지 열람 확인은 대기입니다."
+        }
+      ],
+      "relatedWork": [
+        "SCR-LAYOUT-FINAL",
+        "LD-UV01",
+        "DEV-HIST-01",
+        "UI-SCR-01"
+      ],
+      "evidenceLinks": [
+        "https://github.com/ksh0080/estate-tictactoe",
+        "https://app.notion.com/p/42b677151f9081ab803afeeef55faa74",
+        "https://github.com/ksh0080/estate-tictactoe/pull/53"
+      ],
+      "knownIssues": [
+        "LD-UV01은 스마트폰 / ch 사용자 보고이며 게임 화면 버전과 정확한 해상도는 미기재입니다.",
+        "LD-UV01-R1 사용자 재검증 및 대표 뷰포트 실제 UI 검증은 아직 수행하지 않았습니다.",
+        "tests/mvp.cjs는 기준과 동일하게 실제 1000, 기대 1300 불일치로 실패했습니다. 경제 규칙과 테스트 기대값은 수정하지 않았습니다.",
+        "UI-IMP-07 BLOCKED, UI-SCR-01 PARTIAL, KEEP-01/02 및 기존 배포·QA 보류 상태는 별도 유지합니다."
+      ],
+      "pullRequest": 53,
+      "candidateId": "5d9566c2b47c5c79f6f7a5be7de9e6e1b5a3cc9d",
+      "independentReviewEvidence": "Codex 2차 diff 검토(5d9566c2b47c5c79f6f7a5be7de9e6e1b5a3cc9d): 구현 및 기록 8개 파일만 dev/에서 변경, 일반 안정 파일·저장 코드·규칙·경제·AI·QA 워크플로 변경 없음. portrait 전용 선택자·시스템 패널 위치·고정 해제 및 전환 경로를 확인했습니다. 구문/JSON/diff 검사는 통과했고, 알려진 tests/mvp.cjs 1000 대 1300 실패와 실제 UI 미실행을 유지합니다. 별도 외부 검토자는 참여하지 않았습니다."
     }
   ]
 }

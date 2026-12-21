@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>부동산 틱택토</title>
   <link rel="stylesheet" href="../../assets/style.css">
-  <link rel="stylesheet" href="../assets/view-layout.css?v=scr-layout-final">
+  <link rel="stylesheet" href="../assets/view-layout.css?v=scr-layout-sys-final">
   <script src="../init-diagnostics.js?v=dh-imp-01"></script>
   <script src="../../assets/developer-config.js" defer></script>
   <script src="../../assets/economy.js" defer></script>
@@ -17,7 +17,7 @@
   <script src="../game-gate.js" defer></script>
 </head>
 <body data-developer-game>
-<main id="play"><div class="top" data-layout-region="top"><h1>부동산 틱택토</h1><button id="gameSaveStatus" type="button" hidden aria-label="자동 저장"></button><a id="back" class="button" href="../../developer/">메인 메뉴</a></div><p id="gameSaveDetails" data-layout-region="top" role="status" hidden></p><p id="developerGameBadge" data-layout-region="top" class="developer-badge" hidden>DEVELOPER MODE · UI-SCR-01 · SCR-LAYOUT-FINAL</p><p id="developerInitError" data-layout-region="top" class="developer-init-error" role="alert" hidden></p><div class="dev rival" data-layout-region="rival"><header>RIVAL</header><div class="stats" id="rivalStats"></div></div><div class="turn" id="turn" data-layout-region="turn-info"></div><div id="rivalActivity" data-layout-region="turn-info" class="turnHint" role="status"></div><div class="turn-buttons" data-layout-region="turn-controls">
+<main id="play"><div class="top" data-layout-region="top"><h1>부동산 틱택토</h1><button id="gameSaveStatus" type="button" hidden aria-label="자동 저장"></button><a id="back" class="button" href="../../developer/">메인 메뉴</a></div><p id="gameSaveDetails" data-layout-region="top" role="status" hidden></p><p id="developerGameBadge" data-layout-region="top" class="developer-badge" hidden>DEVELOPER MODE · SCR-LAYOUT-SYS-FINAL</p><p id="developerInitError" data-layout-region="top" class="developer-init-error" role="alert" hidden></p><div class="dev rival" data-layout-region="rival"><header>RIVAL</header><div class="stats" id="rivalStats"></div></div><div class="turn" id="turn" data-layout-region="turn-info"></div><div id="rivalActivity" data-layout-region="turn-info" class="turnHint" role="status"></div><div class="turn-buttons" data-layout-region="turn-controls">
   <button id="reopenReport"><span class="control-face">턴 시작 보고서</span></button><button id="endTurn" class="primary"><span class="control-face">턴 종료</span></button>
 </div><nav class="actions" data-layout-region="property-controls" aria-label="턴 행동">
   <button id="plan" aria-controls="actionPanel" aria-expanded="false">구입</button>
@@ -41,10 +41,10 @@
     <a id="tutorialRestart" class="button" href="../../developer/view/?tutorial=restart">챕터 재시작</a>
   </div>
   <p id="tutorialSaveStatus" role="status"></p>
-</section><div class="player-property" data-layout-region="player"><div class="dev player"><header>PLAYER</header><div class="stats" id="playerStats"></div></div></div><section id="managementPanel" data-layout-region="property-details" aria-labelledby="managementTitle" hidden></section><nav class="access" data-layout-region="system-controls" aria-label="시스템 접근"><button data-system="ledger" aria-expanded="false">회계 장부</button><button data-system="invest" aria-expanded="false">투자</button><button data-system="status" aria-expanded="false">현황표</button><button data-system="trade" aria-expanded="false">거래</button></nav><section id="actionPanel" data-layout-region="property-details" class="panel action-panel" aria-labelledby="actionTitle" hidden>
+</section><div class="player-property" data-layout-region="player"><div class="dev player"><header>PLAYER</header><div class="stats" id="playerStats"></div></div></div><section id="managementPanel" data-layout-region="system-details" aria-labelledby="managementTitle" hidden></section><section id="actionPanel" data-layout-region="property-details" class="panel action-panel" aria-labelledby="actionTitle" hidden>
   <div class="drawerhead"><h2 id="actionTitle"></h2><button id="closeAction">닫기</button></div>
   <div id="actionBody"></div>
-</section><div class="demo" id="gameVersion" data-layout-region="version"></div></main><div id="drawerBackdrop" hidden></div><section class="drawer" id="drawer" data-layout-region="system-details" hidden tabindex="-1" aria-label="시스템 패널"><div class="drawerhead"><span id="drawerLegacyTitle"></span><button id="drawerLegacyClose" aria-label="패널 닫기">×</button></div><div id="drawerBody"></div><p class="demo" id="systemFoot">현재 게임 데이터 · 미산정 항목은 공식 산식 미확정</p></section><dialog id="managementConfirm" aria-labelledby="confirmationTitle">
+</section><nav class="access" data-layout-region="system-controls" aria-label="시스템 접근"><button data-system="ledger" aria-expanded="false">회계 장부</button><button data-system="invest" aria-expanded="false">투자</button><button data-system="status" aria-expanded="false">현황표</button><button data-system="trade" aria-expanded="false">거래</button></nav><div class="demo" id="gameVersion" data-layout-region="version"></div></main><div id="drawerBackdrop" hidden></div><section class="drawer" id="drawer" data-layout-region="system-details" hidden tabindex="-1" aria-label="시스템 패널"><div class="drawerhead"><span id="drawerLegacyTitle"></span><button id="drawerLegacyClose" aria-label="패널 닫기">×</button></div><div id="drawerBody"></div><p class="demo" id="systemFoot">현재 게임 데이터 · 미산정 항목은 공식 산식 미확정</p></section><dialog id="managementConfirm" aria-labelledby="confirmationTitle">
   <div class="flex between"><b id="confirmationTitle" tabindex="-1" autofocus>GP-7 · 유지보수 확인</b><button data-confirm-close aria-label="확인 닫기">×</button></div>
   <div class="line"></div><div class="confirmation-targets"></div><div class="line"></div>
   <div class="flex between"><span>총 비용</span><b id="maintenanceTotal"></b></div>

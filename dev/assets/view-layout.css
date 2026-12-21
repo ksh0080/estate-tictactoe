@@ -51,31 +51,63 @@
 #play[data-view="portrait"]:not([data-tutorial]) > [data-layout-region="player"]{order:7}
 #play[data-view="portrait"]:not([data-tutorial]) > [data-layout-region="deed"]{order:8}
 #play[data-view="portrait"]:not([data-tutorial]) > [data-layout-region="property-details"]{order:9}
-#play[data-view="portrait"]:not([data-tutorial]) > [data-layout-region="system-controls"]{order:10}
-#play[data-view="portrait"]:not([data-tutorial]) > [data-layout-region="system-details"]{order:11}
+#play[data-view="portrait"]:not([data-tutorial]) > [data-layout-region="system-details"]{order:10}
+#play[data-view="portrait"]:not([data-tutorial]) > [data-layout-region="system-controls"]{order:11}
 #play[data-view="portrait"]:not([data-tutorial]) > [data-layout-region="version"]{order:12}
 #play[data-view="portrait"]:not([data-tutorial]) :is(.turn-buttons,.actions){
   display:grid;grid-template-columns:repeat(2,minmax(0,1fr));min-width:0
 }
 #play[data-view="portrait"] #managementPanel .scroll{max-height:none;overflow:visible}
 
-/* Portrait documents stay in the final logical region while buttons retain their slots. */
+/* Portrait system details share the status panel slot; access stays below them. */
 #play[data-view="portrait"]:not([data-tutorial]) > #drawer:not([hidden]){
   position:relative;inset:auto;z-index:auto;transform:none;
-  width:100%;max-width:430px;max-height:none;margin:7px auto 0;
-  overflow:visible;border-radius:7px;box-shadow:none
+  width:100%;max-width:430px;max-height:none;margin:0 auto;
+  overflow:visible;background:#F8F5EB;color:#344E3D;border:1px solid #9D9F8C;
+  border-radius:7px;box-shadow:none;padding:0
+}
+#play[data-view="portrait"]:not([data-tutorial]) > #managementPanel:not([hidden]){
+  order:10;width:100%;max-width:430px;margin:0 auto
 }
 #play[data-view="portrait"]:not([data-tutorial]).document-open .access{
   position:static;inset:auto;transform:none;width:100%;padding:0
 }
-#play[data-view="portrait"]:not([data-tutorial]) #drawer[data-system-panel="ledger"] .paper{
-  height:auto;min-height:0;max-height:none
+#play[data-view="portrait"]:not([data-tutorial]).system-open .access{
+  position:sticky;inset:auto;transform:none;bottom:0;z-index:6;width:100%;
+  margin:0;padding:5px 0 max(5px,env(safe-area-inset-bottom));
+  background:#DFE5D8;box-shadow:0 -3px 8px #39433b18
 }
-#play[data-view="portrait"]:not([data-tutorial]) #drawer[data-system-panel="ledger"] .scroll{
-  max-height:min(38dvh,320px)
+#play[data-view="portrait"]:not([data-tutorial]).system-open .access button{
+  min-height:42px
 }
-#play[data-view="portrait"]:not([data-tutorial]) #drawer[data-system-panel="invest"] .content{
-  height:auto;min-height:0;max-height:min(38dvh,320px)
+#play[data-view="portrait"]:not([data-tutorial]) > #drawer > .drawerhead{
+  display:flex;min-height:42px;margin:0;padding:5px 10px;align-items:center;
+  background:#F8F5EB;border-bottom:1px solid #C5C9B9;border-radius:7px 7px 0 0
+}
+#play[data-view="portrait"]:not([data-tutorial]) > #drawer #drawerLegacyTitle{font-weight:750}
+#play[data-view="portrait"]:not([data-tutorial]) > #drawer #drawerLegacyClose{
+  width:36px;min-height:32px;margin:0;padding:3px 8px;box-shadow:none
+}
+#play[data-view="portrait"]:not([data-tutorial]) > #drawer #drawerBody{padding:8px}
+#play[data-view="portrait"]:not([data-tutorial]) > #drawer[data-system-panel="ledger"] :is(.handlezone,.book > .head){display:none}
+#play[data-view="portrait"]:not([data-tutorial]) > #drawer[data-system-panel="invest"] :is(.handlearea,.coverhead){display:none}
+#play[data-view="portrait"]:not([data-tutorial]) > #drawer[data-system-panel="invest"] .cover{
+  background:transparent;border-radius:0;padding:0;box-shadow:none
+}
+#play[data-view="portrait"]:not([data-tutorial]) > #drawer[data-system-panel="invest"] .spread{gap:8px}
+#play[data-view="portrait"]:not([data-tutorial]) > #drawer[data-system-panel="ledger"] .book{
+  background:transparent;box-shadow:none;padding:0
+}
+#play[data-view="portrait"]:not([data-tutorial]) > #drawer :is(.ledger,.spread){min-width:0}
+#play[data-view="portrait"]:not([data-tutorial]) > #drawer .paper{min-width:0}
+#play[data-view="portrait"]:not([data-tutorial]) > #drawer[data-system-panel="ledger"] .scroll{
+  max-height:min(56dvh,520px);overflow:auto;overscroll-behavior:contain
+}
+#play[data-view="portrait"]:not([data-tutorial]) > #drawer[data-system-panel="invest"] .content{
+  height:auto;min-height:0;max-height:min(56dvh,520px);overflow:auto;overscroll-behavior:contain
+}
+#play[data-view="portrait"]:not([data-tutorial]) > #drawer[data-system-panel="invest"] .tabs{
+  max-height:min(56dvh,520px);overflow:auto
 }
 
 /* SCR-01 gives reports one content scroll owner and keeps their controls visible. */
