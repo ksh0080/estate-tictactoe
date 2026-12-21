@@ -402,9 +402,12 @@
 
     const publicCandidate=buildInfo.candidateId;
     const publicRunId=String(buildInfo.githubRun?.id || '');
+    const pullRequestMatch=String(manifest.candidateSource?.pullRequest || '').match(/\\/pull\\/(\\d+)/);
+    const publicPullRequest=pullRequestMatch ? Number(pullRequestMatch[1]) : null;
     const matches=records.filter(record=>{
       if(!workIds.includes(record.workId)) return false;
       if(publicCandidate && record.candidateId && record.candidateId!==publicCandidate) return false;
+      if(publicPullRequest && record.pullRequest && Number(record.pullRequest)!==publicPullRequest) return false;
       const recordedRuns=[
         record.pagesRunId,
         ...(record.deployments||[]).map(item=>item.pagesRunId)

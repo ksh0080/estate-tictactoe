@@ -16,7 +16,7 @@
   "candidateSource": {
     "commit": "171b2eaaf3ed1aeab14ac13ad6e99f3655ab7227",
     "description": "DH-SUMMARY-FINAL developer-only current-version summary from main",
-    "pullRequest": "https://github.com/ksh0080/estate-tictactoe/pull/53"
+    "pullRequest": "https://github.com/ksh0080/estate-tictactoe/pull/54"
   },
   "remediation": {
     "id": "DH-SUMMARY-FINAL",
